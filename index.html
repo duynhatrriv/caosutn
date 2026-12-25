@@ -1926,7 +1926,7 @@
       </div>
 
       <div style="margin-top:14px;display:flex;justify-content:space-between;align-items:center;font-size:0.78rem;color:var(--muted);">
-        <span>Phiên bản <strong id="loginVersion">v1.4</strong> • /caosutn/</span>
+        <span>Phiên bản <strong id="loginVersion">v1.5</strong> • /caosutn/</span>
         <button type="button" class="btn btn-sm" onclick="forceAppRefresh()">Cập nhật</button>
       </div>
     </div>
@@ -1998,7 +1998,7 @@
       <footer class="app-footer">
         <span>Quản lý Vườn Cây Cao Su TN • <strong id="footerUserInfo">Nguyễn Văn Duy Nhất</strong></span>
         <div style="display:flex;align-items:center;gap:10px;">
-          <span>Phiên bản <strong id="sidebarVersion">v1.4</strong> • /caosutn/</span>
+          <span>Phiên bản <strong id="sidebarVersion">v1.5</strong> • /caosutn/</span>
           <button type="button" class="btn btn-sm" onclick="forceAppRefresh()">Cập nhật</button>
         </div>
       </footer>
@@ -2016,7 +2016,7 @@
     // =========================================================================
     // CẤU HÌNH CỐ ĐỊNH — ĐIỀN URL & ANON/PUBLISHABLE KEY SUPABASE TẠI ĐÂY
     // =========================================================================
-    const APP_VERSION = 'v1.4';
+    const APP_VERSION = 'v1.5';
     const APP_SCOPE_KEY = 'caosutn_v1';
     const DEFAULT_SUPABASE_URL = ''; // Ví dụ: 'https://xxxxxx.supabase.co'
     const DEFAULT_SUPABASE_KEY = ''; // Ví dụ: 'eyJhbGci...' hoặc 'sb_publishable_...'
@@ -2219,8 +2219,8 @@
 
     function roleLabel(role) {
       if (role === 'admin') return 'Quản trị viên';
-      if (role === 'editor') return 'Nhân viên nhập liệu';
-      return 'Người xem & phân tích';
+      if (role === 'editor') return 'Cộng tác viên';
+      return 'Người xem';
     }
 
     function canEdit() {
@@ -4912,14 +4912,15 @@
 
     function renderUsersManager() {
       const box = $('sysBody');
+      const myEmail = (state.profile?.email || '').toLowerCase();
       box.innerHTML = `
         <div class="card">
           <div class="section-head">
             <div>
               <h3 class="section-title">Quản lý Người dùng &amp; Phân quyền <span class="count-pill">${state.usersList.length}</span></h3>
-              <div style="font-size:0.82rem;color:var(--muted);margin-top:3px;">Tạo tài khoản Email/Mật khẩu trong Supabase Authentication → Users, rồi cấp vai trò tại đây.</div>
+              <div style="font-size:0.82rem;color:var(--muted);margin-top:3px;">Tạo trực tiếp tài khoản Email + Mật khẩu cho <strong>Cộng tác viên</strong> và <strong>Người xem</strong> ngay trên app mà không làm đăng xuất Quản trị viên.</div>
             </div>
-            <button type="button" class="btn btn-primary btn-sm" onclick="openUserModal()">+ Thêm người dùng</button>
+            <button type="button" class="btn btn-green btn-sm" onclick="openUserModal()">+ Tạo tài khoản mới</button>
           </div>
 
           <div class="table-wrap desktop-only-table">
@@ -4935,80 +4936,216 @@
                 </tr>
               </thead>
               <tbody>
-                ${state.usersList.map((u) => `
-                  <tr>
-                    <td class="sticky-col"><strong>${esc(u.ho_ten)}</strong></td>
-                    <td>${esc(u.email)}</td>
-                    <td><span class="badge ${u.role === 'admin' ? 'badge-c' : (u.role === 'editor' ? 'badge-a' : 'badge-b')}">${roleLabel(u.role)}</span></td>
-                    <td><span class="badge ${u.is_active ? 'badge-a' : 'badge-warn'}">${u.is_active ? 'Hoạt động' : 'Đã khóa'}</span></td>
-                    <td>${esc(u.ghi_chu || '—')}</td>
-                    <td class="num"><button type="button" class="btn btn-sm" onclick="openUserModal('${u.id}')">Sửa</button></td>
-                  </tr>
-                `).join('')}
+                ${state.usersList.map((u) => {
+                  const isSelf = (u.email || '').toLowerCase() === myEmail;
+                  return `
+                    <tr>
+                      <td class="sticky-col"><strong>${esc(u.ho_ten)}</strong>${isSelf ? ' <span class="badge badge-muted">Bạn</span>' : ''}</td>
+                      <td>${esc(u.email)}</td>
+                      <td><span class="badge ${u.role === 'admin' ? 'badge-c' : (u.role === 'editor' ? 'badge-a' : 'badge-b')}">${roleLabel(u.role)}</span></td>
+                      <td><span class="badge ${u.is_active ? 'badge-a' : 'badge-warn'}">${u.is_active ? 'Hoạt động' : 'Đã khóa'}</span></td>
+                      <td>${esc(u.ghi_chu || '—')}</td>
+                      <td class="num">
+                        <button type="button" class="btn btn-sm" onclick="openUserModal('${u.id}')">Sửa</button>
+                        ${!isSelf ? `<button type="button" class="btn btn-sm btn-soft-red" onclick="deleteUserPermission('${u.id}')">Thu hồi</button>` : ''}
+                      </td>
+                    </tr>
+                  `;
+                }).join('')}
               </tbody>
             </table>
           </div>
 
           <div class="mobile-only-cards">
-            ${state.usersList.map((u) => `
-              <div class="item-card" style="border-left:4px solid ${u.role === 'admin' ? 'var(--amber)' : (u.role === 'editor' ? 'var(--green)' : 'var(--blue)')};">
-                <div class="item-card-top">
-                  <div style="min-width:0;">
-                    <strong style="display:block;">${esc(u.ho_ten)}</strong>
-                    <small style="color:var(--muted);display:block;word-break:break-all;">${esc(u.email)}</small>
-                    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">
-                      <span class="badge ${u.role === 'admin' ? 'badge-c' : (u.role === 'editor' ? 'badge-a' : 'badge-b')}">${roleLabel(u.role)}</span>
-                      <span class="badge ${u.is_active ? 'badge-a' : 'badge-warn'}">${u.is_active ? 'Hoạt động' : 'Đã khóa'}</span>
+            ${state.usersList.map((u) => {
+              const isSelf = (u.email || '').toLowerCase() === myEmail;
+              return `
+                <div class="item-card" style="border-left:4px solid ${u.role === 'admin' ? 'var(--amber)' : (u.role === 'editor' ? 'var(--green)' : 'var(--blue)')};">
+                  <div class="item-card-top">
+                    <div style="min-width:0;">
+                      <strong style="display:block;">${esc(u.ho_ten)}${isSelf ? ' (Bạn)' : ''}</strong>
+                      <small style="color:var(--muted);display:block;word-break:break-all;">${esc(u.email)}</small>
+                      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">
+                        <span class="badge ${u.role === 'admin' ? 'badge-c' : (u.role === 'editor' ? 'badge-a' : 'badge-b')}">${roleLabel(u.role)}</span>
+                        <span class="badge ${u.is_active ? 'badge-a' : 'badge-warn'}">${u.is_active ? 'Hoạt động' : 'Đã khóa'}</span>
+                      </div>
+                      ${u.ghi_chu ? `<div style="font-size:0.78rem;color:var(--muted);margin-top:4px;">📝 ${esc(u.ghi_chu)}</div>` : ''}
+                    </div>
+                    <div style="display:flex;flex-direction:column;gap:5px;flex-shrink:0;">
+                      <button type="button" class="btn btn-sm btn-soft-primary" onclick="openUserModal('${u.id}')">Sửa</button>
+                      ${!isSelf ? `<button type="button" class="btn btn-sm btn-soft-red" onclick="deleteUserPermission('${u.id}')">Thu hồi</button>` : ''}
                     </div>
                   </div>
-                  <button type="button" class="btn btn-sm btn-soft-primary" onclick="openUserModal('${u.id}')">Sửa</button>
                 </div>
-              </div>
-            `).join('')}
+              `;
+            }).join('')}
           </div>
         </div>
       `;
     }
 
+    function genRandomPass() {
+      const chars = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let s = 'Cs@';
+      for (let i = 0; i < 6; i++) s += chars[Math.floor(Math.random() * chars.length)];
+      const inp = $('uPass');
+      if (inp) {
+        inp.type = 'text';
+        inp.value = s;
+      }
+    }
+
+    function toggleUserPassVis() {
+      const inp = $('uPass');
+      if (!inp) return;
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+    }
+
+    function toggleCreateAuthBox() {
+      const checked = $('uCreateAuth')?.checked;
+      const box = $('uPassWrap');
+      if (box) box.classList.toggle('hidden', !checked);
+    }
+
     function openUserModal(editId = null) {
       const u = editId ? state.usersList.find((x) => x.id === editId) : null;
+      const isSelf = u && (u.email || '').toLowerCase() === (state.profile?.email || '').toLowerCase();
       openModal(`
         <div class="modal-box narrow">
           <div class="modal-head">
-            <h3>${u ? 'Chỉnh sửa phân quyền' : 'Cấp quyền người dùng mới'}</h3>
+            <h3>${u ? 'Chỉnh sửa phân quyền' : 'Tạo tài khoản &amp; Cấp quyền mới'}</h3>
             <button type="button" class="btn btn-sm" onclick="closeModal()">Đóng</button>
           </div>
           <div class="modal-body" style="display:flex;flex-direction:column;gap:12px;">
             <div class="field">
-              <label>Email đăng nhập (khớp Supabase Auth)</label>
-              <input id="uEmail" class="input" type="email" value="${esc(u ? u.email : '')}" ${u ? 'disabled' : ''} placeholder="nhanvien@gmail.com" />
+              <label for="uEmail">Email đăng nhập</label>
+              <input id="uEmail" class="input" type="email" value="${esc(u ? u.email : '')}" ${u ? 'disabled' : ''} placeholder="congtacvien@gmail.com" />
             </div>
             <div class="field">
-              <label>Họ và tên hiển thị</label>
+              <label for="uName">Họ và tên hiển thị</label>
               <input id="uName" class="input" value="${esc(u ? u.ho_ten : '')}" placeholder="Nguyễn Văn A" />
             </div>
+            ${!u ? `
+              <div style="padding:10px 12px;border-radius:10px;background:var(--card-soft);border:1px solid var(--border);display:flex;flex-direction:column;gap:9px;">
+                <label style="display:flex;align-items:center;gap:8px;font-weight:700;font-size:0.88rem;cursor:pointer;">
+                  <input id="uCreateAuth" type="checkbox" checked onchange="toggleCreateAuthBox()" />
+                  Tạo luôn tài khoản đăng nhập mới trên app
+                </label>
+                <div id="uPassWrap" class="field">
+                  <label for="uPass">Mật khẩu khởi tạo (tối thiểu 6 ký tự)</label>
+                  <div style="display:flex;gap:6px;">
+                    <input id="uPass" class="input" type="text" autocomplete="new-password" placeholder="Nhập mật khẩu cho người dùng..." />
+                    <button type="button" class="btn btn-sm" title="Ẩn/hiện mật khẩu" onclick="toggleUserPassVis()">👁️</button>
+                    <button type="button" class="btn btn-sm btn-soft-primary" onclick="genRandomPass()">Tạo nhanh</button>
+                  </div>
+                  <small style="color:var(--muted);font-size:0.76rem;">Nếu email này đã tạo sẵn từ app khác (vd: DATA_VUON_CAY), bỏ tích ô trên để cấp quyền luôn bằng mật khẩu cũ.</small>
+                </div>
+              </div>
+            ` : `
+              <div style="padding:9px 12px;border-radius:10px;background:var(--card-soft);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                <span style="font-size:0.82rem;color:var(--text-2);">Người dùng quên mật khẩu?</span>
+                <button type="button" class="btn btn-sm btn-soft-primary" onclick="sendUserResetPassword('${esc(u.email)}')">Gửi email đổi mật khẩu</button>
+              </div>
+            `}
             <div class="field">
-              <label>Vai trò</label>
-              <select id="uRole" class="select">
-                <option value="editor" ${!u || u.role === 'editor' ? 'selected' : ''}>Nhân viên nhập liệu (nhập, sửa, xóa sản lượng &amp; độ mủ)</option>
-                <option value="viewer" ${u && u.role === 'viewer' ? 'selected' : ''}>Người xem &amp; phân tích (chỉ xem báo cáo, biểu đồ &amp; xuất Excel)</option>
+              <label for="uRole">Vai trò</label>
+              <select id="uRole" class="select" ${isSelf ? 'disabled' : ''}>
+                <option value="editor" ${!u || u.role === 'editor' ? 'selected' : ''}>Cộng tác viên (nhập, sửa, xóa sản lượng &amp; độ mủ)</option>
+                <option value="viewer" ${u && u.role === 'viewer' ? 'selected' : ''}>Người xem (chỉ xem báo cáo, biểu đồ &amp; xuất Excel)</option>
                 <option value="admin" ${u && u.role === 'admin' ? 'selected' : ''}>Quản trị viên (toàn quyền hệ thống)</option>
               </select>
             </div>
             <div class="field">
-              <label>Ghi chú</label>
-              <input id="uNote" class="input" value="${esc(u ? u.ghi_chu : '')}" />
+              <label for="uNote">Ghi chú</label>
+              <input id="uNote" class="input" value="${esc(u ? u.ghi_chu : '')}" placeholder="Ví dụ: Tổ trưởng nhập liệu / Chủ vườn..." />
             </div>
             <label style="display:flex;align-items:center;gap:8px;font-weight:600;">
-              <input id="uActive" type="checkbox" ${!u || u.is_active ? 'checked' : ''} /> Cho phép đăng nhập
+              <input id="uActive" type="checkbox" ${!u || u.is_active ? 'checked' : ''} ${isSelf ? 'disabled' : ''} /> Cho phép đăng nhập
             </label>
           </div>
           <div class="modal-foot">
             <button type="button" class="btn" onclick="closeModal()">Hủy</button>
-            <button type="button" class="btn btn-primary" onclick="saveUserPermission('${u ? u.id : ''}')">Lưu phân quyền</button>
+            <button id="btnSaveUserPerm" type="button" class="btn btn-green" onclick="saveUserPermission('${u ? u.id : ''}')">${u ? 'Lưu thay đổi' : 'Tạo tài khoản &amp; Cấp quyền'}</button>
           </div>
         </div>
       `);
+    }
+
+    async function sendUserResetPassword(email) {
+      if (state.isDemo) {
+        showToast('Chế độ Demo: không gửi email thật.', 'info');
+        return;
+      }
+      try {
+        const { error } = await state.sb.auth.resetPasswordForEmail(email, {
+          redirectTo: window.location.origin + '/caosutn/'
+        });
+        if (error) throw error;
+        showToast(`Đã gửi email hướng dẫn đặt lại mật khẩu tới ${email}.`, 'success');
+      } catch (err) {
+        showToast('Không gửi được email đặt lại mật khẩu: ' + err.message, 'error');
+      }
+    }
+
+    function openAccountCreatedModal(info) {
+      const appUrl = window.location.origin + '/caosutn/';
+      const shareLines = [
+        'TÀI KHOẢN APP QUẢN LÝ VƯỜN CÂY CAO SU TN',
+        `- Đường dẫn: ${appUrl}`,
+        `- Họ tên: ${info.ho_ten}`,
+        `- Vai trò: ${roleLabel(info.role)}`,
+        `- Email đăng nhập: ${info.email}`,
+        info.password ? `- Mật khẩu: ${info.password}` : '- Mật khẩu: Dùng mật khẩu tài khoản hiện có của bạn'
+      ];
+      window.__lastCreatedShareText = shareLines.join('\n');
+
+      openModal(`
+        <div class="modal-box narrow">
+          <div class="modal-head">
+            <h3>✅ Tạo tài khoản thành công</h3>
+            <button type="button" class="btn btn-sm" onclick="closeModal()">Đóng</button>
+          </div>
+          <div class="modal-body" style="display:flex;flex-direction:column;gap:11px;">
+            <div style="padding:12px 14px;border-radius:11px;background:var(--green-tint);border:1px solid var(--green-border);font-size:0.88rem;line-height:1.6;">
+              <div><strong>Họ tên:</strong> ${esc(info.ho_ten)} (${roleLabel(info.role)})</div>
+              <div><strong>Email:</strong> <code>${esc(info.email)}</code></div>
+              ${info.password ? `<div><strong>Mật khẩu:</strong> <code>${esc(info.password)}</code></div>` : `<div><strong>Mật khẩu:</strong> Dùng mật khẩu cũ đã có trên hệ thống</div>`}
+              <div><strong>Link app:</strong> <code>${esc(appUrl)}</code></div>
+            </div>
+            ${info.existedBefore ? `
+              <div class="alert-box alert-info" style="margin:0;">
+                Email này đã có tài khoản đăng nhập từ trước trên Supabase — hệ thống đã tự động giữ nguyên mật khẩu cũ và cấp quyền <strong>${roleLabel(info.role)}</strong> vào Cao Su TN.
+              </div>
+            ` : (info.needsEmailConfirm ? `
+              <div class="alert-box alert-warn" style="margin:0;">
+                <strong>Lưu ý xác nhận Email:</strong> Dự án Supabase hiện đang bật chế độ <em>Confirm email</em>. Người dùng cần mở hộp thư <strong>${esc(info.email)}</strong> bấm link xác nhận 1 lần trước khi đăng nhập (hoặc bạn vào Supabase → Authentication → Sign In / Providers → Email tắt <em>Confirm email</em> để lần sau tạo là vào được ngay).
+              </div>
+            ` : `
+              <div class="alert-box alert-info" style="margin:0;">
+                Tài khoản đã kích hoạt sẵn sàng — gửi thông tin trên cho <strong>${esc(info.ho_ten)}</strong> để đăng nhập ngay!
+              </div>
+            `)}
+          </div>
+          <div class="modal-foot">
+            <button type="button" class="btn" onclick="closeModal()">Đóng</button>
+            <button type="button" class="btn btn-primary" onclick="copyCreatedAccountInfo()">📋 Sao chép gửi Zalo</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function copyCreatedAccountInfo() {
+      const txt = window.__lastCreatedShareText || '';
+      if (!txt) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(() => {
+          showToast('Đã sao chép thông tin tài khoản! Dán vào Zalo để gửi.', 'success');
+        }).catch(() => {
+          prompt('Sao chép nội dung bên dưới:', txt);
+        });
+      } else {
+        prompt('Sao chép nội dung bên dưới:', txt);
+      }
     }
 
     async function saveUserPermission(editId) {
@@ -5017,36 +5154,137 @@
       const role = $('uRole').value;
       const ghi_chu = $('uNote').value.trim();
       const is_active = $('uActive').checked;
+      const createAuth = !editId && !!$('uCreateAuth')?.checked;
+      const password = !editId ? ($('uPass')?.value || '') : '';
 
       if (!email || !ho_ten) {
         showToast('Vui lòng nhập đầy đủ Email và Họ tên.', 'warn');
         return;
       }
+      if (!editId && state.usersList.some((x) => (x.email || '').toLowerCase() === email)) {
+        showToast('Email này đã có trong danh sách phân quyền Cao Su TN.', 'warn');
+        return;
+      }
+      if (createAuth && password.length < 6) {
+        showToast('Mật khẩu khởi tạo phải có ít nhất 6 ký tự.', 'warn');
+        return;
+      }
+
       if (state.isDemo) {
         if (editId) {
           const idx = state.usersList.findIndex((x) => x.id === editId);
           if (idx >= 0) state.usersList[idx] = { ...state.usersList[idx], ho_ten, role, ghi_chu, is_active };
+          closeModal();
+          renderHeThong();
+          showToast('Đã lưu phân quyền (Demo).', 'success');
         } else {
           state.usersList.push({ id: 'u-' + Date.now(), email, ho_ten, role, ghi_chu, is_active });
+          renderHeThong();
+          openAccountCreatedModal({ email, ho_ten, role, password: createAuth ? password : '', existedBefore: !createAuth, needsEmailConfirm: false });
         }
-        closeModal();
+        return;
+      }
+
+      const btn = $('btnSaveUserPerm');
+      if (btn) { btn.disabled = true; btn.textContent = 'Đang xử lý...'; }
+
+      try {
+        if (editId) {
+          const { error } = await state.sb
+            .from('cstn_user_permissions')
+            .update({ ho_ten, role, ghi_chu, is_active })
+            .eq('id', editId);
+          if (error) throw error;
+          closeModal();
+          await loadAllData(true);
+          showToast('Đã cập nhật quyền người dùng.', 'success');
+          return;
+        }
+
+        // Tạo mới: Nếu bật tạo tài khoản Auth -> dùng client phụ cô lập (persistSession: false) để Admin không bị đăng xuất
+        let createdUserId = null;
+        let existedBefore = !createAuth;
+        let needsEmailConfirm = false;
+
+        if (createAuth) {
+          const { url, key } = getSupabaseConfig();
+          const tempSb = window.supabase.createClient(url, key, {
+            auth: {
+              persistSession: false,
+              autoRefreshToken: false,
+              detectSessionInUrl: false,
+              storageKey: 'caosutn_temp_signup_' + Date.now()
+            }
+          });
+          const { data: suData, error: suErr } = await tempSb.auth.signUp({
+            email,
+            password,
+            options: { data: { ho_ten } }
+          });
+
+          if (suErr) {
+            const msg = String(suErr.message || '').toLowerCase();
+            if (msg.includes('already registered') || msg.includes('already exists')) {
+              existedBefore = true;
+            } else {
+              throw new Error('Không tạo được tài khoản Auth: ' + suErr.message);
+            }
+          } else if (suData?.user) {
+            if (Array.isArray(suData.user.identities) && suData.user.identities.length === 0) {
+              existedBefore = true;
+            } else {
+              createdUserId = suData.user.id || null;
+              needsEmailConfirm = !suData.session;
+            }
+          }
+        }
+
+        const insertPayload = { email, ho_ten, role, ghi_chu, is_active };
+        if (createdUserId) insertPayload.user_id = createdUserId;
+
+        const { error: insErr } = await state.sb.from('cstn_user_permissions').insert(insertPayload);
+        if (insErr) throw insErr;
+
+        await loadAllData(true);
+        openAccountCreatedModal({
+          email,
+          ho_ten,
+          role,
+          password: existedBefore ? '' : password,
+          existedBefore,
+          needsEmailConfirm
+        });
+      } catch (err) {
+        showToast('Lỗi: ' + (err.message || err), 'error');
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = editId ? 'Lưu thay đổi' : 'Tạo tài khoản & Cấp quyền';
+        }
+      }
+    }
+
+    async function deleteUserPermission(id) {
+      const u = state.usersList.find((x) => x.id === id);
+      if (!u) return;
+      if ((u.email || '').toLowerCase() === (state.profile?.email || '').toLowerCase()) {
+        showToast('Không thể thu hồi quyền của chính tài khoản Quản trị viên đang đăng nhập.', 'warn');
+        return;
+      }
+      if (!confirm(`Thu hồi quyền truy cập app Cao Su TN của "${u.ho_ten}" (${u.email})?`)) return;
+
+      if (state.isDemo) {
+        state.usersList = state.usersList.filter((x) => x.id !== id);
         renderHeThong();
-        showToast('Đã lưu phân quyền (Demo).', 'success');
+        showToast('Đã thu hồi quyền người dùng (Demo).', 'info');
         return;
       }
       try {
-        if (editId) {
-          const { error } = await state.sb.from('cstn_user_permissions').update({ ho_ten, role, ghi_chu, is_active }).eq('id', editId);
-          if (error) throw error;
-        } else {
-          const { error } = await state.sb.from('cstn_user_permissions').insert({ email, ho_ten, role, ghi_chu, is_active });
-          if (error) throw error;
-        }
-        closeModal();
+        const { error } = await state.sb.from('cstn_user_permissions').delete().eq('id', id);
+        if (error) throw error;
         await loadAllData(true);
-        showToast('Đã cập nhật quyền người dùng.', 'success');
+        showToast(`Đã thu hồi quyền của ${u.ho_ten}.`, 'info');
       } catch (err) {
-        showToast('Lỗi lưu người dùng: ' + err.message, 'error');
+        showToast('Lỗi thu hồi quyền: ' + err.message, 'error');
       }
     }
 
