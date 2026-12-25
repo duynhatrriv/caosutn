@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0f766e" />
-  <title>Quản lý Vườn Cây Cao Su TN</title>
+  <title>Quản lý Vườn Cây Cao Su TN — Nguyễn Văn Duy Nhất</title>
   <link rel="manifest" href="/caosutn/manifest.json" />
   <link rel="icon" type="image/svg+xml" href="/caosutn/icon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -14,11 +14,12 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
   <style>
     :root {
-      --bg: #f6f7f9;
+      --bg: #f4f7f9;
+      --bg-accent: radial-gradient(circle at 8% 0%, rgba(15, 118, 110, 0.08), transparent 36%), radial-gradient(circle at 92% 4%, rgba(3, 105, 161, 0.07), transparent 34%);
       --card: #ffffff;
       --card-soft: #f1f5f9;
       --border: #e2e8f0;
-      --text: #1e293b;
+      --text: #0f172a;
       --text-2: #475569;
       --muted: #64748b;
       --primary: #0f766e;
@@ -27,46 +28,70 @@
       --green: #15803d;
       --green-hover: #166534;
       --green-soft: #dcfce7;
+      --green-tint: #f0fdf4;
+      --green-border: #86efac;
       --red: #be123c;
       --red-hover: #9f1239;
       --red-soft: #ffe4e6;
+      --red-tint: #fff1f2;
+      --red-border: #fda4af;
       --amber: #c2410c;
       --amber-hover: #9a3412;
       --amber-soft: #ffedd5;
+      --amber-tint: #fff7ed;
+      --amber-border: #fdba74;
       --blue: #0369a1;
       --blue-soft: #e0f2fe;
+      --blue-tint: #f0f9ff;
+      --blue-border: #7dd3fc;
+      --indigo: #4338ca;
+      --indigo-soft: #e0e7ff;
+      --indigo-tint: #eef2ff;
       --radius: 14px;
       --radius-sm: 10px;
-      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 4px 12px rgba(15, 23, 42, 0.04);
-      --topbar-h: 58px;
-      --sidebar-w: 248px;
+      --shadow: 0 2px 6px rgba(15, 23, 42, 0.05), 0 8px 20px rgba(15, 23, 42, 0.04);
+      --shadow-hover: 0 6px 18px rgba(15, 23, 42, 0.09);
+      --topbar-h: 60px;
       --bottom-nav-h: 64px;
       --fs-base: 15px;
     }
 
     html[data-theme="dark"] {
       --bg: #0b1120;
+      --bg-accent: radial-gradient(circle at 10% 0%, rgba(20, 184, 166, 0.12), transparent 40%), radial-gradient(circle at 90% 5%, rgba(56, 189, 248, 0.09), transparent 36%);
       --card: #131c2e;
-      --card-soft: #1c2840;
-      --border: #24324d;
+      --card-soft: #1b2840;
+      --border: #253552;
       --text: #f1f5f9;
       --text-2: #cbd5e1;
       --muted: #94a3b8;
       --primary: #14b8a6;
       --primary-hover: #2dd4bf;
-      --primary-soft: rgba(20, 184, 166, 0.16);
-      --green: #22c55e;
-      --green-hover: #16a34a;
-      --green-soft: rgba(34, 197, 94, 0.16);
+      --primary-soft: rgba(20, 184, 166, 0.18);
+      --green: #4ade80;
+      --green-hover: #22c55e;
+      --green-soft: rgba(34, 197, 94, 0.18);
+      --green-tint: rgba(21, 128, 61, 0.16);
+      --green-border: rgba(74, 222, 128, 0.35);
       --red: #fb7185;
       --red-hover: #f43f5e;
-      --red-soft: rgba(251, 113, 133, 0.16);
+      --red-soft: rgba(251, 113, 133, 0.18);
+      --red-tint: rgba(190, 18, 60, 0.18);
+      --red-border: rgba(251, 113, 133, 0.38);
       --amber: #fb923c;
       --amber-hover: #f97316;
-      --amber-soft: rgba(251, 146, 60, 0.16);
+      --amber-soft: rgba(251, 146, 60, 0.18);
+      --amber-tint: rgba(194, 65, 12, 0.16);
+      --amber-border: rgba(251, 146, 60, 0.35);
       --blue: #38bdf8;
-      --blue-soft: rgba(56, 189, 248, 0.16);
-      --shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+      --blue-soft: rgba(56, 189, 248, 0.18);
+      --blue-tint: rgba(3, 105, 161, 0.16);
+      --blue-border: rgba(56, 189, 248, 0.35);
+      --indigo: #818cf8;
+      --indigo-soft: rgba(129, 140, 248, 0.18);
+      --indigo-tint: rgba(67, 56, 202, 0.16);
+      --shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+      --shadow-hover: 0 6px 20px rgba(0, 0, 0, 0.45);
     }
 
     html.large-text {
@@ -83,7 +108,9 @@
       font-family: 'Be Vietnam Pro', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
       font-size: var(--fs-base);
       line-height: 1.5;
-      background: var(--bg);
+      background-color: var(--bg);
+      background-image: var(--bg-accent);
+      background-attachment: fixed;
       color: var(--text);
       overflow-x: clip;
       max-width: 100%;
@@ -96,9 +123,7 @@
       color: inherit;
     }
 
-    button {
-      cursor: pointer;
-    }
+    button { cursor: pointer; }
 
     .hidden { display: none !important; }
 
@@ -109,7 +134,7 @@
       align-items: center;
       justify-content: center;
       padding: 20px 16px calc(20px + env(safe-area-inset-bottom));
-      background: radial-gradient(circle at top right, rgba(15, 118, 110, 0.12), transparent 50%), var(--bg);
+      background: linear-gradient(135deg, rgba(15, 118, 110, 0.12), rgba(3, 105, 161, 0.08) 60%, transparent), var(--bg);
     }
 
     .auth-card {
@@ -117,9 +142,10 @@
       max-width: 440px;
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
+      border-radius: 18px;
       box-shadow: var(--shadow);
       padding: 26px 22px;
+      border-top: 4px solid var(--primary);
     }
 
     .auth-brand {
@@ -130,15 +156,16 @@
     }
 
     .auth-brand img {
-      width: 48px;
-      height: 48px;
-      border-radius: 12px;
+      width: 50px;
+      height: 50px;
+      border-radius: 13px;
       flex-shrink: 0;
+      box-shadow: 0 4px 10px rgba(15, 118, 110, 0.25);
     }
 
     .auth-brand h1 {
       margin: 0;
-      font-size: 1.18rem;
+      font-size: 1.15rem;
       font-weight: 800;
       line-height: 1.25;
       color: var(--text);
@@ -150,169 +177,165 @@
       color: var(--muted);
     }
 
-    /* ===== APP SHELL ===== */
+    /* ===== APP SHELL (CLEAN TOP-NAV STYLE LIKE DIADIEM) ===== */
     .app-shell {
       display: flex;
+      flex-direction: column;
       min-height: 100dvh;
       max-width: 100%;
       overflow-x: clip;
     }
 
-    .sidebar {
-      width: var(--sidebar-w);
-      flex-shrink: 0;
-      background: var(--card);
-      border-right: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      position: fixed;
-      inset: 0 auto 0 0;
-      z-index: 30;
-    }
-
-    .sidebar-head {
-      height: var(--topbar-h);
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 0 16px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .sidebar-head img {
-      width: 34px;
-      height: 34px;
-      border-radius: 9px;
-      flex-shrink: 0;
-    }
-
-    .sidebar-title {
-      font-weight: 800;
-      font-size: 0.96rem;
-      line-height: 1.2;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .sidebar-nav {
-      flex: 1;
-      padding: 12px 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      overflow-y: auto;
-    }
-
-    .nav-item {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      width: 100%;
-      padding: 11px 12px;
-      border: none;
-      border-radius: var(--radius-sm);
-      background: transparent;
-      color: var(--text-2);
-      font-weight: 600;
-      text-align: left;
-      transition: background 0.15s, color 0.15s;
-    }
-
-    .nav-item:hover {
-      background: var(--card-soft);
-      color: var(--text);
-    }
-
-    .nav-item.active {
-      background: var(--primary-soft);
-      color: var(--primary);
-      font-weight: 700;
-    }
-
-    .nav-item svg {
-      width: 20px;
-      height: 20px;
-      flex-shrink: 0;
-    }
-
-    .sidebar-foot {
-      padding: 12px 14px;
-      border-top: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 0.8rem;
-      color: var(--muted);
-    }
-
-    .main-area {
-      flex: 1;
-      min-width: 0;
-      margin-left: var(--sidebar-w);
-      display: flex;
-      flex-direction: column;
-      min-height: 100dvh;
-    }
-
-    /* ===== TOPBAR (Clean, balanced, zero clutter) ===== */
-    .topbar {
-      height: var(--topbar-h);
+    /* ===== TOPBAR — TÊN NGUYỄN VĂN DUY NHẤT CỐ ĐỊNH CHÍNH GIỮA ===== */
+    .topbar-sticky {
       position: sticky;
       top: 0;
-      z-index: 25;
-      background: var(--card);
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
+      box-shadow: 0 1px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    html[data-theme="dark"] .topbar-sticky {
+      background: rgba(19, 28, 46, 0.94);
+    }
+
+    .topbar {
+      min-height: var(--topbar-h);
+      max-width: 1380px;
+      margin: 0 auto;
       display: grid;
-      grid-template-columns: auto 1fr auto;
+      grid-template-columns: 1fr auto 1fr;
       align-items: center;
-      gap: 8px;
-      padding: 0 14px;
+      gap: 10px;
+      padding: 8px 16px;
     }
 
     .topbar-left {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
       min-width: 0;
     }
 
-    .mobile-logo {
-      display: none;
-      width: 30px;
-      height: 30px;
-      border-radius: 8px;
+    .brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 13px 6px 7px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #0f766e, #15803d);
+      color: #ffffff;
+      border: none;
+      font-weight: 700;
+      font-size: 0.88rem;
+      box-shadow: 0 3px 10px rgba(15, 118, 110, 0.25);
       flex-shrink: 0;
+      white-space: nowrap;
+    }
+
+    .brand-pill img {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.18);
+    }
+
+    .topbar-nav-inline {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      min-width: 0;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .topbar-nav-inline::-webkit-scrollbar { display: none; }
+
+    .tnav-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-2);
+      padding: 7px 11px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .tnav-btn:hover {
+      background: var(--card-soft);
+      color: var(--text);
+    }
+
+    .tnav-btn.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 700;
     }
 
     .topbar-center {
+      text-align: center;
       min-width: 0;
-      text-align: left;
+      padding: 0 6px;
     }
 
-    .topbar-page-title {
+    .owner-name-center {
       margin: 0;
-      font-size: 1.02rem;
-      font-weight: 700;
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--text);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-    }
-
-    .topbar-sub {
-      font-size: 0.76rem;
-      color: var(--muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      line-height: 1.2;
     }
 
     .topbar-actions {
       display: flex;
       align-items: center;
+      justify-content: flex-end;
       gap: 6px;
       flex-shrink: 0;
+    }
+
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--green-soft);
+      color: var(--green);
+      font-size: 0.78rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .sync-pill.demo {
+      background: var(--amber-soft);
+      color: var(--amber);
+    }
+
+    .sync-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    /* Sub-nav bar cho máy tính màn trung bình (<= 1240px & > 860px) */
+    .sub-nav-bar {
+      display: none;
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 0 16px 8px;
+      gap: 6px;
+      justify-content: center;
+      flex-wrap: wrap;
     }
 
     .icon-btn {
@@ -324,17 +347,16 @@
       background: var(--card);
       color: var(--text);
       font-weight: 700;
-      font-size: 0.86rem;
+      font-size: 0.85rem;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 4px;
-      transition: background 0.15s, border-color 0.15s;
+      transition: background 0.15s, border-color 0.15s, transform 0.08s;
     }
 
-    .icon-btn:hover {
-      background: var(--card-soft);
-    }
+    .icon-btn:hover { background: var(--card-soft); }
+    .icon-btn:active { transform: scale(0.96); }
 
     .icon-btn.active-toggle {
       background: var(--primary-soft);
@@ -347,13 +369,35 @@
       min-width: 42px;
     }
 
+    .main-area {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
     .content-wrap {
       flex: 1;
       min-width: 0;
       width: 100%;
-      max-width: 1240px;
+      max-width: 1220px;
       margin: 0 auto;
-      padding: 16px;
+      padding: 18px 16px 26px;
+    }
+
+    .app-footer {
+      max-width: 1220px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 10px 16px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
     }
 
     /* ===== BOTTOM NAV (Mobile <= 860px) ===== */
@@ -366,6 +410,7 @@
       z-index: 35;
       background: var(--card);
       border-top: 1px solid var(--border);
+      box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.08);
       padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
       grid-template-columns: repeat(5, 1fr);
       gap: 2px;
@@ -387,10 +432,7 @@
       min-width: 0;
     }
 
-    .bnav-btn svg {
-      width: 21px;
-      height: 21px;
-    }
+    .bnav-btn svg { width: 21px; height: 21px; }
 
     .bnav-btn span {
       white-space: nowrap;
@@ -405,6 +447,134 @@
       font-weight: 700;
     }
 
+    /* ===== HERO BANNER (CẢM HỨNG APP ĐỊA ĐIỂM — RỰC RỠ & DỊU MẮT) ===== */
+    .hero-banner {
+      background: linear-gradient(125deg, #065f46 0%, #0f766e 52%, #0e7490 100%);
+      border-radius: 18px;
+      padding: 18px 20px;
+      color: #ffffff;
+      box-shadow: 0 8px 24px rgba(15, 118, 110, 0.22);
+      margin-bottom: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-banner::after {
+      content: '';
+      position: absolute;
+      right: -40px;
+      top: -40px;
+      width: 200px;
+      height: 200px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,255,255,0.14), transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .hero-status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #4ade80;
+      box-shadow: 0 0 0 4px rgba(74, 222, 128, 0.25);
+      flex-shrink: 0;
+    }
+
+    .hero-subtitle {
+      font-size: 0.82rem;
+      opacity: 0.9;
+      margin-top: 2px;
+    }
+
+    .hero-actions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-btn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 16px;
+      border: 1.5px solid transparent;
+      border-radius: 13px;
+      text-align: left;
+      transition: transform 0.1s, box-shadow 0.15s, filter 0.15s;
+    }
+
+    .hero-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.16);
+    }
+    .hero-btn:active { transform: scale(0.985); }
+
+    .hero-btn.white-green {
+      background: #ffffff;
+      color: #065f46;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    }
+
+    .hero-btn.white-green .hero-btn-icon {
+      background: #dcfce7;
+      color: #15803d;
+    }
+
+    .hero-btn.warm-amber {
+      background: linear-gradient(135deg, #ea580c, #c2410c);
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.22);
+      box-shadow: 0 4px 12px rgba(194, 65, 12, 0.3);
+    }
+
+    .hero-btn.warm-amber .hero-btn-icon {
+      background: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+    }
+
+    .hero-btn-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .hero-btn-title {
+      font-size: 1rem;
+      font-weight: 800;
+      line-height: 1.25;
+    }
+
+    .hero-btn-sub {
+      font-size: 0.78rem;
+      opacity: 0.88;
+      margin-top: 2px;
+    }
+
     /* ===== COMMON UI COMPONENTS ===== */
     .card {
       background: var(--card);
@@ -415,9 +585,7 @@
       min-width: 0;
     }
 
-    .card + .card {
-      margin-top: 14px;
-    }
+    .card + .card { margin-top: 14px; }
 
     .section-head {
       display: flex;
@@ -430,9 +598,24 @@
 
     .section-title {
       margin: 0;
-      font-size: 1.02rem;
-      font-weight: 700;
+      font-size: 1.03rem;
+      font-weight: 800;
       color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .count-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--blue-soft);
+      color: var(--blue);
+      font-size: 0.76rem;
+      font-weight: 700;
     }
 
     .btn {
@@ -461,119 +644,44 @@
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
     .btn:hover:not(:disabled) { background: var(--card-soft); }
 
-    .btn-primary {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: #ffffff;
-    }
+    .btn-primary { background: var(--primary); border-color: var(--primary); color: #ffffff; }
     .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
 
-    .btn-green {
-      background: var(--green);
-      border-color: var(--green);
-      color: #ffffff;
-    }
+    .btn-blue { background: #1d6feb; border-color: #1d6feb; color: #ffffff; }
+    .btn-blue:hover:not(:disabled) { background: #1558c4; }
+
+    .btn-green { background: var(--green); border-color: var(--green); color: #ffffff; }
     .btn-green:hover:not(:disabled) { background: var(--green-hover); }
 
-    .btn-amber {
-      background: var(--amber);
-      border-color: var(--amber);
-      color: #ffffff;
-    }
+    .btn-amber { background: var(--amber); border-color: var(--amber); color: #ffffff; }
     .btn-amber:hover:not(:disabled) { background: var(--amber-hover); }
 
-    .btn-red {
-      background: var(--red);
-      border-color: var(--red);
-      color: #ffffff;
-    }
+    .btn-red { background: var(--red); border-color: var(--red); color: #ffffff; }
     .btn-red:hover:not(:disabled) { background: var(--red-hover); }
 
-    .btn-soft-red {
-      background: var(--red-soft);
-      border-color: transparent;
-      color: var(--red);
-    }
-
-    .btn-soft-green {
-      background: var(--green-soft);
-      border-color: transparent;
-      color: var(--green);
-    }
-
-    .btn-soft-primary {
-      background: var(--primary-soft);
-      border-color: transparent;
-      color: var(--primary);
-    }
+    .btn-soft-red { background: var(--red-soft); border-color: transparent; color: var(--red); }
+    .btn-soft-green { background: var(--green-soft); border-color: transparent; color: var(--green); }
+    .btn-soft-primary { background: var(--primary-soft); border-color: transparent; color: var(--primary); }
+    .btn-soft-blue { background: var(--blue-soft); border-color: transparent; color: var(--blue); }
 
     .btn-sm {
       min-height: 33px;
-      padding: 5px 10px;
-      font-size: 0.84rem;
-      border-radius: 8px;
+      padding: 5px 11px;
+      font-size: 0.83rem;
+      border-radius: 9px;
     }
 
     html.large-text .btn-sm {
       min-height: 39px;
-      padding: 7px 12px;
+      padding: 7px 13px;
     }
 
-    .hero-actions {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
-      margin-bottom: 14px;
-    }
-
-    .hero-btn {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 16px;
-      border: none;
-      border-radius: var(--radius);
-      color: #ffffff;
-      text-align: left;
-      box-shadow: var(--shadow);
-      transition: transform 0.1s, filter 0.15s;
-    }
-
-    .hero-btn:hover { filter: brightness(1.04); }
-    .hero-btn:active { transform: scale(0.985); }
-
-    .hero-btn.green { background: linear-gradient(135deg, #15803d, #166534); }
-    .hero-btn.amber { background: linear-gradient(135deg, #c2410c, #9a3412); }
-
-    .hero-btn-icon {
-      width: 44px;
-      height: 44px;
-      border-radius: 12px;
-      background: rgba(255, 255, 255, 0.2);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .hero-btn-title {
-      font-size: 1.02rem;
-      font-weight: 700;
-      line-height: 1.25;
-    }
-
-    .hero-btn-sub {
-      font-size: 0.8rem;
-      opacity: 0.9;
-      margin-top: 2px;
-    }
-
-    /* ===== KPI GRID ===== */
+    /* ===== COLORFUL KPI GRID ===== */
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 12px;
-      margin-bottom: 14px;
+      margin-bottom: 16px;
     }
 
     .kpi-card {
@@ -583,44 +691,84 @@
       padding: 14px 15px;
       box-shadow: var(--shadow);
       min-width: 0;
+      position: relative;
+      overflow: hidden;
+      border-top: 3.5px solid var(--primary);
+      transition: transform 0.15s, box-shadow 0.15s;
     }
 
-    .kpi-label {
-      font-size: 0.8rem;
-      font-weight: 600;
-      color: var(--muted);
+    .kpi-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-hover);
+    }
+
+    .kpi-card.kpi-green { border-top-color: var(--green); background: linear-gradient(180deg, var(--green-tint), var(--card) 58%); }
+    .kpi-card.kpi-amber { border-top-color: var(--amber); background: linear-gradient(180deg, var(--amber-tint), var(--card) 58%); }
+    .kpi-card.kpi-blue { border-top-color: var(--blue); background: linear-gradient(180deg, var(--blue-tint), var(--card) 58%); }
+    .kpi-card.kpi-indigo { border-top-color: var(--indigo); background: linear-gradient(180deg, var(--indigo-tint), var(--card) 58%); }
+
+    .kpi-head-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
+    }
+
+    .kpi-icon-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+
+    .kpi-green .kpi-icon-badge { background: var(--green-soft); color: var(--green); }
+    .kpi-amber .kpi-icon-badge { background: var(--amber-soft); color: var(--amber); }
+    .kpi-blue .kpi-icon-badge { background: var(--blue-soft); color: var(--blue); }
+    .kpi-indigo .kpi-icon-badge { background: var(--indigo-soft); color: var(--indigo); }
+
+    .kpi-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-2);
+      display: flex;
+      align-items: center;
       gap: 6px;
+      flex-wrap: wrap;
     }
 
     .kpi-unit {
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 700;
       padding: 2px 7px;
       border-radius: 999px;
       background: var(--card-soft);
       color: var(--text-2);
+      border: 1px solid var(--border);
     }
 
     .kpi-value {
-      font-size: 1.52rem;
+      font-size: 1.58rem;
       font-weight: 800;
-      margin-top: 6px;
-      line-height: 1.15;
+      margin-top: 8px;
+      line-height: 1.12;
       color: var(--text);
       word-break: break-word;
+      font-variant-numeric: tabular-nums;
     }
 
     .kpi-value.green { color: var(--green); }
     .kpi-value.amber { color: var(--amber); }
-    .kpi-value.primary { color: var(--primary); }
+    .kpi-value.primary { color: var(--blue); }
+    .kpi-value.indigo { color: var(--indigo); }
 
     .kpi-sub {
-      font-size: 0.78rem;
+      font-size: 0.77rem;
       color: var(--muted);
-      margin-top: 4px;
+      margin-top: 5px;
     }
 
     /* ===== FORM CONTROLS ===== */
@@ -675,21 +823,10 @@
       font-weight: 500;
     }
 
-    html.large-text .picker-trigger {
-      min-height: 46px;
-    }
+    html.large-text .picker-trigger { min-height: 46px; }
 
-    .form-grid-2 {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
-    }
-
-    .form-grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 12px;
-    }
+    .form-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .form-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 
     /* ===== FILTER BAR & CHIPS ===== */
     .toolbar {
@@ -708,9 +845,7 @@
       margin-bottom: 12px;
     }
 
-    .filter-toggle-mobile {
-      display: none;
-    }
+    .filter-toggle-mobile { display: none; }
 
     .chips-row {
       display: flex;
@@ -722,15 +857,18 @@
     .chip {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       padding: 6px 12px;
       border-radius: 999px;
       border: 1px solid var(--border);
       background: var(--card);
       color: var(--text-2);
-      font-size: 0.82rem;
+      font-size: 0.81rem;
       font-weight: 600;
+      transition: background 0.15s, border-color 0.15s;
     }
+
+    .chip:hover { background: var(--card-soft); }
 
     .chip.active {
       background: var(--primary);
@@ -748,9 +886,10 @@
     .badge {
       display: inline-flex;
       align-items: center;
+      gap: 4px;
       padding: 3px 9px;
       border-radius: 999px;
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       font-weight: 700;
       white-space: nowrap;
     }
@@ -760,6 +899,122 @@
     .badge-c { background: var(--amber-soft); color: var(--amber); }
     .badge-warn { background: var(--red-soft); color: var(--red); }
     .badge-muted { background: var(--card-soft); color: var(--muted); }
+
+    /* ===== YIELD COLOR CODING (NHIỀU MỦ / ĐẠT TB / ÍT MỦ / 0 KG) ===== */
+    .yield-legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 12px;
+      border-radius: 11px;
+      background: var(--card-soft);
+      border: 1px solid var(--border);
+      margin-top: 10px;
+      font-size: 0.8rem;
+    }
+
+    .legend-items {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .legend-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1.5px solid transparent;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s, box-shadow 0.15s;
+    }
+
+    .legend-chip:hover { transform: translateY(-1px); }
+    .legend-chip.tier-high { background: var(--green-soft); color: var(--green); border-color: var(--green-border); }
+    .legend-chip.tier-mid  { background: var(--blue-soft); color: var(--blue); border-color: var(--blue-border); }
+    .legend-chip.tier-low  { background: var(--red-soft); color: var(--red); border-color: var(--red-border); }
+    .legend-chip.tier-zero { background: var(--card); color: var(--muted); border-color: var(--border); }
+    .legend-chip.selected-tier { box-shadow: 0 0 0 2.5px var(--primary); }
+
+    .item-card.tier-high {
+      border-color: var(--green-border);
+      border-left: 4.5px solid var(--green);
+      background: linear-gradient(135deg, var(--green-tint), var(--card) 72%);
+    }
+
+    .item-card.tier-mid {
+      border-color: var(--blue-border);
+      border-left: 4.5px solid var(--blue);
+      background: linear-gradient(135deg, var(--blue-tint), var(--card) 72%);
+    }
+
+    .item-card.tier-low {
+      border-color: var(--red-border);
+      border-left: 4.5px solid var(--red);
+      background: linear-gradient(135deg, var(--red-tint), var(--card) 72%);
+    }
+
+    .item-card.tier-zero {
+      border-color: var(--border);
+      border-left: 4.5px solid var(--muted);
+      background: var(--card-soft);
+      opacity: 0.88;
+    }
+
+    .yield-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2.5px 8px;
+      border-radius: 999px;
+      font-size: 0.73rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .yield-badge.tier-high { background: var(--green-soft); color: var(--green); }
+    .yield-badge.tier-mid  { background: var(--blue-soft); color: var(--blue); }
+    .yield-badge.tier-low  { background: var(--red-soft); color: var(--red); }
+    .yield-badge.tier-zero { background: var(--card-soft); color: var(--muted); border: 1px solid var(--border); }
+
+    .yield-bar-track {
+      height: 6px;
+      width: 100%;
+      border-radius: 99px;
+      background: rgba(148, 163, 184, 0.22);
+      overflow: hidden;
+      margin-top: 2px;
+    }
+
+    .yield-bar-fill {
+      height: 100%;
+      border-radius: 99px;
+      transition: width 0.25s ease;
+    }
+
+    .tier-high .yield-bar-fill { background: linear-gradient(90deg, #16a34a, #15803d); }
+    .tier-mid  .yield-bar-fill { background: linear-gradient(90deg, #0ea5e9, #0369a1); }
+    .tier-low  .yield-bar-fill { background: linear-gradient(90deg, #f97316, #e11d48); }
+    .tier-zero .yield-bar-fill { background: var(--muted); }
+
+    /* Table row yield color highlighting */
+    table.data-table tr.row-tier-high td { background: var(--green-tint); }
+    table.data-table tr.row-tier-high td.sticky-col { background: var(--green-tint); border-left: 4px solid var(--green); }
+
+    table.data-table tr.row-tier-mid td { background: var(--card); }
+    table.data-table tr.row-tier-mid td.sticky-col { background: var(--card); border-left: 4px solid var(--blue); }
+
+    table.data-table tr.row-tier-low td { background: var(--red-tint); }
+    table.data-table tr.row-tier-low td.sticky-col { background: var(--red-tint); border-left: 4px solid var(--red); }
+
+    table.data-table tr.row-tier-zero td { background: var(--card-soft); color: var(--muted); }
+    table.data-table tr.row-tier-zero td.sticky-col { background: var(--card-soft); border-left: 4px solid var(--muted); }
 
     .segmented {
       display: inline-flex;
@@ -776,7 +1031,7 @@
       color: var(--muted);
       padding: 6px 12px;
       border-radius: 8px;
-      font-size: 0.84rem;
+      font-size: 0.83rem;
       font-weight: 600;
     }
 
@@ -784,7 +1039,7 @@
       background: var(--card);
       color: var(--primary);
       font-weight: 700;
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
     }
 
     /* ===== TABLES (with Sticky First Column) ===== */
@@ -834,10 +1089,7 @@
       z-index: 4;
     }
 
-    table.data-table tr:last-child td {
-      border-bottom: none;
-    }
-
+    table.data-table tr:last-child td { border-bottom: none; }
     table.data-table td.num, table.data-table th.num {
       text-align: right;
       font-variant-numeric: tabular-nums;
@@ -849,13 +1101,13 @@
       border-radius: var(--radius);
       background: var(--card);
       box-shadow: var(--shadow);
-      margin-bottom: 12px;
+      margin-bottom: 14px;
       overflow: hidden;
     }
 
     .day-group-head {
-      padding: 12px 14px;
-      background: var(--card-soft);
+      padding: 12px 15px;
+      background: linear-gradient(90deg, var(--primary-soft), var(--card-soft) 55%);
       border-bottom: 1px solid var(--border);
       display: flex;
       flex-wrap: wrap;
@@ -869,7 +1121,7 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 8px;
-      font-weight: 700;
+      font-weight: 800;
       font-size: 0.96rem;
     }
 
@@ -883,20 +1135,25 @@
 
     .card-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-      gap: 10px;
-      padding: 12px;
+      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+      gap: 11px;
+      padding: 13px;
     }
 
     .item-card {
       border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 11px 12px;
+      border-radius: 12px;
+      padding: 12px 13px;
       background: var(--card);
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 7px;
       min-width: 0;
+      transition: transform 0.12s, box-shadow 0.12s;
+    }
+
+    .item-card:hover {
+      box-shadow: var(--shadow-hover);
     }
 
     .item-card-top {
@@ -910,9 +1167,14 @@
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 8px;
-      padding: 7px 9px;
-      border-radius: 8px;
-      background: var(--card-soft);
+      padding: 7px 10px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+    }
+
+    html[data-theme="dark"] .item-metrics {
+      background: rgba(15, 23, 42, 0.45);
     }
 
     .metric-box small {
@@ -922,10 +1184,27 @@
     }
 
     .metric-box strong {
-      font-size: 0.98rem;
-      font-weight: 700;
+      font-size: 1rem;
+      font-weight: 800;
       font-variant-numeric: tabular-nums;
     }
+
+    .date-pill {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 48px;
+      padding: 4px 8px;
+      border-radius: 10px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      line-height: 1.15;
+      flex-shrink: 0;
+    }
+
+    .date-pill strong { font-size: 0.98rem; font-weight: 800; }
+    .date-pill small { font-size: 0.68rem; font-weight: 700; opacity: 0.85; }
 
     /* ===== CHARTS & DOCKED READOUT ===== */
     .charts-grid {
@@ -939,15 +1218,13 @@
       border: 1px solid var(--border);
       border-radius: var(--radius);
       box-shadow: var(--shadow);
-      padding: 14px 16px;
+      padding: 15px 16px;
       display: flex;
       flex-direction: column;
       min-width: 0;
     }
 
-    .chart-card.wide {
-      grid-column: 1 / -1;
-    }
+    .chart-card.wide { grid-column: 1 / -1; }
 
     .chart-head {
       display: flex;
@@ -961,23 +1238,19 @@
     .chart-title {
       margin: 0;
       font-size: 0.96rem;
-      font-weight: 700;
+      font-weight: 800;
       display: flex;
       align-items: center;
       gap: 7px;
       flex-wrap: wrap;
     }
 
-    .chart-tools {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
+    .chart-tools { display: flex; align-items: center; gap: 6px; }
 
     .docked-readout {
       min-height: 36px;
-      padding: 7px 11px;
-      border-radius: 9px;
+      padding: 7px 12px;
+      border-radius: 10px;
       background: var(--card-soft);
       border: 1px solid var(--border);
       font-size: 0.82rem;
@@ -990,21 +1263,10 @@
       gap: 6px;
     }
 
-    .docked-readout strong {
-      color: var(--text);
-      font-weight: 700;
-    }
+    .docked-readout strong { color: var(--text); font-weight: 700; }
 
-    .chart-canvas-box {
-      position: relative;
-      height: 270px;
-      width: 100%;
-      min-width: 0;
-    }
-
-    .chart-canvas-box.tall {
-      height: 330px;
-    }
+    .chart-canvas-box { position: relative; height: 270px; width: 100%; min-width: 0; }
+    .chart-canvas-box.tall { height: 330px; }
 
     /* ===== MODALS & 3-STEP FORMS ===== */
     .modal-backdrop {
@@ -1025,14 +1287,14 @@
       max-height: 92dvh;
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
+      border-radius: 16px;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
       display: flex;
       flex-direction: column;
       overflow: hidden;
     }
 
-    .modal-box.wide { max-width: 860px; }
+    .modal-box.wide { max-width: 880px; }
     .modal-box.narrow { max-width: 480px; }
 
     .modal-head {
@@ -1044,11 +1306,7 @@
       gap: 10px;
     }
 
-    .modal-head h3 {
-      margin: 0;
-      font-size: 1.04rem;
-      font-weight: 700;
-    }
+    .modal-head h3 { margin: 0; font-size: 1.04rem; font-weight: 800; }
 
     .modal-body {
       flex: 1;
@@ -1089,11 +1347,7 @@
       margin-bottom: 10px;
     }
 
-    .lat-selector {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-    }
+    .lat-selector { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 
     .lat-btn {
       min-height: 42px;
@@ -1109,11 +1363,7 @@
     .lat-btn.active-c { border-color: var(--amber); background: var(--amber-soft); color: var(--amber); }
 
     /* Batch 17-part grid */
-    .batch-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
+    .batch-list { display: flex; flex-direction: column; gap: 8px; }
 
     .batch-row {
       display: grid;
@@ -1122,34 +1372,20 @@
       gap: 8px;
       padding: 8px 10px;
       border: 1px solid var(--border);
+      border-left: 4px solid var(--border);
       border-radius: 10px;
       background: var(--bg);
+      transition: border-color 0.15s, background 0.15s;
     }
 
-    .batch-row-inputs {
-      display: contents;
-    }
+    .batch-row.tier-high { border-left-color: var(--green); background: var(--green-tint); }
+    .batch-row.tier-mid  { border-left-color: var(--blue); background: var(--blue-tint); }
+    .batch-row.tier-low  { border-left-color: var(--red); background: var(--red-tint); }
 
-    .batch-row-name {
-      min-width: 0;
-    }
-
-    .batch-row-name strong {
-      display: block;
-      font-size: 0.88rem;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .batch-row-name small {
-      display: block;
-      font-size: 0.75rem;
-      color: var(--muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
+    .batch-row-inputs { display: contents; }
+    .batch-row-name { min-width: 0; }
+    .batch-row-name strong { display: block; font-size: 0.88rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .batch-row-name small { display: block; font-size: 0.75rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     .batch-input {
       width: 100%;
@@ -1166,7 +1402,7 @@
     .batch-lat-select {
       width: 100%;
       min-height: 36px;
-      padding: 4px 4px;
+      padding: 4px;
       border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--card);
@@ -1175,16 +1411,8 @@
       text-align: center;
     }
 
-    .summary-pill {
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: var(--text-2);
-    }
-
-    .summary-pill strong {
-      color: var(--text);
-      font-weight: 800;
-    }
+    .summary-pill { font-size: 0.85rem; font-weight: 600; color: var(--text-2); }
+    .summary-pill strong { color: var(--text); font-weight: 800; }
 
     /* ===== BOTTOM SHEET PICKER ===== */
     .sheet-backdrop {
@@ -1210,30 +1438,9 @@
       box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.2);
     }
 
-    .sheet-handle {
-      width: 42px;
-      height: 5px;
-      border-radius: 99px;
-      background: var(--border);
-      margin: 10px auto 4px;
-    }
-
-    .sheet-head {
-      padding: 8px 16px 12px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .sheet-list {
-      flex: 1;
-      overflow-y: auto;
-      padding: 8px 12px 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
+    .sheet-handle { width: 42px; height: 5px; border-radius: 99px; background: var(--border); margin: 10px auto 4px; }
+    .sheet-head { padding: 8px 16px 12px; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 10px; }
+    .sheet-list { flex: 1; overflow-y: auto; padding: 8px 12px 14px; display: flex; flex-direction: column; gap: 6px; }
 
     .sheet-row {
       display: flex;
@@ -1246,19 +1453,8 @@
       background: var(--card);
     }
 
-    .sheet-row.selected {
-      border-color: var(--primary);
-      background: var(--primary-soft);
-    }
-
-    .sheet-row-main {
-      flex: 1;
-      min-width: 0;
-      background: transparent;
-      border: none;
-      text-align: left;
-      padding: 0;
-    }
+    .sheet-row.selected { border-color: var(--primary); background: var(--primary-soft); }
+    .sheet-row-main { flex: 1; min-width: 0; background: transparent; border: none; text-align: left; padding: 0; }
 
     .star-btn {
       width: 36px;
@@ -1274,13 +1470,9 @@
       flex-shrink: 0;
     }
 
-    .star-btn.pinned {
-      color: #d97706;
-      background: #fef3c7;
-      border-color: #f59e0b;
-    }
+    .star-btn.pinned { color: #d97706; background: #fef3c7; border-color: #f59e0b; }
 
-    /* ===== TOAST ===== */
+    /* ===== TOAST & ALERTS ===== */
     .toast-wrap {
       position: fixed;
       top: 16px;
@@ -1306,24 +1498,18 @@
     .toast.error { background: #be123c; }
     .toast.warn { background: #c2410c; }
 
-    .alert-box {
-      padding: 11px 13px;
-      border-radius: 10px;
-      font-size: 0.86rem;
-      margin-bottom: 12px;
-    }
-
+    .alert-box { padding: 11px 13px; border-radius: 10px; font-size: 0.86rem; margin-bottom: 12px; }
     .alert-warn { background: var(--amber-soft); color: var(--amber); border: 1px solid rgba(194, 65, 12, 0.25); }
     .alert-info { background: var(--primary-soft); color: var(--primary); border: 1px solid rgba(15, 118, 110, 0.25); }
-
-    .empty-state {
-      text-align: center;
-      padding: 28px 16px;
-      color: var(--muted);
-      font-size: 0.92rem;
-    }
+    .empty-state { text-align: center; padding: 28px 16px; color: var(--muted); font-size: 0.92rem; }
 
     /* ===== RESPONSIVE ===== */
+    @media (max-width: 1260px) {
+      .topbar-nav-inline { display: none; }
+      .sub-nav-bar { display: flex; }
+      .sync-pill-text { display: none; }
+    }
+
     @media (max-width: 1040px) {
       .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .charts-grid { grid-template-columns: 1fr; }
@@ -1331,25 +1517,30 @@
     }
 
     @media (max-width: 860px) {
-      .sidebar { display: none; }
-      .main-area {
-        margin-left: 0;
-        padding-bottom: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom) + 10px);
-      }
-      .bottom-nav { display: grid; }
-      .mobile-logo { display: block; }
+      .sub-nav-bar { display: none; }
+      .sync-pill { display: none; }
+      .brand-pill span { display: none; }
+      .brand-pill { padding: 5px; }
       .topbar {
         grid-template-columns: auto 1fr auto;
-        padding: 0 10px;
+        padding: 6px 10px;
+        gap: 6px;
       }
-      .topbar-center {
-        text-align: center;
+      .owner-name-center {
+        font-size: 0.88rem;
+        letter-spacing: 0.02em;
       }
-      .topbar-sub { display: none; }
+      .main-area {
+        padding-bottom: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom) + 12px);
+      }
+      .app-footer { display: none; }
+      .bottom-nav { display: grid; }
       .content-wrap { padding: 12px; }
+      .icon-btn { height: 34px; min-width: 32px; padding: 0 7px; font-size: 0.8rem; }
     }
 
     @media (max-width: 680px) {
+      .hero-banner { padding: 14px; }
       .hero-actions { grid-template-columns: 1fr; }
       .form-grid-2, .form-grid-3 { grid-template-columns: 1fr; }
       .filter-toggle-mobile { display: inline-flex; }
@@ -1357,24 +1548,10 @@
       .filter-panel { grid-template-columns: 1fr; }
       .card-grid { grid-template-columns: 1fr; }
       .batch-header-desktop { display: none !important; }
-      .batch-row {
-        grid-template-columns: 1fr 82px;
-        gap: 6px;
-      }
-      .batch-row-inputs {
-        grid-column: 1 / -1;
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 8px;
-      }
-      .modal-backdrop {
-        padding: 0;
-        align-items: flex-end;
-      }
-      .modal-box {
-        max-height: 94dvh;
-        border-radius: 18px 18px 0 0;
-      }
+      .batch-row { grid-template-columns: 1fr 82px; gap: 6px; }
+      .batch-row-inputs { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+      .modal-backdrop { padding: 0; align-items: flex-end; }
+      .modal-box { max-height: 94dvh; border-radius: 18px 18px 0 0; }
     }
   </style>
 </head>
@@ -1388,7 +1565,7 @@
         <img src="/caosutn/icon.svg" alt="Logo Cao Su TN" onerror="this.style.display='none'" />
         <div>
           <h1>Quản lý Vườn Cây Cao Su TN</h1>
-          <p>Theo dõi sản lượng ngày, độ mủ &amp; báo cáo trực tuyến</p>
+          <p>NGUYỄN VĂN DUY NHẤT • Sản lượng ngày &amp; Độ mủ</p>
         </div>
       </div>
 
@@ -1420,7 +1597,7 @@
       </div>
 
       <div style="margin-top:14px;display:flex;justify-content:space-between;align-items:center;font-size:0.78rem;color:var(--muted);">
-        <span>Phiên bản <strong id="loginVersion">v1.1</strong> • /caosutn/</span>
+        <span>Phiên bản <strong id="loginVersion">v1.2</strong> • /caosutn/</span>
         <button type="button" class="btn btn-sm" onclick="forceAppRefresh()">Cập nhật</button>
       </div>
     </div>
@@ -1428,38 +1605,34 @@
 
   <!-- ================= MAIN APP SHELL ================= -->
   <div id="appShell" class="app-shell hidden">
-    <!-- Sidebar Desktop -->
-    <aside class="sidebar">
-      <div class="sidebar-head">
-        <img src="/caosutn/icon.svg" alt="Logo" onerror="this.style.display='none'" />
-        <div class="sidebar-title">Cao Su TN</div>
-      </div>
-      <nav class="sidebar-nav" id="sidebarNav"></nav>
-      <div class="sidebar-foot">
-        <span>Phiên bản <strong id="sidebarVersion">v1.1</strong></span>
-        <button type="button" class="btn btn-sm" onclick="forceAppRefresh()">Cập nhật</button>
-      </div>
-    </aside>
-
-    <!-- Main Area -->
-    <div class="main-area">
-      <!-- Clean Topbar (No filters / No Export Excel here) -->
+    <!-- Top Header kiểu App Địa Điểm: Logo + Nav trái | NGUYỄN VĂN DUY NHẤT ở chính giữa | Tiện ích phải -->
+    <div class="topbar-sticky">
       <header class="topbar">
         <div class="topbar-left">
-          <img class="mobile-logo" src="/caosutn/icon.svg" alt="Logo" onerror="this.style.display='none'" />
+          <button type="button" class="brand-pill" onclick="switchTab('home')" title="Về Trang chủ">
+            <img src="/caosutn/icon.svg" alt="Logo" onerror="this.style.display='none'" />
+            <span>Cao Su TN</span>
+          </button>
+          <nav class="topbar-nav-inline" id="topbarNavInline"></nav>
         </div>
+
         <div class="topbar-center">
-          <h2 id="topbarTitle" class="topbar-page-title">Trang chủ</h2>
-          <div id="topbarSub" class="topbar-sub">Quản lý vườn cây cao su TN</div>
+          <h1 class="owner-name-center" id="ownerHeaderName">NGUYỄN VĂN DUY NHẤT</h1>
         </div>
+
         <div class="topbar-actions">
+          <span id="syncStatusPill" class="sync-pill"><span class="sync-dot"></span><span class="sync-pill-text">Đã đồng bộ</span></span>
           <button id="btnLargeText" type="button" class="icon-btn" title="Bật/tắt Chữ lớn dễ đọc" onclick="toggleLargeText()">A+</button>
           <button id="btnQuickHelp" type="button" class="icon-btn" title="Hướng dẫn nhanh" onclick="openHelpModal()">?</button>
           <button id="btnTheme" type="button" class="icon-btn" title="Đổi giao diện Sáng / Tối" onclick="toggleTheme()">🌙</button>
           <button id="btnAccount" type="button" class="icon-btn" title="Tài khoản" onclick="openAccountModal()">👤</button>
         </div>
       </header>
+      <nav class="sub-nav-bar" id="subNavBar"></nav>
+    </div>
 
+    <!-- Main Area -->
+    <div class="main-area">
       <main class="content-wrap">
         <div id="demoBanner" class="alert-box alert-info hidden" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
           <span>Đang chạy <strong>Chế độ Xem thử (Demo)</strong> — dữ liệu chỉ lưu tạm trên máy này.</span>
@@ -1484,6 +1657,14 @@
         <!-- TAB 6: DANH MỤC & HỆ THỐNG -->
         <section id="view-hethong" class="view-section hidden"></section>
       </main>
+
+      <footer class="app-footer">
+        <span>Quản lý Vườn Cây Cao Su TN • <strong id="footerUserInfo">Nguyễn Văn Duy Nhất</strong></span>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span>Phiên bản <strong id="sidebarVersion">v1.2</strong> • /caosutn/</span>
+          <button type="button" class="btn btn-sm" onclick="forceAppRefresh()">Cập nhật</button>
+        </div>
+      </footer>
     </div>
 
     <!-- Bottom Nav Mobile -->
@@ -1498,7 +1679,7 @@
     // =========================================================================
     // CẤU HÌNH CỐ ĐỊNH — ĐIỀN URL & ANON/PUBLISHABLE KEY SUPABASE TẠI ĐÂY
     // =========================================================================
-    const APP_VERSION = 'v1.1';
+    const APP_VERSION = 'v1.2';
     const APP_SCOPE_KEY = 'caosutn_v1';
     const DEFAULT_SUPABASE_URL = ''; // Ví dụ: 'https://xxxxxx.supabase.co'
     const DEFAULT_SUPABASE_KEY = ''; // Ví dụ: 'eyJhbGci...' hoặc 'sb_publishable_...'
@@ -1562,7 +1743,7 @@
       pinnedPhanIds: JSON.parse(localStorage.getItem(APP_SCOPE_KEY + '_pinnedPhan') || '[]'),
       // Filters
       homeSearch: '',
-      slFilter: { month: '', lat: 'all', phanId: 'all', q: '', expandedMobile: false },
+      slFilter: { month: '', lat: 'all', phanId: 'all', q: '', sortBy: 'id', tier: 'all', expandedMobile: false },
       dmFilter: { month: '', lat: 'all', expandedMobile: false },
       bcFilter: { month: '', lat: 'all' },
       dashFilter: {
@@ -1644,6 +1825,57 @@
       if (lat === 'Lát B') return 'badge-b';
       if (lat === 'Lát C') return 'badge-c';
       return 'badge-muted';
+    }
+
+    // Phân hạng màu trực quan theo mức sản lượng Mủ nước của từng phần so với TB ngày
+    function computeDayYieldStats(dayRows) {
+      const positive = dayRows.map((r) => Number(r.mu_nuoc || 0)).filter((v) => v > 0);
+      const avg = positive.length ? positive.reduce((a, b) => a + b, 0) / positive.length : 0;
+      const max = positive.length ? Math.max(...positive) : 0;
+      const min = positive.length ? Math.min(...positive) : 0;
+      return { avg, max, min, countPos: positive.length };
+    }
+
+    function classifyPartYield(muNuoc, stats) {
+      const val = Number(muNuoc || 0);
+      if (val <= 0) {
+        return { tier: 'tier-zero', key: 'zero', label: '○ 0 kg', diffText: '', pctOfMax: 0, isTop: false };
+      }
+      const pctOfMax = stats.max > 0 ? Math.max(8, Math.round((val / stats.max) * 100)) : 0;
+      if (stats.countPos <= 1 || stats.avg <= 0) {
+        return { tier: 'tier-mid', key: 'mid', label: '● Đạt TB', diffText: '', pctOfMax: 100, isTop: false };
+      }
+      const diffPct = Math.round(((val - stats.avg) / stats.avg) * 100);
+      const isTop = stats.countPos >= 3 && Math.abs(val - stats.max) < 1e-6;
+      if (diffPct >= 10) {
+        return {
+          tier: 'tier-high',
+          key: 'high',
+          label: isTop ? `★ Cao nhất (+${diffPct}%)` : `▲ Nhiều mủ (+${diffPct}%)`,
+          diffText: `+${diffPct}%`,
+          pctOfMax,
+          isTop
+        };
+      }
+      if (diffPct <= -10) {
+        return {
+          tier: 'tier-low',
+          key: 'low',
+          label: `▼ Ít mủ (${diffPct}%)`,
+          diffText: `${diffPct}%`,
+          pctOfMax,
+          isTop: false
+        };
+      }
+      const sign = diffPct > 0 ? '+' : '';
+      return {
+        tier: 'tier-mid',
+        key: 'mid',
+        label: `● Đạt TB (${sign}${diffPct}%)`,
+        diffText: `${sign}${diffPct}%`,
+        pctOfMax,
+        isTop: false
+      };
     }
 
     function roleLabel(role) {
@@ -2074,14 +2306,28 @@
     ];
 
     function buildNavigation() {
-      const sbNav = $('sidebarNav');
-      sbNav.innerHTML = NAV_ITEMS.map((item) => `
-        <button type="button" class="nav-item ${state.activeTab === item.id ? 'active' : ''}" data-tab="${item.id}" onclick="switchTab('${item.id}')">
-          ${item.icon}<span>${item.label}</span>
+      const inlineHTML = NAV_ITEMS.map((item) => `
+        <button type="button" class="tnav-btn ${state.activeTab === item.id ? 'active' : ''}" data-tab="${item.id}" onclick="switchTab('${item.id}')">
+          ${item.short}
         </button>
       `).join('');
+      const topInline = $('topbarNavInline');
+      if (topInline) topInline.innerHTML = inlineHTML;
+      const subBar = $('subNavBar');
+      if (subBar) subBar.innerHTML = inlineHTML;
 
-      // Bottom Nav 5 mục chính trên điện thoại (Báo cáo ngày gộp mở từ Trang chủ hoặc Hệ thống nằm ở Account/Menu)
+      // Cập nhật trạng thái đồng bộ & chân trang
+      const pill = $('syncStatusPill');
+      if (pill) {
+        pill.className = 'sync-pill' + (state.isDemo ? ' demo' : '');
+        pill.innerHTML = `<span class="sync-dot"></span><span class="sync-pill-text">${state.isDemo ? 'Chế độ Demo' : 'Đã đồng bộ'}</span>`;
+      }
+      const fUser = $('footerUserInfo');
+      if (fUser && state.profile) {
+        fUser.textContent = `${state.profile.ho_ten} (${roleLabel(state.profile.role)})`;
+      }
+
+      // Bottom Nav 5 mục chính trên điện thoại
       const mobileTabs = ['home', 'sanluong', 'domu', 'bieudo', 'hethong'];
       const bNav = $('bottomNav');
       bNav.innerHTML = mobileTabs.map((id) => {
@@ -2103,10 +2349,6 @@
       document.querySelectorAll('[data-tab]').forEach((btn) => {
         btn.classList.toggle('active', btn.dataset.tab === tabId);
       });
-
-      const meta = NAV_ITEMS.find((x) => x.id === tabId);
-      $('topbarTitle').textContent = meta ? meta.label : 'Cao Su TN';
-      $('topbarSub').textContent = state.profile ? `${state.profile.ho_ten} • ${roleLabel(state.profile.role)}` : '';
 
       renderActiveTab();
       window.scrollTo({ top: 0, behavior: 'instant' });
@@ -2192,6 +2434,7 @@
       const daysCount = new Set(slMonth.map((r) => r.ngay)).size;
 
       const dailies = buildDailySummaries();
+      const latestDay = dailies[0];
       const q = removeAccents(state.homeSearch.trim());
       const filteredDays = q
         ? dailies.filter((d) => {
@@ -2204,61 +2447,93 @@
         : dailies.slice(0, 7);
 
       el.innerHTML = `
-        ${canEdit() ? `
-          <div class="hero-actions">
-            <button type="button" class="hero-btn green" onclick="openSanLuongModal()">
-              <div class="hero-btn-icon">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+        <div class="hero-banner">
+          <div class="hero-top">
+            <div>
+              <div class="hero-status">
+                <span class="hero-status-dot"></span>
+                <span>Xin chào, ${esc(state.profile.ho_ten)} (${roleLabel(state.profile.role)})</span>
               </div>
-              <div>
-                <div class="hero-btn-title">+ Nhập sản lượng ngày</div>
-                <div class="hero-btn-sub">Nhập nhanh cả 17 phần cạo hoặc 1 phần lẻ</div>
+              <div class="hero-subtitle">
+                ${latestDay
+                  ? `Ngày cạo gần nhất: <strong>${fmtDateVN(latestDay.ngay)}</strong> (${latestDay.latsArr.join(', ')}) — Mủ nước <strong>${fmtNum(latestDay.nuoc, 1)} kg</strong> • Mủ chén <strong>${fmtNum(latestDay.chen, 1)} kg</strong>`
+                  : `Sẵn sàng ghi nhận dữ liệu sản lượng &amp; độ mủ cho ${fmtMonthVN(targetMonth)}`}
               </div>
-            </button>
-            <button type="button" class="hero-btn amber" onclick="openDoMuModal()">
-              <div class="hero-btn-icon">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
-              </div>
-              <div>
-                <div class="hero-btn-title">+ Nhập độ mủ (DRC %)</div>
-                <div class="hero-btn-sub">Ghi nhận độ mủ hằng ngày theo lát cạo</div>
-              </div>
-            </button>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-sm" style="background:rgba(255,255,255,0.18);border-color:rgba(255,255,255,0.3);color:#fff;" onclick="switchTab('bieudo')">📊 Biểu đồ</button>
+              <button type="button" class="btn btn-sm" style="background:rgba(255,255,255,0.18);border-color:rgba(255,255,255,0.3);color:#fff;" onclick="switchTab('baocao')">📋 Báo cáo ngày</button>
+            </div>
           </div>
-        ` : `
-          <div class="alert-box alert-info">
-            Xin chào <strong>${esc(state.profile.ho_ten)}</strong> (Chế độ <strong>Xem &amp; Phân tích</strong>). Bạn có thể xem toàn bộ báo cáo, biểu đồ lọc chéo và xuất Excel.
-          </div>
-        `}
+
+          ${canEdit() ? `
+            <div class="hero-actions">
+              <button type="button" class="hero-btn white-green" onclick="openSanLuongModal()">
+                <div class="hero-btn-icon">
+                  <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M12 5v14M5 12h14"/></svg>
+                </div>
+                <div>
+                  <div class="hero-btn-title">+ Nhập sản lượng ngày</div>
+                  <div class="hero-btn-sub">Nhập nhanh cả 17 phần cạo hoặc 1 phần lẻ</div>
+                </div>
+              </button>
+              <button type="button" class="hero-btn warm-amber" onclick="openDoMuModal()">
+                <div class="hero-btn-icon">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+                </div>
+                <div>
+                  <div class="hero-btn-title">+ Nhập độ mủ (DRC %)</div>
+                  <div class="hero-btn-sub">Ghi nhận độ mủ hằng ngày theo lát cạo</div>
+                </div>
+              </button>
+            </div>
+          ` : `
+            <div style="padding:10px 13px;border-radius:11px;background:rgba(255,255,255,0.15);font-size:0.86rem;">
+              Tài khoản của bạn ở chế độ <strong>Xem &amp; Phân tích</strong>: xem đầy đủ số liệu, lọc chéo biểu đồ và tải báo cáo Excel.
+            </div>
+          `}
+        </div>
 
         <div class="kpi-grid">
-          <div class="kpi-card">
-            <div class="kpi-label"><span>Mủ nước (${fmtMonthVN(targetMonth)})</span><span class="kpi-unit">kg</span></div>
+          <div class="kpi-card kpi-green">
+            <div class="kpi-head-row">
+              <div class="kpi-label"><span>Mủ nước (${fmtMonthVN(targetMonth)})</span><span class="kpi-unit">kg</span></div>
+              <div class="kpi-icon-badge">💧</div>
+            </div>
             <div class="kpi-value green">${fmtNum(totNuoc, 1)}</div>
             <div class="kpi-sub">${daysCount > 0 ? `TB ${fmtNum(totNuoc / daysCount, 1)} kg/ngày` : 'Chưa có dữ liệu tháng này'}</div>
           </div>
-          <div class="kpi-card">
-            <div class="kpi-label"><span>Mủ chén (${fmtMonthVN(targetMonth)})</span><span class="kpi-unit">kg</span></div>
+          <div class="kpi-card kpi-amber">
+            <div class="kpi-head-row">
+              <div class="kpi-label"><span>Mủ chén (${fmtMonthVN(targetMonth)})</span><span class="kpi-unit">kg</span></div>
+              <div class="kpi-icon-badge">🥣</div>
+            </div>
             <div class="kpi-value amber">${fmtNum(totChen, 1)}</div>
             <div class="kpi-sub">${daysCount > 0 ? `TB ${fmtNum(totChen / daysCount, 1)} kg/ngày` : 'Chưa có dữ liệu'}</div>
           </div>
-          <div class="kpi-card">
-            <div class="kpi-label"><span>Độ mủ bình quân</span><span class="kpi-unit">%</span></div>
+          <div class="kpi-card kpi-blue">
+            <div class="kpi-head-row">
+              <div class="kpi-label"><span>Độ mủ bình quân</span><span class="kpi-unit">%</span></div>
+              <div class="kpi-icon-badge">🧪</div>
+            </div>
             <div class="kpi-value primary">${avgDM != null ? fmtNum(avgDM, 2) + '%' : '—'}</div>
             <div class="kpi-sub">${dmMonth.length} ngày đo hợp lệ (bỏ giá trị 0)</div>
           </div>
-          <div class="kpi-card">
-            <div class="kpi-label"><span>Số ngày cạo</span><span class="kpi-unit">ngày</span></div>
-            <div class="kpi-value">${daysCount}</div>
+          <div class="kpi-card kpi-indigo">
+            <div class="kpi-head-row">
+              <div class="kpi-label"><span>Số ngày cạo</span><span class="kpi-unit">ngày</span></div>
+              <div class="kpi-icon-badge">📅</div>
+            </div>
+            <div class="kpi-value indigo">${daysCount}</div>
             <div class="kpi-sub">Đang quản lý ${state.phanCaos.filter((p) => p.is_active).length} phần cạo</div>
           </div>
         </div>
 
         <div class="card">
           <div class="section-head">
-            <h3 class="section-title">Tra cứu nhanh &amp; Các ngày cạo gần nhất</h3>
+            <h3 class="section-title">Tra cứu nhanh &amp; Các ngày cạo gần nhất <span class="count-pill">${dailies.length} ngày</span></h3>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button type="button" class="btn btn-sm btn-soft-primary" onclick="switchTab('baocao')">Xem báo cáo ngày</button>
+              <button type="button" class="btn btn-sm btn-soft-blue" onclick="switchTab('sanluong')">Xem theo phần cạo</button>
               <button type="button" class="btn btn-sm btn-soft-green" onclick="switchTab('bieudo')">Mở biểu đồ</button>
             </div>
           </div>
@@ -2288,29 +2563,42 @@
 
     function renderHomeDaysHTML(days) {
       if (!days.length) {
-        return `<div class="empty-state">Chưa có dữ liệu sản lượng phù hợp. ${canEdit() ? 'Nhấn <strong>+ Nhập sản lượng ngày</strong> ở trên để bắt đầu.' : ''}</div>`;
+        return `<div class="empty-state">Chưa có dữ liệu sản lượng phù hợp. ${canEdit() ? 'Nhấn <strong>+ Nhập sản lượng ngày</strong> ở khung xanh phía trên để bắt đầu.' : ''}</div>`;
       }
-      return days.map((d) => `
-        <div class="item-card" style="margin-bottom:8px;">
-          <div class="item-card-top">
-            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-              <strong>${fmtDateVN(d.ngay)}</strong>
-              ${d.latsArr.map((l) => `<span class="badge ${latBadgeClass(l)}">${esc(l)}</span>`).join('')}
-              ${d.notesArr.length ? `<span class="badge badge-muted">${esc(d.notesArr[0])}</span>` : ''}
-            </div>
-            <div style="display:flex;gap:6px;">
-              <button type="button" class="btn btn-sm" onclick="openDayDetailModal('${d.ngay}')">Chi tiết</button>
-              ${canEdit() ? `<button type="button" class="btn btn-sm btn-soft-primary" onclick="openSanLuongModal('${d.ngay}')">Sửa</button>` : ''}
+      return days.map((d) => {
+        const parts = d.ngay.split('-');
+        const stats = computeDayYieldStats(d.rows);
+        const topRow = d.rows.reduce((best, r) => (!best || Number(r.mu_nuoc || 0) > Number(best.mu_nuoc || 0)) ? r : best, null);
+        return `
+          <div class="item-card" style="margin-bottom:9px;border-left:4px solid var(--primary);">
+            <div class="item-card-top">
+              <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+                <div class="date-pill">
+                  <strong>${parts[2] || ''}</strong>
+                  <small>Th.${Number(parts[1] || 0)}</small>
+                </div>
+                <div style="min-width:0;">
+                  <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                    <strong>${fmtDateVN(d.ngay)}</strong>
+                    ${d.latsArr.map((l) => `<span class="badge ${latBadgeClass(l)}">${esc(l)}</span>`).join('')}
+                    ${d.notesArr.length ? `<span class="badge badge-muted">${esc(d.notesArr[0])}</span>` : ''}
+                  </div>
+                  <div style="display:flex;flex-wrap:wrap;gap:12px;font-size:0.86rem;color:var(--text-2);margin-top:4px;">
+                    <span>Mủ nước: <strong style="color:var(--green);">${fmtNum(d.nuoc, 1)} kg</strong></span>
+                    <span>Mủ chén: <strong style="color:var(--amber);">${fmtNum(d.chen, 1)} kg</strong></span>
+                    <span>Độ mủ: <strong style="color:var(--blue);">${d.avgDoMu != null ? fmtNum(d.avgDoMu, 1) + '%' : 'Chưa đo'}</strong></span>
+                    ${topRow && Number(topRow.mu_nuoc) > 0 ? `<span style="color:var(--green);font-weight:600;">★ Cao nhất: ${esc(getPhanShort(topRow.phan_cao_id))} (${fmtNum(topRow.mu_nuoc, 1)} kg)</span>` : ''}
+                  </div>
+                </div>
+              </div>
+              <div style="display:flex;gap:6px;flex-shrink:0;">
+                <button type="button" class="btn btn-sm btn-blue" onclick="openDayDetailModal('${d.ngay}')">Chi tiết</button>
+                ${canEdit() ? `<button type="button" class="btn btn-sm btn-soft-primary" onclick="openSanLuongModal('${d.ngay}')">Sửa</button>` : ''}
+              </div>
             </div>
           </div>
-          <div style="display:flex;flex-wrap:wrap;gap:14px;font-size:0.88rem;color:var(--text-2);">
-            <span>Mủ nước: <strong style="color:var(--green);">${fmtNum(d.nuoc, 1)} kg</strong></span>
-            <span>Mủ chén: <strong style="color:var(--amber);">${fmtNum(d.chen, 1)} kg</strong></span>
-            <span>Độ mủ: <strong style="color:var(--primary);">${d.avgDoMu != null ? fmtNum(d.avgDoMu, 1) + '%' : 'Chưa đo'}</strong></span>
-            <span>Số phần: <strong>${d.count}</strong></span>
-          </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
 
     // =========================================================================
@@ -2321,6 +2609,17 @@
       const months = getAvailableMonths();
       const f = state.slFilter;
 
+      // Bước 1: Tính thống kê TB / Max từng ngày trên toàn bộ dữ liệu của ngày đó (để phân màu chính xác kể cả khi đang lọc 1 phần)
+      const fullDayStatsMap = new Map();
+      const fullByDate = new Map();
+      state.sanLuongs.forEach((r) => {
+        if (!fullByDate.has(r.ngay)) fullByDate.set(r.ngay, []);
+        fullByDate.get(r.ngay).push(r);
+      });
+      fullByDate.forEach((rows, ngay) => {
+        fullDayStatsMap.set(ngay, computeDayYieldStats(rows));
+      });
+
       const filtered = state.sanLuongs.filter((r) => {
         if (f.month && !r.ngay.startsWith(f.month)) return false;
         if (f.lat !== 'all' && r.lat_cao !== f.lat) return false;
@@ -2328,6 +2627,10 @@
         if (f.q) {
           const hay = removeAccents(`${fmtDateVN(r.ngay)} ${r.lat_cao} ${getPhanDisplay(r.phan_cao_id)} ${r.ghi_chu} ${r.nguoi_nhap_ten}`);
           if (!hay.includes(removeAccents(f.q))) return false;
+        }
+        if (f.tier && f.tier !== 'all') {
+          const cls = classifyPartYield(r.mu_nuoc, fullDayStatsMap.get(r.ngay) || { avg: 0, max: 0, countPos: 0 });
+          if (cls.key !== f.tier) return false;
         }
         return true;
       });
@@ -2340,7 +2643,6 @@
         }
       });
 
-      // Group filtered rows by date
       const groupsMap = new Map();
       filtered.forEach((r) => {
         if (!groupsMap.has(r.ngay)) groupsMap.set(r.ngay, []);
@@ -2350,8 +2652,14 @@
 
       const sumNuoc = filtered.reduce((s, r) => s + Number(r.mu_nuoc || 0), 0);
       const sumChen = filtered.reduce((s, r) => s + Number(r.mu_chen || 0), 0);
-
       const phanBtnLabel = f.phanId === 'all' ? 'Tất cả phần cạo (1–17)' : getPhanDisplay(f.phanId);
+
+      const sortRows = (rows) => {
+        const copy = [...rows];
+        if (f.sortBy === 'desc') return copy.sort((a, b) => Number(b.mu_nuoc || 0) - Number(a.mu_nuoc || 0) || a.phan_cao_id - b.phan_cao_id);
+        if (f.sortBy === 'asc') return copy.sort((a, b) => Number(a.mu_nuoc || 0) - Number(b.mu_nuoc || 0) || a.phan_cao_id - b.phan_cao_id);
+        return copy.sort((a, b) => a.phan_cao_id - b.phan_cao_id);
+      };
 
       el.innerHTML = `
         <div class="card">
@@ -2365,11 +2673,16 @@
               </button>
             </div>
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <select class="select" style="width:auto;min-height:36px;padding:4px 10px;font-size:0.84rem;" onchange="state.slFilter.sortBy=this.value;renderSanLuong()" title="Sắp xếp các phần cạo trong từng ngày">
+                <option value="id" ${f.sortBy === 'id' ? 'selected' : ''}>Xếp: Phần 1 → 17</option>
+                <option value="desc" ${f.sortBy === 'desc' ? 'selected' : ''}>Xếp: Nhiều mủ → Ít mủ</option>
+                <option value="asc" ${f.sortBy === 'asc' ? 'selected' : ''}>Xếp: Ít mủ → Nhiều mủ</option>
+              </select>
               <div class="segmented">
                 <button type="button" class="seg-btn ${state.viewModeSL === 'card' ? 'active' : ''}" onclick="setViewMode('SL','card')">Thẻ</button>
                 <button type="button" class="seg-btn ${state.viewModeSL === 'table' ? 'active' : ''}" onclick="setViewMode('SL','table')">Bảng</button>
               </div>
-              <button type="button" class="btn btn-sm" onclick="exportToExcel()">Xuất Excel</button>
+              <button type="button" class="btn btn-sm btn-soft-primary" onclick="exportToExcel()">Xuất Excel</button>
             </div>
           </div>
 
@@ -2407,11 +2720,24 @@
             <span>Đang hiển thị <strong>${dates.length} ngày</strong> (${filtered.length} dòng)</span>
             <span>Mủ nước: <strong style="color:var(--green);">${fmtNum(sumNuoc, 1)} kg</strong> • Mủ chén: <strong style="color:var(--amber);">${fmtNum(sumChen, 1)} kg</strong></span>
           </div>
+
+          <!-- THANH CHÚ THÍCH & LỌC NHANH THEO MÀU MỨC MỦ -->
+          <div class="yield-legend">
+            <div class="legend-items">
+              <span style="font-weight:700;color:var(--text-2);">Màu mức mủ (so TB ngày):</span>
+              <button type="button" class="legend-chip tier-high ${f.tier === 'high' ? 'selected-tier' : ''}" onclick="state.slFilter.tier = state.slFilter.tier==='high' ? 'all' : 'high'; renderSanLuong()">▲ Nhiều mủ (≥ +10%)</button>
+              <button type="button" class="legend-chip tier-mid ${f.tier === 'mid' ? 'selected-tier' : ''}" onclick="state.slFilter.tier = state.slFilter.tier==='mid' ? 'all' : 'mid'; renderSanLuong()">● Đạt TB (±10%)</button>
+              <button type="button" class="legend-chip tier-low ${f.tier === 'low' ? 'selected-tier' : ''}" onclick="state.slFilter.tier = state.slFilter.tier==='low' ? 'all' : 'low'; renderSanLuong()">▼ Ít mủ (≤ -10%)</button>
+              <button type="button" class="legend-chip tier-zero ${f.tier === 'zero' ? 'selected-tier' : ''}" onclick="state.slFilter.tier = state.slFilter.tier==='zero' ? 'all' : 'zero'; renderSanLuong()">○ 0 kg</button>
+            </div>
+            ${f.tier !== 'all' ? `<button type="button" class="btn btn-sm btn-soft-red" onclick="state.slFilter.tier='all';renderSanLuong()">Hiện tất cả mức</button>` : ''}
+          </div>
         </div>
 
         <div style="margin-top:12px;">
           ${!dates.length ? `<div class="card empty-state">Không có bản ghi sản lượng nào khớp điều kiện lọc.</div>` : dates.slice(0, 60).map((ngay) => {
-            const rows = groupsMap.get(ngay).sort((a, b) => a.phan_cao_id - b.phan_cao_id);
+            const rows = sortRows(groupsMap.get(ngay));
+            const dayStats = fullDayStatsMap.get(ngay) || computeDayYieldStats(rows);
             const dNuoc = rows.reduce((s, r) => s + Number(r.mu_nuoc || 0), 0);
             const dChen = rows.reduce((s, r) => s + Number(r.mu_chen || 0), 0);
             const lats = Array.from(new Set(rows.map((r) => r.lat_cao))).sort();
@@ -2422,8 +2748,9 @@
               <div class="day-group">
                 <div class="day-group-head">
                   <div class="day-group-title">
-                    <span>${fmtDateVN(ngay)}</span>
+                    <span>📅 ${fmtDateVN(ngay)}</span>
                     ${lats.map((l) => `<span class="badge ${latBadgeClass(l)}">${esc(l)}</span>`).join('')}
+                    ${dayStats.avg > 0 ? `<span class="badge badge-b">TB: ${fmtNum(dayStats.avg, 1)} kg/phần</span>` : ''}
                     ${avgDm != null ? `<span class="badge badge-muted">Độ mủ: ${fmtNum(avgDm, 1)}%</span>` : ''}
                   </div>
                   <div class="day-group-stats">
@@ -2437,28 +2764,40 @@
                 </div>
                 ${state.viewModeSL === 'card' ? `
                   <div class="card-grid">
-                    ${rows.map((r) => `
-                      <div class="item-card">
-                        <div class="item-card-top">
-                          <div style="min-width:0;">
-                            <strong style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(getPhanDisplay(r.phan_cao_id))}</strong>
-                            <small style="color:var(--muted);">${esc(r.nguoi_nhap_ten || 'Chưa rõ người nhập')}</small>
+                    ${rows.map((r) => {
+                      const yc = classifyPartYield(r.mu_nuoc, dayStats);
+                      const nuocColor = yc.key === 'high' ? 'var(--green)' : (yc.key === 'low' ? 'var(--red)' : (yc.key === 'zero' ? 'var(--muted)' : 'var(--blue)'));
+                      return `
+                        <div class="item-card ${yc.tier}">
+                          <div class="item-card-top">
+                            <div style="min-width:0;">
+                              <strong style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(getPhanDisplay(r.phan_cao_id))}</strong>
+                              <small style="color:var(--muted);">${esc(r.nguoi_nhap_ten || 'Chưa rõ người nhập')}</small>
+                            </div>
+                            <span class="yield-badge ${yc.tier}">${yc.label}</span>
                           </div>
-                          <span class="badge ${latBadgeClass(r.lat_cao)}">${esc(r.lat_cao)}</span>
-                        </div>
-                        <div class="item-metrics">
-                          <div class="metric-box"><small>Mủ nước</small><strong style="color:var(--green);">${fmtNum(r.mu_nuoc, 1)} kg</strong></div>
-                          <div class="metric-box"><small>Mủ chén</small><strong style="color:var(--amber);">${fmtNum(r.mu_chen, 1)} kg</strong></div>
-                        </div>
-                        ${r.ghi_chu ? `<div style="font-size:0.8rem;color:var(--text-2);">Ghi chú: ${esc(r.ghi_chu)}</div>` : ''}
-                        ${canEdit() ? `
-                          <div style="display:flex;justify-content:flex-end;gap:6px;margin-top:2px;">
-                            <button type="button" class="btn btn-sm" onclick="openSingleSanLuongModal('${r.id}')">Sửa</button>
-                            <button type="button" class="btn btn-sm btn-soft-red" onclick="deleteSingleSanLuong('${r.id}')">Xóa</button>
+                          <div class="item-metrics">
+                            <div class="metric-box"><small>Mủ nước</small><strong style="color:${nuocColor};">${fmtNum(r.mu_nuoc, 1)} kg</strong></div>
+                            <div class="metric-box"><small>Mủ chén</small><strong style="color:var(--amber);">${fmtNum(r.mu_chen, 1)} kg</strong></div>
                           </div>
-                        ` : ''}
-                      </div>
-                    `).join('')}
+                          <div class="yield-bar-track" title="Tỷ lệ so với phần cao nhất ngày (${fmtNum(dayStats.max, 1)} kg)">
+                            <div class="yield-bar-fill" style="width:${yc.pctOfMax}%;"></div>
+                          </div>
+                          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-top:2px;">
+                            <div style="display:flex;align-items:center;gap:5px;min-width:0;">
+                              <span class="badge ${latBadgeClass(r.lat_cao)}">${esc(r.lat_cao)}</span>
+                              ${r.ghi_chu ? `<span style="font-size:0.77rem;color:var(--text-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(r.ghi_chu)}</span>` : ''}
+                            </div>
+                            ${canEdit() ? `
+                              <div style="display:flex;gap:5px;flex-shrink:0;">
+                                <button type="button" class="btn btn-sm" onclick="openSingleSanLuongModal('${r.id}')">Sửa</button>
+                                <button type="button" class="btn btn-sm btn-soft-red" onclick="deleteSingleSanLuong('${r.id}')">Xóa</button>
+                              </div>
+                            ` : ''}
+                          </div>
+                        </div>
+                      `;
+                    }).join('')}
                   </div>
                 ` : `
                   <div class="table-wrap" style="border:none;border-radius:0;">
@@ -2466,6 +2805,7 @@
                       <thead>
                         <tr>
                           <th class="sticky-col">Phần cạo / Công nhân</th>
+                          <th>Mức mủ</th>
                           <th>Lát cạo</th>
                           <th class="num">Mủ nước (kg)</th>
                           <th class="num">Mủ chén (kg)</th>
@@ -2475,22 +2815,27 @@
                         </tr>
                       </thead>
                       <tbody>
-                        ${rows.map((r) => `
-                          <tr>
-                            <td class="sticky-col"><strong>${esc(getPhanDisplay(r.phan_cao_id))}</strong></td>
-                            <td><span class="badge ${latBadgeClass(r.lat_cao)}">${esc(r.lat_cao)}</span></td>
-                            <td class="num"><strong style="color:var(--green);">${fmtNum(r.mu_nuoc, 1)}</strong></td>
-                            <td class="num"><strong style="color:var(--amber);">${fmtNum(r.mu_chen, 1)}</strong></td>
-                            <td>${esc(r.ghi_chu || '—')}</td>
-                            <td>${esc(r.nguoi_nhap_ten || '—')}</td>
-                            ${canEdit() ? `
-                              <td class="num">
-                                <button type="button" class="btn btn-sm" onclick="openSingleSanLuongModal('${r.id}')">Sửa</button>
-                                <button type="button" class="btn btn-sm btn-soft-red" onclick="deleteSingleSanLuong('${r.id}')">Xóa</button>
-                              </td>
-                            ` : ''}
-                          </tr>
-                        `).join('')}
+                        ${rows.map((r) => {
+                          const yc = classifyPartYield(r.mu_nuoc, dayStats);
+                          const nuocColor = yc.key === 'high' ? 'var(--green)' : (yc.key === 'low' ? 'var(--red)' : (yc.key === 'zero' ? 'var(--muted)' : 'var(--blue)'));
+                          return `
+                            <tr class="row-${yc.tier}">
+                              <td class="sticky-col"><strong>${esc(getPhanDisplay(r.phan_cao_id))}</strong></td>
+                              <td><span class="yield-badge ${yc.tier}">${yc.label}</span></td>
+                              <td><span class="badge ${latBadgeClass(r.lat_cao)}">${esc(r.lat_cao)}</span></td>
+                              <td class="num"><strong style="color:${nuocColor};">${fmtNum(r.mu_nuoc, 1)}</strong></td>
+                              <td class="num"><strong style="color:var(--amber);">${fmtNum(r.mu_chen, 1)}</strong></td>
+                              <td>${esc(r.ghi_chu || '—')}</td>
+                              <td>${esc(r.nguoi_nhap_ten || '—')}</td>
+                              ${canEdit() ? `
+                                <td class="num">
+                                  <button type="button" class="btn btn-sm" onclick="openSingleSanLuongModal('${r.id}')">Sửa</button>
+                                  <button type="button" class="btn btn-sm btn-soft-red" onclick="deleteSingleSanLuong('${r.id}')">Xóa</button>
+                                </td>
+                              ` : ''}
+                            </tr>
+                          `;
+                        }).join('')}
                       </tbody>
                     </table>
                   </div>
@@ -2740,6 +3085,7 @@
 
     function openDayDetailModal(ngay) {
       const rows = state.sanLuongs.filter((r) => r.ngay === ngay).sort((a, b) => a.phan_cao_id - b.phan_cao_id);
+      const dayStats = computeDayYieldStats(rows);
       const dms = state.doMus.filter((d) => d.ngay === ngay);
       const totNuoc = rows.reduce((s, r) => s + Number(r.mu_nuoc || 0), 0);
       const totChen = rows.reduce((s, r) => s + Number(r.mu_chen || 0), 0);
@@ -2752,8 +3098,8 @@
           </div>
           <div class="modal-body">
             <div class="docked-readout">
-              <span>Tổng mủ nước: <strong style="color:var(--green);">${fmtNum(totNuoc, 1)} kg</strong> • Tổng mủ chén: <strong style="color:var(--amber);">${fmtNum(totChen, 1)} kg</strong></span>
-              <span>Độ mủ: <strong style="color:var(--primary);">${dms.length ? dms.map((x) => `${x.lat_cao}: ${fmtNum(x.do_mu, 1)}%`).join(' | ') : 'Chưa đo'}</strong></span>
+              <span>Mủ nước: <strong style="color:var(--green);">${fmtNum(totNuoc, 1)} kg</strong> (TB ${fmtNum(dayStats.avg, 1)} kg/phần) • Mủ chén: <strong style="color:var(--amber);">${fmtNum(totChen, 1)} kg</strong></span>
+              <span>Độ mủ: <strong style="color:var(--blue);">${dms.length ? dms.map((x) => `${x.lat_cao}: ${fmtNum(x.do_mu, 1)}%`).join(' | ') : 'Chưa đo'}</strong></span>
             </div>
             ${!rows.length ? `<div class="empty-state">Ngày này chưa có dữ liệu sản lượng phần cạo.</div>` : `
               <div class="table-wrap">
@@ -2761,6 +3107,7 @@
                   <thead>
                     <tr>
                       <th class="sticky-col">Phần cạo / Công nhân</th>
+                      <th>Mức mủ</th>
                       <th>Lát cạo</th>
                       <th class="num">Mủ nước (kg)</th>
                       <th class="num">Mủ chén (kg)</th>
@@ -2768,15 +3115,20 @@
                     </tr>
                   </thead>
                   <tbody>
-                    ${rows.map((r) => `
-                      <tr>
-                        <td class="sticky-col"><strong>${esc(getPhanDisplay(r.phan_cao_id))}</strong></td>
-                        <td><span class="badge ${latBadgeClass(r.lat_cao)}">${esc(r.lat_cao)}</span></td>
-                        <td class="num"><strong style="color:var(--green);">${fmtNum(r.mu_nuoc, 1)}</strong></td>
-                        <td class="num"><strong style="color:var(--amber);">${fmtNum(r.mu_chen, 1)}</strong></td>
-                        <td>${esc(r.ghi_chu || '—')}</td>
-                      </tr>
-                    `).join('')}
+                    ${rows.map((r) => {
+                      const yc = classifyPartYield(r.mu_nuoc, dayStats);
+                      const nuocColor = yc.key === 'high' ? 'var(--green)' : (yc.key === 'low' ? 'var(--red)' : (yc.key === 'zero' ? 'var(--muted)' : 'var(--blue)'));
+                      return `
+                        <tr class="row-${yc.tier}">
+                          <td class="sticky-col"><strong>${esc(getPhanDisplay(r.phan_cao_id))}</strong></td>
+                          <td><span class="yield-badge ${yc.tier}">${yc.label}</span></td>
+                          <td><span class="badge ${latBadgeClass(r.lat_cao)}">${esc(r.lat_cao)}</span></td>
+                          <td class="num"><strong style="color:${nuocColor};">${fmtNum(r.mu_nuoc, 1)}</strong></td>
+                          <td class="num"><strong style="color:var(--amber);">${fmtNum(r.mu_chen, 1)}</strong></td>
+                          <td>${esc(r.ghi_chu || '—')}</td>
+                        </tr>
+                      `;
+                    }).join('')}
                   </tbody>
                 </table>
               </div>
@@ -3885,14 +4237,29 @@
 
     function updateBatchSummary() {
       let filled = 0, sumN = 0, sumC = 0;
-      document.querySelectorAll('#batchRowsContainer .batch-row').forEach((row) => {
+      const rowsEls = Array.from(document.querySelectorAll('#batchRowsContainer .batch-row'));
+      const posVals = [];
+      rowsEls.forEach((row) => {
         const vn = row.querySelector('[data-field="nuoc"]').value;
         const vc = row.querySelector('[data-field="chen"]').value;
         if (vn !== '' || vc !== '') {
           filled++;
-          sumN += Math.max(0, Number(vn || 0));
+          const nVal = Math.max(0, Number(vn || 0));
+          sumN += nVal;
           sumC += Math.max(0, Number(vc || 0));
+          if (nVal > 0) posVals.push(nVal);
         }
+      });
+      const avgN = posVals.length >= 2 ? posVals.reduce((a, b) => a + b, 0) / posVals.length : 0;
+      rowsEls.forEach((row) => {
+        row.classList.remove('tier-high', 'tier-mid', 'tier-low');
+        const vn = row.querySelector('[data-field="nuoc"]').value;
+        if (vn === '' || avgN <= 0) return;
+        const nVal = Number(vn || 0);
+        if (nVal <= 0) return;
+        if (nVal >= avgN * 1.1) row.classList.add('tier-high');
+        else if (nVal <= avgN * 0.9) row.classList.add('tier-low');
+        else row.classList.add('tier-mid');
       });
       const el = $('batchSummaryText');
       if (el) {
