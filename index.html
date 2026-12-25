@@ -186,29 +186,29 @@
       overflow-x: clip;
     }
 
-    /* ===== TOPBAR — TÊN NGUYỄN VĂN DUY NHẤT CỐ ĐỊNH CHÍNH GIỮA ===== */
+    /* ===== TOPBAR — TÊN NGUYỄN VĂN DUY NHẤT CỐ ĐỊNH CHÍNH GIỮA, KHÔNG BAO GIỜ BỊ CHE ===== */
     .topbar-sticky {
       position: sticky;
       top: 0;
       z-index: 30;
-      background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(10px);
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
-      box-shadow: 0 1px 8px rgba(15, 23, 42, 0.04);
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
     }
 
     html[data-theme="dark"] .topbar-sticky {
-      background: rgba(19, 28, 46, 0.94);
+      background: rgba(19, 28, 46, 0.96);
     }
 
     .topbar {
-      min-height: var(--topbar-h);
-      max-width: 1380px;
+      min-height: 54px;
+      max-width: 1340px;
       margin: 0 auto;
       display: grid;
       grid-template-columns: 1fr auto 1fr;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
       padding: 8px 16px;
     }
 
@@ -223,7 +223,7 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 6px 13px 6px 7px;
+      padding: 6px 14px 6px 7px;
       border-radius: 999px;
       background: linear-gradient(135deg, #0f766e, #15803d);
       color: #ffffff;
@@ -233,7 +233,11 @@
       box-shadow: 0 3px 10px rgba(15, 118, 110, 0.25);
       flex-shrink: 0;
       white-space: nowrap;
+      transition: transform 0.1s, filter 0.15s;
     }
+
+    .brand-pill:hover { filter: brightness(1.06); }
+    .brand-pill:active { transform: scale(0.97); }
 
     .brand-pill img {
       width: 24px;
@@ -242,56 +246,95 @@
       background: rgba(255,255,255,0.18);
     }
 
-    .topbar-nav-inline {
-      display: flex;
-      align-items: center;
-      gap: 3px;
-      min-width: 0;
-      overflow-x: auto;
-      scrollbar-width: none;
-    }
-    .topbar-nav-inline::-webkit-scrollbar { display: none; }
-
-    .tnav-btn {
-      border: none;
-      background: transparent;
-      color: var(--text-2);
-      padding: 7px 11px;
-      border-radius: 999px;
-      font-size: 0.84rem;
-      font-weight: 600;
-      white-space: nowrap;
-      transition: background 0.15s, color 0.15s;
-    }
-
-    .tnav-btn:hover {
-      background: var(--card-soft);
-      color: var(--text);
-    }
-
-    .tnav-btn.active {
-      background: var(--primary-soft);
-      color: var(--primary);
-      font-weight: 700;
-    }
-
     .topbar-center {
       text-align: center;
       min-width: 0;
-      padding: 0 6px;
+      padding: 0 8px;
     }
 
     .owner-name-center {
       margin: 0;
-      font-size: 1.05rem;
+      font-size: 1.06rem;
       font-weight: 800;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.06em;
       text-transform: uppercase;
       color: var(--text);
       white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
       line-height: 1.2;
+    }
+
+    /* Dải tên cố định ở giữa dành riêng cho màn hình điện thoại (không bao giờ bị cắt chữ) */
+    .mobile-owner-bar {
+      display: none;
+      text-align: center;
+      padding: 5px 12px 6px;
+      border-top: 1px solid var(--border);
+      background: linear-gradient(90deg, transparent, var(--primary-soft) 22%, var(--primary-soft) 78%, transparent);
+    }
+
+    .mobile-owner-bar span {
+      font-size: 0.86rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--primary);
+      display: block;
+      line-height: 1.2;
+    }
+
+    /* Thanh điều hướng Desktop/Tablet tách riêng hàng 2 — rộng rãi, đủ chữ, không đụng tên */
+    .desktop-nav-bar {
+      border-top: 1px solid var(--border);
+      background: rgba(241, 245, 249, 0.55);
+    }
+
+    html[data-theme="dark"] .desktop-nav-bar {
+      background: rgba(11, 17, 32, 0.45);
+    }
+
+    .desktop-nav-inner {
+      max-width: 1340px;
+      margin: 0 auto;
+      padding: 6px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tnav-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-2);
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+
+    .tnav-btn svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    .tnav-btn:hover {
+      background: var(--card);
+      border-color: var(--border);
+      color: var(--text);
+    }
+
+    .tnav-btn.active {
+      background: linear-gradient(135deg, #0f766e, #15803d);
+      color: #ffffff;
+      font-weight: 700;
+      box-shadow: 0 2px 8px rgba(15, 118, 110, 0.25);
     }
 
     .topbar-actions {
@@ -327,17 +370,6 @@
       background: currentColor;
     }
 
-    /* Sub-nav bar cho máy tính màn trung bình (<= 1240px & > 860px) */
-    .sub-nav-bar {
-      display: none;
-      max-width: 1380px;
-      margin: 0 auto;
-      padding: 0 16px 8px;
-      gap: 6px;
-      justify-content: center;
-      flex-wrap: wrap;
-    }
-
     .icon-btn {
       height: 36px;
       min-width: 36px;
@@ -365,8 +397,8 @@
     }
 
     html.large-text .icon-btn {
-      height: 42px;
-      min-width: 42px;
+      height: 41px;
+      min-width: 41px;
     }
 
     .main-area {
@@ -398,6 +430,61 @@
       font-size: 0.8rem;
       color: var(--muted);
       border-top: 1px solid var(--border);
+    }
+
+    /* Chuyển đổi thông minh Bảng Desktop / Thẻ Mobile cho các bảng danh mục */
+    .mobile-only-cards { display: none; }
+    .desktop-only-table { display: block; }
+
+    /* Thẻ ngày cạo gần nhất trên Trang chủ (tối ưu cho cả PC & Mobile) */
+    .home-day-card {
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      border-radius: 12px;
+      padding: 12px 13px;
+      background: var(--card);
+      margin-bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      transition: box-shadow 0.15s;
+    }
+
+    .home-day-card:hover { box-shadow: var(--shadow-hover); }
+
+    .home-day-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .home-day-metrics {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .home-metric-chip {
+      padding: 6px 9px;
+      border-radius: 9px;
+      background: var(--card-soft);
+      min-width: 0;
+    }
+
+    .home-metric-chip small {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .home-metric-chip strong {
+      display: block;
+      font-size: 0.92rem;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     /* ===== BOTTOM NAV (Mobile <= 860px) ===== */
@@ -1503,55 +1590,110 @@
     .alert-info { background: var(--primary-soft); color: var(--primary); border: 1px solid rgba(15, 118, 110, 0.25); }
     .empty-state { text-align: center; padding: 28px 16px; color: var(--muted); font-size: 0.92rem; }
 
-    /* ===== RESPONSIVE ===== */
-    @media (max-width: 1260px) {
-      .topbar-nav-inline { display: none; }
-      .sub-nav-bar { display: flex; }
-      .sync-pill-text { display: none; }
-    }
-
+    /* ===== RESPONSIVE (TỐI ƯU HOÀN HẢO CHO ĐIỆN THOẠI 360px - 430px & TABLET) ===== */
     @media (max-width: 1040px) {
       .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .charts-grid { grid-template-columns: 1fr; }
       .filter-panel { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .sync-pill-text { display: none; }
     }
 
     @media (max-width: 860px) {
-      .sub-nav-bar { display: none; }
+      .desktop-nav-bar { display: none; }
       .sync-pill { display: none; }
-      .brand-pill span { display: none; }
-      .brand-pill { padding: 5px; }
       .topbar {
+        min-height: 50px;
         grid-template-columns: auto 1fr auto;
-        padding: 6px 10px;
-        gap: 6px;
+        padding: 7px 12px;
+        gap: 8px;
       }
-      .owner-name-center {
-        font-size: 0.88rem;
-        letter-spacing: 0.02em;
+      .topbar-center { display: none; }
+      .mobile-owner-bar { display: block; }
+      .brand-pill {
+        padding: 5px 11px 5px 6px;
+        font-size: 0.84rem;
       }
+      .brand-pill img { width: 22px; height: 22px; }
+      .icon-btn { height: 34px; min-width: 34px; padding: 0 7px; font-size: 0.82rem; }
+      html.large-text .icon-btn { height: 38px; min-width: 38px; }
       .main-area {
-        padding-bottom: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom) + 12px);
+        padding-bottom: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom) + 14px);
       }
       .app-footer { display: none; }
       .bottom-nav { display: grid; }
-      .content-wrap { padding: 12px; }
-      .icon-btn { height: 34px; min-width: 32px; padding: 0 7px; font-size: 0.8rem; }
+      .content-wrap { padding: 12px 11px 18px; }
     }
 
     @media (max-width: 680px) {
-      .hero-banner { padding: 14px; }
-      .hero-actions { grid-template-columns: 1fr; }
+      .desktop-only-table { display: none; }
+      .mobile-only-cards { display: flex; flex-direction: column; gap: 9px; }
+
+      .card { padding: 13px 12px; border-radius: 13px; }
+      .hero-banner { padding: 14px 13px; border-radius: 15px; margin-bottom: 12px; }
+      .hero-top { flex-direction: column; align-items: stretch; gap: 10px; margin-bottom: 12px; }
+      .hero-quick-links { display: grid !important; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
+      .hero-quick-links .btn { width: 100%; }
+      .hero-actions { grid-template-columns: 1fr; gap: 9px; }
+      .hero-btn { padding: 12px 13px; }
+      .hero-btn-icon { width: 38px; height: 38px; }
+      .hero-btn-title { font-size: 0.96rem; }
+
+      /* 4 thẻ KPI 2x2 gọn gàng, đều đẹp trên điện thoại */
+      .kpi-grid { gap: 9px; margin-bottom: 12px; }
+      .kpi-card { padding: 11px 11px; border-radius: 12px; }
+      .kpi-icon-badge { width: 28px; height: 28px; font-size: 0.88rem; border-radius: 8px; }
+      .kpi-label { font-size: 0.74rem; gap: 4px; }
+      .kpi-value { font-size: 1.28rem; margin-top: 6px; }
+      .kpi-sub { font-size: 0.72rem; line-height: 1.3; }
+
+      /* Trang chủ: thẻ ngày gần nhất */
+      .home-day-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+      .home-day-top { flex-wrap: wrap; }
+      .home-day-actions { width: 100%; display: grid !important; grid-template-columns: 1fr 1fr; gap: 8px; }
+      .home-day-actions .btn { width: 100%; }
+
+      /* Thanh công cụ & lọc trên mobile */
+      .toolbar { gap: 8px; }
+      .toolbar > div { width: 100%; justify-content: space-between; }
       .form-grid-2, .form-grid-3 { grid-template-columns: 1fr; }
       .filter-toggle-mobile { display: inline-flex; }
       .filter-panel.collapsed-mobile { display: none; }
       .filter-panel { grid-template-columns: 1fr; }
-      .card-grid { grid-template-columns: 1fr; }
+      .card-grid { grid-template-columns: 1fr; padding: 10px; gap: 9px; }
+
+      /* Thanh màu mức mủ cuộn ngang mượt 1 hàng trên mobile */
+      .yield-legend { padding: 8px 10px; }
+      .legend-items {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        padding-bottom: 2px;
+        width: 100%;
+      }
+      .legend-items::-webkit-scrollbar { display: none; }
+      .legend-chip { flex-shrink: 0; }
+
+      .day-group-head { padding: 11px 12px; gap: 8px; }
+      .day-group-stats { width: 100%; justify-content: space-between; }
+
+      /* Chống zoom tự động trên iPhone khi bấm vào ô nhập số */
+      .input, .select, .textarea, .batch-input { font-size: 16px; }
+
+      /* Form nhập 17 phần trên mobile */
       .batch-header-desktop { display: none !important; }
-      .batch-row { grid-template-columns: 1fr 82px; gap: 6px; }
+      .batch-row { grid-template-columns: 1fr 82px; gap: 6px; padding: 9px; }
       .batch-row-inputs { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+      /* Modal vuốt từ dưới lên chuẩn di động */
       .modal-backdrop { padding: 0; align-items: flex-end; }
       .modal-box { max-height: 94dvh; border-radius: 18px 18px 0 0; }
+      .modal-body { padding: 13px; }
+      .modal-foot { flex-direction: column; align-items: stretch; gap: 8px; }
+      .modal-foot > div { width: 100%; display: flex; gap: 8px; }
+      .modal-foot > div .btn { flex: 1; }
+      .chart-canvas-box { height: 240px; }
+      .chart-canvas-box.tall { height: 280px; }
     }
   </style>
 </head>
@@ -1597,7 +1739,7 @@
       </div>
 
       <div style="margin-top:14px;display:flex;justify-content:space-between;align-items:center;font-size:0.78rem;color:var(--muted);">
-        <span>Phiên bản <strong id="loginVersion">v1.2</strong> • /caosutn/</span>
+        <span>Phiên bản <strong id="loginVersion">v1.3</strong> • /caosutn/</span>
         <button type="button" class="btn btn-sm" onclick="forceAppRefresh()">Cập nhật</button>
       </div>
     </div>
@@ -1605,7 +1747,7 @@
 
   <!-- ================= MAIN APP SHELL ================= -->
   <div id="appShell" class="app-shell hidden">
-    <!-- Top Header kiểu App Địa Điểm: Logo + Nav trái | NGUYỄN VĂN DUY NHẤT ở chính giữa | Tiện ích phải -->
+    <!-- Top Header 2 tầng gọn gàng: Tầng 1 [Logo trái | NGUYỄN VĂN DUY NHẤT giữa | Tiện ích phải], Tầng 2 [Menu rộng rãi] -->
     <div class="topbar-sticky">
       <header class="topbar">
         <div class="topbar-left">
@@ -1613,7 +1755,6 @@
             <img src="/caosutn/icon.svg" alt="Logo" onerror="this.style.display='none'" />
             <span>Cao Su TN</span>
           </button>
-          <nav class="topbar-nav-inline" id="topbarNavInline"></nav>
         </div>
 
         <div class="topbar-center">
@@ -1628,7 +1769,16 @@
           <button id="btnAccount" type="button" class="icon-btn" title="Tài khoản" onclick="openAccountModal()">👤</button>
         </div>
       </header>
-      <nav class="sub-nav-bar" id="subNavBar"></nav>
+
+      <!-- Dải tên riêng cho điện thoại: 100% căn giữa, không bao giờ bị cắt chữ -->
+      <div class="mobile-owner-bar">
+        <span>NGUYỄN VĂN DUY NHẤT</span>
+      </div>
+
+      <!-- Thanh điều hướng Desktop/Tablet tách riêng hàng 2: đủ 6 nút, không bao giờ chạm tên -->
+      <nav class="desktop-nav-bar">
+        <div class="desktop-nav-inner" id="desktopNavInner"></div>
+      </nav>
     </div>
 
     <!-- Main Area -->
@@ -1661,7 +1811,7 @@
       <footer class="app-footer">
         <span>Quản lý Vườn Cây Cao Su TN • <strong id="footerUserInfo">Nguyễn Văn Duy Nhất</strong></span>
         <div style="display:flex;align-items:center;gap:10px;">
-          <span>Phiên bản <strong id="sidebarVersion">v1.2</strong> • /caosutn/</span>
+          <span>Phiên bản <strong id="sidebarVersion">v1.3</strong> • /caosutn/</span>
           <button type="button" class="btn btn-sm" onclick="forceAppRefresh()">Cập nhật</button>
         </div>
       </footer>
@@ -1679,7 +1829,7 @@
     // =========================================================================
     // CẤU HÌNH CỐ ĐỊNH — ĐIỀN URL & ANON/PUBLISHABLE KEY SUPABASE TẠI ĐÂY
     // =========================================================================
-    const APP_VERSION = 'v1.2';
+    const APP_VERSION = 'v1.3';
     const APP_SCOPE_KEY = 'caosutn_v1';
     const DEFAULT_SUPABASE_URL = ''; // Ví dụ: 'https://xxxxxx.supabase.co'
     const DEFAULT_SUPABASE_KEY = ''; // Ví dụ: 'eyJhbGci...' hoặc 'sb_publishable_...'
@@ -2306,15 +2456,13 @@
     ];
 
     function buildNavigation() {
-      const inlineHTML = NAV_ITEMS.map((item) => `
+      const desktopHTML = NAV_ITEMS.map((item) => `
         <button type="button" class="tnav-btn ${state.activeTab === item.id ? 'active' : ''}" data-tab="${item.id}" onclick="switchTab('${item.id}')">
-          ${item.short}
+          ${item.icon}<span>${item.label}</span>
         </button>
       `).join('');
-      const topInline = $('topbarNavInline');
-      if (topInline) topInline.innerHTML = inlineHTML;
-      const subBar = $('subNavBar');
-      if (subBar) subBar.innerHTML = inlineHTML;
+      const deskNav = $('desktopNavInner');
+      if (deskNav) deskNav.innerHTML = desktopHTML;
 
       // Cập nhật trạng thái đồng bộ & chân trang
       const pill = $('syncStatusPill');
@@ -2460,7 +2608,7 @@
                   : `Sẵn sàng ghi nhận dữ liệu sản lượng &amp; độ mủ cho ${fmtMonthVN(targetMonth)}`}
               </div>
             </div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <div class="hero-quick-links" style="display:flex;gap:8px;flex-wrap:wrap;">
               <button type="button" class="btn btn-sm" style="background:rgba(255,255,255,0.18);border-color:rgba(255,255,255,0.3);color:#fff;" onclick="switchTab('bieudo')">📊 Biểu đồ</button>
               <button type="button" class="btn btn-sm" style="background:rgba(255,255,255,0.18);border-color:rgba(255,255,255,0.3);color:#fff;" onclick="switchTab('baocao')">📋 Báo cáo ngày</button>
             </div>
@@ -2567,12 +2715,11 @@
       }
       return days.map((d) => {
         const parts = d.ngay.split('-');
-        const stats = computeDayYieldStats(d.rows);
         const topRow = d.rows.reduce((best, r) => (!best || Number(r.mu_nuoc || 0) > Number(best.mu_nuoc || 0)) ? r : best, null);
         return `
-          <div class="item-card" style="margin-bottom:9px;border-left:4px solid var(--primary);">
-            <div class="item-card-top">
-              <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+          <div class="home-day-card">
+            <div class="home-day-top">
+              <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;">
                 <div class="date-pill">
                   <strong>${parts[2] || ''}</strong>
                   <small>Th.${Number(parts[1] || 0)}</small>
@@ -2581,19 +2728,31 @@
                   <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
                     <strong>${fmtDateVN(d.ngay)}</strong>
                     ${d.latsArr.map((l) => `<span class="badge ${latBadgeClass(l)}">${esc(l)}</span>`).join('')}
-                    ${d.notesArr.length ? `<span class="badge badge-muted">${esc(d.notesArr[0])}</span>` : ''}
                   </div>
-                  <div style="display:flex;flex-wrap:wrap;gap:12px;font-size:0.86rem;color:var(--text-2);margin-top:4px;">
-                    <span>Mủ nước: <strong style="color:var(--green);">${fmtNum(d.nuoc, 1)} kg</strong></span>
-                    <span>Mủ chén: <strong style="color:var(--amber);">${fmtNum(d.chen, 1)} kg</strong></span>
-                    <span>Độ mủ: <strong style="color:var(--blue);">${d.avgDoMu != null ? fmtNum(d.avgDoMu, 1) + '%' : 'Chưa đo'}</strong></span>
-                    ${topRow && Number(topRow.mu_nuoc) > 0 ? `<span style="color:var(--green);font-weight:600;">★ Cao nhất: ${esc(getPhanShort(topRow.phan_cao_id))} (${fmtNum(topRow.mu_nuoc, 1)} kg)</span>` : ''}
-                  </div>
+                  ${d.notesArr.length ? `<div style="font-size:0.78rem;color:var(--muted);margin-top:2px;">📝 ${esc(d.notesArr[0])}</div>` : ''}
                 </div>
               </div>
-              <div style="display:flex;gap:6px;flex-shrink:0;">
+              <div class="home-day-actions" style="display:flex;gap:6px;flex-shrink:0;">
                 <button type="button" class="btn btn-sm btn-blue" onclick="openDayDetailModal('${d.ngay}')">Chi tiết</button>
                 ${canEdit() ? `<button type="button" class="btn btn-sm btn-soft-primary" onclick="openSanLuongModal('${d.ngay}')">Sửa</button>` : ''}
+              </div>
+            </div>
+            <div class="home-day-metrics">
+              <div class="home-metric-chip">
+                <small>Mủ nước</small>
+                <strong style="color:var(--green);">${fmtNum(d.nuoc, 1)} kg</strong>
+              </div>
+              <div class="home-metric-chip">
+                <small>Mủ chén</small>
+                <strong style="color:var(--amber);">${fmtNum(d.chen, 1)} kg</strong>
+              </div>
+              <div class="home-metric-chip">
+                <small>Độ mủ</small>
+                <strong style="color:var(--blue);">${d.avgDoMu != null ? fmtNum(d.avgDoMu, 1) + '%' : 'Chưa đo'}</strong>
+              </div>
+              <div class="home-metric-chip">
+                <small>Cao nhất ngày</small>
+                <strong style="color:var(--green);">${topRow && Number(topRow.mu_nuoc) > 0 ? `${esc(getPhanShort(topRow.phan_cao_id))} (${fmtNum(topRow.mu_nuoc, 1)})` : `${d.count} phần`}</strong>
               </div>
             </div>
           </div>
@@ -3785,12 +3944,13 @@
         <div class="card">
           <div class="section-head">
             <div>
-              <h3 class="section-title">Danh mục Phần cạo &amp; Công nhân (${state.phanCaos.length} phần • ${fmtNum(totalTrees, 0)} cây)</h3>
-              <div style="font-size:0.82rem;color:var(--muted);">Khi đổi tên công nhân trên 1 phần cạo, toàn bộ biểu đồ và lịch sử vẫn gom chuẩn theo Mã phần cạo.</div>
+              <h3 class="section-title">Danh mục Phần cạo &amp; Công nhân <span class="count-pill">${state.phanCaos.length} phần • ${fmtNum(totalTrees, 0)} cây</span></h3>
+              <div style="font-size:0.82rem;color:var(--muted);margin-top:3px;">Khi đổi tên công nhân trên 1 phần cạo, toàn bộ biểu đồ và lịch sử vẫn gom chuẩn theo Mã phần cạo.</div>
             </div>
             ${isAdmin() ? `<button type="button" class="btn btn-primary btn-sm" onclick="openPhanCaoModal()">+ Thêm phần cạo</button>` : ''}
           </div>
-          <div class="table-wrap">
+
+          <div class="table-wrap desktop-only-table">
             <table class="data-table">
               <thead>
                 <tr>
@@ -3815,6 +3975,28 @@
                 `).join('')}
               </tbody>
             </table>
+          </div>
+
+          <div class="mobile-only-cards">
+            ${state.phanCaos.map((p) => `
+              <div class="item-card" style="border-left:4px solid ${p.is_active ? 'var(--primary)' : 'var(--muted)'};">
+                <div class="item-card-top">
+                  <div style="min-width:0;">
+                    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                      <strong>${esc(p.ten_phan)}</strong>
+                      <span style="font-size:0.76rem;color:var(--muted);">(${esc(p.ma_phan)})</span>
+                      <span class="badge ${p.is_active ? 'badge-a' : 'badge-muted'}">${p.is_active ? 'Đang cạo' : 'Tạm ngưng'}</span>
+                    </div>
+                    <div style="font-size:0.86rem;margin-top:4px;color:${p.ten_cong_nhan ? 'var(--text)' : 'var(--muted)'};">
+                      👤 ${p.ten_cong_nhan ? `<strong>${esc(p.ten_cong_nhan)}</strong>` : 'Chưa gán tên công nhân'}
+                      ${p.so_cay > 0 ? ` • 🌳 <strong>${fmtNum(p.so_cay, 0)} cây</strong>` : ''}
+                    </div>
+                    ${p.ghi_chu ? `<div style="font-size:0.78rem;color:var(--muted);margin-top:2px;">📝 ${esc(p.ghi_chu)}</div>` : ''}
+                  </div>
+                  ${isAdmin() ? `<button type="button" class="btn btn-sm btn-soft-primary" onclick="openPhanCaoModal(${p.id})">Sửa</button>` : ''}
+                </div>
+              </div>
+            `).join('')}
           </div>
         </div>
       `;
@@ -3914,12 +4096,13 @@
         <div class="card">
           <div class="section-head">
             <div>
-              <h3 class="section-title">Quản lý Người dùng &amp; Phân quyền</h3>
-              <div style="font-size:0.82rem;color:var(--muted);">Tạo tài khoản Email/Mật khẩu trong Supabase Authentication → Users, rồi cấp vai trò tại đây.</div>
+              <h3 class="section-title">Quản lý Người dùng &amp; Phân quyền <span class="count-pill">${state.usersList.length}</span></h3>
+              <div style="font-size:0.82rem;color:var(--muted);margin-top:3px;">Tạo tài khoản Email/Mật khẩu trong Supabase Authentication → Users, rồi cấp vai trò tại đây.</div>
             </div>
             <button type="button" class="btn btn-primary btn-sm" onclick="openUserModal()">+ Thêm người dùng</button>
           </div>
-          <div class="table-wrap">
+
+          <div class="table-wrap desktop-only-table">
             <table class="data-table">
               <thead>
                 <tr>
@@ -3944,6 +4127,24 @@
                 `).join('')}
               </tbody>
             </table>
+          </div>
+
+          <div class="mobile-only-cards">
+            ${state.usersList.map((u) => `
+              <div class="item-card" style="border-left:4px solid ${u.role === 'admin' ? 'var(--amber)' : (u.role === 'editor' ? 'var(--green)' : 'var(--blue)')};">
+                <div class="item-card-top">
+                  <div style="min-width:0;">
+                    <strong style="display:block;">${esc(u.ho_ten)}</strong>
+                    <small style="color:var(--muted);display:block;word-break:break-all;">${esc(u.email)}</small>
+                    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">
+                      <span class="badge ${u.role === 'admin' ? 'badge-c' : (u.role === 'editor' ? 'badge-a' : 'badge-b')}">${roleLabel(u.role)}</span>
+                      <span class="badge ${u.is_active ? 'badge-a' : 'badge-warn'}">${u.is_active ? 'Hoạt động' : 'Đã khóa'}</span>
+                    </div>
+                  </div>
+                  <button type="button" class="btn btn-sm btn-soft-primary" onclick="openUserModal('${u.id}')">Sửa</button>
+                </div>
+              </div>
+            `).join('')}
           </div>
         </div>
       `;
