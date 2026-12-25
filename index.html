@@ -1353,7 +1353,192 @@
     .docked-readout strong { color: var(--text); font-weight: 700; }
 
     .chart-canvas-box { position: relative; height: 270px; width: 100%; min-width: 0; }
-    .chart-canvas-box.tall { height: 330px; }
+    .chart-canvas-box.tall { height: 340px; }
+    .chart-canvas-box.doughnut-box { height: 260px; max-width: 380px; margin: 0 auto; }
+
+    .chart-card {
+      position: relative;
+      border-top: 3px solid var(--border);
+      transition: box-shadow 0.15s;
+    }
+    .chart-card:hover { box-shadow: var(--shadow-hover); }
+    .chart-card.accent-green { border-top-color: var(--green); }
+    .chart-card.accent-blue  { border-top-color: var(--blue); }
+    .chart-card.accent-amber { border-top-color: var(--amber); }
+    .chart-card.accent-primary { border-top-color: var(--primary); }
+    .chart-card.accent-indigo { border-top-color: var(--indigo); }
+
+    .chart-sub-hint {
+      font-size: 0.77rem;
+      color: var(--muted);
+      margin-top: 2px;
+      font-weight: 500;
+    }
+
+    /* Smart Insights Strip */
+    .insights-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 11px;
+      margin-bottom: 14px;
+    }
+
+    .insight-pill {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      border-radius: 12px;
+      padding: 11px 13px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .insight-pill.ins-green { border-left-color: var(--green); background: linear-gradient(135deg, var(--green-tint), var(--card) 75%); }
+    .insight-pill.ins-red   { border-left-color: var(--red); background: linear-gradient(135deg, var(--red-tint), var(--card) 75%); }
+    .insight-pill.ins-blue  { border-left-color: var(--blue); background: linear-gradient(135deg, var(--blue-tint), var(--card) 75%); }
+    .insight-pill.ins-amber { border-left-color: var(--amber); background: linear-gradient(135deg, var(--amber-tint), var(--card) 75%); }
+
+    .insight-tag {
+      font-size: 0.73rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--muted);
+    }
+
+    .insight-main {
+      font-size: 0.94rem;
+      font-weight: 800;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .insight-desc {
+      font-size: 0.77rem;
+      color: var(--text-2);
+    }
+
+    /* Interactive Heatmap Matrix (17 phần × 14 ngày gần nhất) */
+    .heatmap-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      background: var(--card);
+    }
+
+    table.heatmap-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 3px;
+      font-size: 0.78rem;
+      padding: 4px;
+    }
+
+    table.heatmap-table th {
+      padding: 6px 5px;
+      text-align: center;
+      font-weight: 700;
+      color: var(--text-2);
+      background: var(--card-soft);
+      border-radius: 6px;
+      white-space: nowrap;
+      font-size: 0.74rem;
+    }
+
+    table.heatmap-table th.hm-sticky,
+    table.heatmap-table td.hm-sticky {
+      position: sticky;
+      left: 0;
+      z-index: 3;
+      text-align: left;
+      padding: 6px 10px;
+      background: var(--card);
+      min-width: 132px;
+      max-width: 165px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      box-shadow: 2px 0 4px rgba(15, 23, 42, 0.06);
+      border-radius: 6px;
+    }
+
+    table.heatmap-table th.hm-sticky {
+      background: var(--card-soft);
+      z-index: 4;
+    }
+
+    table.heatmap-table td.hm-sticky {
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    table.heatmap-table td.hm-sticky:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    table.heatmap-table td.hm-cell {
+      text-align: center;
+      padding: 6px 4px;
+      min-width: 44px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      transition: transform 0.1s, box-shadow 0.1s;
+    }
+
+    table.heatmap-table td.hm-cell:hover {
+      transform: scale(1.06);
+      box-shadow: 0 0 0 2px var(--primary);
+      z-index: 2;
+      position: relative;
+    }
+
+    .hm-top  { background: #15803d; color: #ffffff; }
+    .hm-high { background: #86efac; color: #14532d; }
+    .hm-mid  { background: #bae6fd; color: #0c4a6e; }
+    .hm-low  { background: #fecdd3; color: #881337; }
+    .hm-zero { background: var(--card-soft); color: var(--muted); }
+    .hm-empty { background: transparent; color: var(--border); cursor: default !important; }
+
+    html[data-theme="dark"] .hm-top  { background: #16a34a; color: #ffffff; }
+    html[data-theme="dark"] .hm-high { background: rgba(34, 197, 94, 0.35); color: #bbf7d0; }
+    html[data-theme="dark"] .hm-mid  { background: rgba(56, 189, 248, 0.25); color: #bae6fd; }
+    html[data-theme="dark"] .hm-low  { background: rgba(251, 113, 133, 0.30); color: #fecdd3; }
+
+    .hm-legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .hm-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .hm-swatch {
+      width: 13px;
+      height: 13px;
+      border-radius: 4px;
+      display: inline-block;
+    }
 
     /* ===== MODALS & 3-STEP FORMS ===== */
     .modal-backdrop {
@@ -1592,7 +1777,7 @@
 
     /* ===== RESPONSIVE (TỐI ƯU HOÀN HẢO CHO ĐIỆN THOẠI 360px - 430px & TABLET) ===== */
     @media (max-width: 1040px) {
-      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .kpi-grid, .insights-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .charts-grid { grid-template-columns: 1fr; }
       .filter-panel { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .sync-pill-text { display: none; }
@@ -1693,7 +1878,9 @@
       .modal-foot > div { width: 100%; display: flex; gap: 8px; }
       .modal-foot > div .btn { flex: 1; }
       .chart-canvas-box { height: 240px; }
-      .chart-canvas-box.tall { height: 280px; }
+      .chart-canvas-box.tall { height: 290px; }
+      .insights-grid { grid-template-columns: 1fr; gap: 8px; }
+      table.heatmap-table th.hm-sticky, table.heatmap-table td.hm-sticky { min-width: 108px; max-width: 120px; font-size: 0.74rem; }
     }
   </style>
 </head>
@@ -1739,7 +1926,7 @@
       </div>
 
       <div style="margin-top:14px;display:flex;justify-content:space-between;align-items:center;font-size:0.78rem;color:var(--muted);">
-        <span>Phiên bản <strong id="loginVersion">v1.3</strong> • /caosutn/</span>
+        <span>Phiên bản <strong id="loginVersion">v1.4</strong> • /caosutn/</span>
         <button type="button" class="btn btn-sm" onclick="forceAppRefresh()">Cập nhật</button>
       </div>
     </div>
@@ -1811,7 +1998,7 @@
       <footer class="app-footer">
         <span>Quản lý Vườn Cây Cao Su TN • <strong id="footerUserInfo">Nguyễn Văn Duy Nhất</strong></span>
         <div style="display:flex;align-items:center;gap:10px;">
-          <span>Phiên bản <strong id="sidebarVersion">v1.3</strong> • /caosutn/</span>
+          <span>Phiên bản <strong id="sidebarVersion">v1.4</strong> • /caosutn/</span>
           <button type="button" class="btn btn-sm" onclick="forceAppRefresh()">Cập nhật</button>
         </div>
       </footer>
@@ -1829,7 +2016,7 @@
     // =========================================================================
     // CẤU HÌNH CỐ ĐỊNH — ĐIỀN URL & ANON/PUBLISHABLE KEY SUPABASE TẠI ĐÂY
     // =========================================================================
-    const APP_VERSION = 'v1.3';
+    const APP_VERSION = 'v1.4';
     const APP_SCOPE_KEY = 'caosutn_v1';
     const DEFAULT_SUPABASE_URL = ''; // Ví dụ: 'https://xxxxxx.supabase.co'
     const DEFAULT_SUPABASE_KEY = ''; // Ví dụ: 'eyJhbGci...' hoặc 'sb_publishable_...'
@@ -1904,7 +2091,9 @@
         phanId: null,      // number
         unit: 'both',      // 'both' | 'nuoc' | 'chen'
         period: 'month',   // 'day' | 'week' | 'month'
-        workerMetric: 'total' // 'total' | 'avg' | 'per100'
+        workerMetric: 'total', // 'total' | 'avg' | 'per100'
+        workerSort: 'rank',    // 'rank' | 'id'
+        latMode: 'avg'         // 'avg' | 'total'
       },
       sysSubTab: 'phancao'
     };
@@ -3302,8 +3491,103 @@
     }
 
     // =========================================================================
-    // TAB 5: BÁO CÁO & BIỂU ĐỒ (LỌC CHÉO 2 CHIỀU, DOCKED READOUT, GOM MÃ ID)
+    // TAB 5: BÁO CÁO & BIỂU ĐỒ NÂNG CAO (TRỰC QUAN, LỌC CHÉO 2 CHIỀU, DOCKED READOUT)
     // =========================================================================
+
+    // Plugin 1: Nền đặc khi xuất ảnh PNG (không bị trong suốt)
+    const canvasBgPlugin = {
+      id: 'canvasBgPlugin',
+      beforeDraw(chart) {
+        const ctx = chart.ctx;
+        const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+        ctx.save();
+        ctx.globalCompositeOperation = 'destination-over';
+        ctx.fillStyle = dark ? '#131c2e' : '#ffffff';
+        ctx.fillRect(0, 0, chart.width, chart.height);
+        ctx.restore();
+      }
+    };
+
+    // Plugin 2: Đường chuẩn Trung bình ngang (nét đứt + nhãn hộp gọn góc phải)
+    const refLinePlugin = {
+      id: 'refLinePlugin',
+      afterDatasetsDraw(chart) {
+        const cfg = chart.options?.plugins?.refLine;
+        if (!cfg || !Number.isFinite(cfg.value) || cfg.value <= 0) return;
+        const yScale = chart.scales.y;
+        const xScale = chart.scales.x;
+        if (!yScale || !xScale) return;
+        const yPos = yScale.getPixelForValue(cfg.value);
+        if (yPos < yScale.top || yPos > yScale.bottom) return;
+
+        const ctx = chart.ctx;
+        ctx.save();
+        ctx.beginPath();
+        ctx.setLineDash([6, 4]);
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = cfg.color || '#0f766e';
+        ctx.moveTo(xScale.left, yPos);
+        ctx.lineTo(xScale.right, yPos);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        if (cfg.label) {
+          ctx.font = "700 11px 'Be Vietnam Pro', system-ui, sans-serif";
+          const txt = cfg.label;
+          const tw = ctx.measureText(txt).width;
+          const padX = 7, padY = 4;
+          const boxW = tw + padX * 2;
+          const boxH = 20;
+          const bx = Math.max(xScale.left + 4, xScale.right - boxW - 4);
+          const by = Math.max(yScale.top + 2, yPos - boxH - 4);
+
+          ctx.fillStyle = cfg.color || '#0f766e';
+          ctx.beginPath();
+          if (ctx.roundRect) ctx.roundRect(bx, by, boxW, boxH, 6);
+          else ctx.rect(bx, by, boxW, boxH);
+          ctx.fill();
+
+          ctx.fillStyle = '#ffffff';
+          ctx.textBaseline = 'middle';
+          ctx.textAlign = 'left';
+          ctx.fillText(txt, bx + padX, by + boxH / 2 + 0.5);
+        }
+        ctx.restore();
+      }
+    };
+
+    // Plugin 3: Chữ ở chính giữa biểu đồ vòng Doughnut
+    const centerTextPlugin = {
+      id: 'centerTextPlugin',
+      afterDraw(chart) {
+        const cfg = chart.options?.plugins?.centerText;
+        if (!cfg || !cfg.primary) return;
+        const meta = chart.getDatasetMeta(0);
+        if (!meta || !meta.data || !meta.data.length) return;
+        const { x, y } = meta.data[0];
+        const ctx = chart.ctx;
+        const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+
+        ctx.save();
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = dark ? '#f1f5f9' : '#0f172a';
+        ctx.font = "800 18px 'Be Vietnam Pro', system-ui, sans-serif";
+        ctx.fillText(cfg.primary, x, y - 9);
+
+        if (cfg.secondary) {
+          ctx.fillStyle = dark ? '#94a3b8' : '#64748b';
+          ctx.font = "600 11.5px 'Be Vietnam Pro', system-ui, sans-serif";
+          ctx.fillText(cfg.secondary, x, y + 12);
+        }
+        ctx.restore();
+      }
+    };
+
+    if (window.Chart) {
+      Chart.register(canvasBgPlugin, refLinePlugin, centerTextPlugin);
+    }
+
     function destroyAllCharts() {
       Object.values(state.charts).forEach((ch) => { try { ch.destroy(); } catch (_) {} });
       state.charts = {};
@@ -3348,6 +3632,149 @@
       renderDashboard();
     }
 
+    function computeDashboardInsights(sl, dm) {
+      // 1. Top & Bottom phần cạo theo TB mủ nước/ngày (gom theo phan_cao_id)
+      const wMap = new Map();
+      sl.forEach((r) => {
+        const pid = Number(r.phan_cao_id);
+        if (!wMap.has(pid)) wMap.set(pid, { id: pid, nuoc: 0, chen: 0, days: new Set() });
+        const o = wMap.get(pid);
+        o.nuoc += Number(r.mu_nuoc || 0);
+        o.chen += Number(r.mu_chen || 0);
+        if (Number(r.mu_nuoc || 0) > 0) o.days.add(r.ngay);
+      });
+      const wList = Array.from(wMap.values())
+        .filter((o) => o.days.size > 0)
+        .map((o) => ({ ...o, avgNuoc: o.nuoc / o.days.size }))
+        .sort((a, b) => b.avgNuoc - a.avgNuoc);
+
+      const topPart = wList[0] || null;
+      const lowPart = wList.length >= 2 ? wList[wList.length - 1] : null;
+      const gardenAvgPart = wList.length ? wList.reduce((s, x) => s + x.avgNuoc, 0) / wList.length : 0;
+
+      // 2. Best Lát cạo theo TB kg mủ nước / ngày cạo
+      const latList = ['Lát A', 'Lát B', 'Lát C'].map((l) => {
+        const rows = sl.filter((r) => r.lat_cao === l);
+        const days = new Set(rows.map((r) => r.ngay)).size;
+        const nuoc = rows.reduce((s, r) => s + Number(r.mu_nuoc || 0), 0);
+        return { lat: l, days, nuoc, avgDay: days ? nuoc / days : 0 };
+      }).filter((x) => x.days > 0).sort((a, b) => b.avgDay - a.avgDay);
+      const bestLat = latList[0] || null;
+
+      // 3. Tỷ lệ Mủ chén / Tổng mủ tươi (%)
+      const totNuoc = sl.reduce((s, r) => s + Number(r.mu_nuoc || 0), 0);
+      const totChen = sl.reduce((s, r) => s + Number(r.mu_chen || 0), 0);
+      const totFresh = totNuoc + totChen;
+      const chenRatio = totFresh > 0 ? (totChen / totFresh) * 100 : 0;
+
+      // 4. Độ mủ min/max
+      const dmVals = dm.map((x) => Number(x.do_mu)).filter((v) => v > 0);
+      const dmMin = dmVals.length ? Math.min(...dmVals) : null;
+      const dmMax = dmVals.length ? Math.max(...dmVals) : null;
+
+      return { topPart, lowPart, gardenAvgPart, bestLat, chenRatio, dmMin, dmMax };
+    }
+
+    function renderHeatmapHTML(sl) {
+      if (!sl.length) return '';
+      // Lấy tối đa 14 ngày gần nhất có dữ liệu
+      const allDates = Array.from(new Set(sl.map((r) => r.ngay))).sort().slice(-14);
+      if (!allDates.length) return '';
+
+      const dateSet = new Set(allDates);
+      const recentSL = sl.filter((r) => dateSet.has(r.ngay));
+
+      // Tính stats trung bình & cao nhất cho từng ngày
+      const dayStats = new Map();
+      allDates.forEach((d) => {
+        const rows = recentSL.filter((r) => r.ngay === d);
+        dayStats.set(d, computeDayYieldStats(rows));
+      });
+
+      // Map (phan_cao_id -> date -> row)
+      const cellMap = new Map();
+      const phanIdsSet = new Set();
+      recentSL.forEach((r) => {
+        const pid = Number(r.phan_cao_id);
+        phanIdsSet.add(pid);
+        if (!cellMap.has(pid)) cellMap.set(pid, new Map());
+        cellMap.get(pid).set(r.ngay, r);
+      });
+      const phanIds = Array.from(phanIdsSet).sort((a, b) => a - b);
+
+      // Lưu bảng tra nhanh cho sự kiện hover/touch -> Docked Readout
+      window.__hmLookup = {};
+
+      const headerCells = allDates.map((d) => {
+        const p = d.split('-');
+        return `<th>${p[2]}/${p[1]}</th>`;
+      }).join('');
+
+      const bodyRows = phanIds.map((pid) => {
+        const rowMap = cellMap.get(pid) || new Map();
+        const tds = allDates.map((d) => {
+          const r = rowMap.get(d);
+          if (!r) return `<td class="hm-cell hm-empty">·</td>`;
+          const stats = dayStats.get(d);
+          const yc = classifyPartYield(r.mu_nuoc, stats);
+          const cls = yc.isTop ? 'hm-top' : (yc.key === 'high' ? 'hm-high' : (yc.key === 'mid' ? 'hm-mid' : (yc.key === 'low' ? 'hm-low' : 'hm-zero')));
+          const key = `${pid}_${d}`;
+          window.__hmLookup[key] = {
+            phan: getPhanDisplay(pid),
+            ngay: fmtDateVN(d),
+            lat: r.lat_cao,
+            nuoc: fmtNum(r.mu_nuoc, 1),
+            chen: fmtNum(r.mu_chen, 1),
+            label: yc.label,
+            note: r.ghi_chu || ''
+          };
+          const valDisp = Number(r.mu_nuoc || 0) > 0 ? Math.round(Number(r.mu_nuoc)) : '0';
+          return `<td class="hm-cell ${cls}" onmouseenter="showHeatmapReadout('${key}')" onclick="showHeatmapReadout('${key}')">${valDisp}</td>`;
+        }).join('');
+
+        return `
+          <tr>
+            <td class="hm-sticky" title="Bấm để lọc riêng ${esc(getPhanDisplay(pid))}" onclick="state.dashFilter.phanId = state.dashFilter.phanId === ${pid} ? null : ${pid}; renderDashboard()">
+              ${esc(getPhanShort(pid))}
+            </td>
+            ${tds}
+          </tr>
+        `;
+      }).join('');
+
+      return `
+        <div class="heatmap-wrap">
+          <table class="heatmap-table">
+            <thead>
+              <tr>
+                <th class="hm-sticky">Phần cạo / Ngày</th>
+                ${headerCells}
+              </tr>
+            </thead>
+            <tbody>${bodyRows}</tbody>
+          </table>
+        </div>
+        <div class="hm-legend-bar">
+          <span style="font-weight:700;color:var(--text-2);">Thang màu Mủ nước (kg) so với TB ngày:</span>
+          <span class="hm-dot"><span class="hm-swatch hm-top"></span> Cao nhất ngày</span>
+          <span class="hm-dot"><span class="hm-swatch hm-high"></span> Nhiều mủ (≥ +10%)</span>
+          <span class="hm-dot"><span class="hm-swatch hm-mid"></span> Đạt TB (±10%)</span>
+          <span class="hm-dot"><span class="hm-swatch hm-low"></span> Ít mủ (≤ -10%)</span>
+          <span class="hm-dot"><span class="hm-swatch hm-zero"></span> 0 kg</span>
+        </div>
+      `;
+    }
+
+    function showHeatmapReadout(key) {
+      const info = window.__hmLookup && window.__hmLookup[key];
+      const box = $('readout-heatmap');
+      if (!info || !box) return;
+      box.innerHTML = `
+        <span><strong>${esc(info.phan)}</strong> • ${info.ngay} (${esc(info.lat)}) • <strong>${esc(info.label)}</strong></span>
+        <span>Mủ nước: <strong style="color:var(--green);">${info.nuoc} kg</strong> • Mủ chén: <strong style="color:var(--amber);">${info.chen} kg</strong>${info.note ? ` • 📝 ${esc(info.note)}` : ''}</span>
+      `;
+    }
+
     function renderDashboard() {
       destroyAllCharts();
       const el = $('view-bieudo');
@@ -3360,6 +3787,7 @@
       const totChen = sl.reduce((s, r) => s + Number(r.mu_chen || 0), 0);
       const avgDm = dm.length ? dm.reduce((s, r) => s + Number(r.do_mu), 0) / dm.length : null;
       const uniqueDays = new Set(sl.map((r) => r.ngay)).size;
+      const ins = computeDashboardInsights(sl, dm);
 
       // Active cross-filter chips
       const activeChips = [];
@@ -3368,14 +3796,15 @@
       if (df.periodKey) activeChips.push({ label: `Kỳ: ${df.period === 'day' ? fmtDateVN(df.periodKey) : df.periodKey}`, clear: () => { df.periodKey = null; renderDashboard(); } });
       if (df.lat) activeChips.push({ label: df.lat, clear: () => { df.lat = null; renderDashboard(); } });
       if (df.phanId != null) activeChips.push({ label: getPhanDisplay(df.phanId), clear: () => { df.phanId = null; renderDashboard(); } });
-
-      // Store chip clear callbacks cleanly
       window.__dashChipClear = activeChips.map((c) => c.clear);
 
       el.innerHTML = `
         <div class="card">
           <div class="section-head" style="margin-bottom:10px;">
-            <h3 class="section-title">Bộ lọc phân tích (Bấm trực tiếp vào cột biểu đồ để lọc chéo)</h3>
+            <div>
+              <h3 class="section-title">Bảng điều khiển Phân tích &amp; Biểu đồ</h3>
+              <div class="chart-sub-hint">Chạm vào bất kỳ cột, lát cạo, vòng tròn hoặc tên phần cạo để lọc chéo đồng bộ toàn bộ biểu đồ</div>
+            </div>
             <button type="button" class="btn btn-sm btn-primary" onclick="exportToExcel()">Xuất Excel (.xlsx)</button>
           </div>
 
@@ -3441,37 +3870,79 @@
           ` : ''}
         </div>
 
-        <div class="kpi-grid" style="margin-top:12px;">
-          <div class="kpi-card">
-            <div class="kpi-label"><span>Tổng mủ nước</span><span class="kpi-unit">kg</span></div>
+        <!-- 4 THẺ KPI SẮC MÀU -->
+        <div class="kpi-grid" style="margin-top:14px;">
+          <div class="kpi-card kpi-green">
+            <div class="kpi-head-row">
+              <div class="kpi-label"><span>Tổng mủ nước</span><span class="kpi-unit">kg</span></div>
+              <div class="kpi-icon-badge">💧</div>
+            </div>
             <div class="kpi-value green">${fmtNum(totNuoc, 1)}</div>
             <div class="kpi-sub">${uniqueDays ? `TB ${fmtNum(totNuoc / uniqueDays, 1)} kg/ngày` : 'Không có dữ liệu'}</div>
           </div>
-          <div class="kpi-card">
-            <div class="kpi-label"><span>Tổng mủ chén</span><span class="kpi-unit">kg</span></div>
+          <div class="kpi-card kpi-amber">
+            <div class="kpi-head-row">
+              <div class="kpi-label"><span>Tổng mủ chén</span><span class="kpi-unit">kg</span></div>
+              <div class="kpi-icon-badge">🥣</div>
+            </div>
             <div class="kpi-value amber">${fmtNum(totChen, 1)}</div>
-            <div class="kpi-sub">${uniqueDays ? `TB ${fmtNum(totChen / uniqueDays, 1)} kg/ngày` : 'Không có dữ liệu'}</div>
+            <div class="kpi-sub">${uniqueDays ? `TB ${fmtNum(totChen / uniqueDays, 1)} kg/ngày • ${fmtNum(ins.chenRatio, 1)}% tổng mủ` : 'Không có dữ liệu'}</div>
           </div>
-          <div class="kpi-card">
-            <div class="kpi-label"><span>Độ mủ bình quân</span><span class="kpi-unit">%</span></div>
+          <div class="kpi-card kpi-blue">
+            <div class="kpi-head-row">
+              <div class="kpi-label"><span>Độ mủ bình quân</span><span class="kpi-unit">%</span></div>
+              <div class="kpi-icon-badge">🧪</div>
+            </div>
             <div class="kpi-value primary">${avgDm != null ? fmtNum(avgDm, 2) + '%' : '—'}</div>
-            <div class="kpi-sub">${dm.length} ngày đo hợp lệ (&gt; 0%)</div>
+            <div class="kpi-sub">${dm.length ? `${dm.length} ngày đo (${fmtNum(ins.dmMin, 1)}% – ${fmtNum(ins.dmMax, 1)}%)` : 'Chưa có số liệu đo độ mủ'}</div>
           </div>
-          <div class="kpi-card">
-            <div class="kpi-label"><span>Số ngày cạo</span><span class="kpi-unit">ngày</span></div>
-            <div class="kpi-value">${uniqueDays}</div>
-            <div class="kpi-sub">${sl.length} lượt phần cạo</div>
+          <div class="kpi-card kpi-indigo">
+            <div class="kpi-head-row">
+              <div class="kpi-label"><span>Số ngày cạo</span><span class="kpi-unit">ngày</span></div>
+              <div class="kpi-icon-badge">📅</div>
+            </div>
+            <div class="kpi-value indigo">${uniqueDays}</div>
+            <div class="kpi-sub">${sl.length} lượt phần cạo ghi nhận</div>
           </div>
         </div>
 
         ${(!sl.length && !dm.length) ? `
           <div class="card empty-state">Không có dữ liệu trong khoảng lọc hiện tại. Hãy nới lỏng bộ lọc hoặc nhập thêm sản lượng mới.</div>
         ` : `
+          <!-- NHẬN ĐỊNH NHANH TỰ ĐỘNG CHO NGƯỜI QUẢN LÝ -->
+          ${sl.length ? `
+            <div class="insights-grid">
+              <div class="insight-pill ins-green">
+                <span class="insight-tag">🏆 Phần cạo dẫn đầu</span>
+                <span class="insight-main">${ins.topPart ? esc(getPhanDisplay(ins.topPart.id)) : '—'}</span>
+                <span class="insight-desc">${ins.topPart ? `TB <strong>${fmtNum(ins.topPart.avgNuoc, 1)} kg/ngày</strong> (${ins.gardenAvgPart > 0 ? `+${Math.round(((ins.topPart.avgNuoc - ins.gardenAvgPart) / ins.gardenAvgPart) * 100)}% so TB vườn` : ''})` : 'Chưa đủ dữ liệu'}</span>
+              </div>
+              <div class="insight-pill ins-red">
+                <span class="insight-tag">⚠️ Phần thấp mủ cần chú ý</span>
+                <span class="insight-main">${ins.lowPart ? esc(getPhanDisplay(ins.lowPart.id)) : '—'}</span>
+                <span class="insight-desc">${ins.lowPart ? `TB <strong>${fmtNum(ins.lowPart.avgNuoc, 1)} kg/ngày</strong> (${ins.gardenAvgPart > 0 ? `${Math.round(((ins.lowPart.avgNuoc - ins.gardenAvgPart) / ins.gardenAvgPart) * 100)}% so TB vườn` : ''})` : 'Đang lọc 1 phần duy nhất'}</span>
+              </div>
+              <div class="insight-pill ins-blue">
+                <span class="insight-tag">⚡ Lát cạo đạt cao nhất</span>
+                <span class="insight-main">${ins.bestLat ? `${ins.bestLat.lat} (${fmtNum(ins.bestLat.avgDay, 1)} kg/ngày)` : '—'}</span>
+                <span class="insight-desc">${ins.bestLat ? `Tính trên ${ins.bestLat.days} ngày cạo (${fmtNum(ins.bestLat.nuoc, 1)} kg)` : 'Chưa đủ dữ liệu'}</span>
+              </div>
+              <div class="insight-pill ins-amber">
+                <span class="insight-tag">📌 Tỷ lệ Mủ chén / Tổng mủ</span>
+                <span class="insight-main">${fmtNum(ins.chenRatio, 1)}% mủ chén</span>
+                <span class="insight-desc">${ins.chenRatio > 10 ? 'Tỷ lệ mủ chén hơi cao — kiểm tra giờ thu mủ' : 'Tỷ lệ mủ chén ở mức gọn, ổn định'}</span>
+              </div>
+            </div>
+          ` : ''}
+
           <div class="charts-grid" id="chartsGrid">
-            <!-- 1. Sản lượng theo chu kỳ -->
-            <div id="card-ch-period" class="chart-card wide">
+            <!-- 1. Sản lượng theo chu kỳ + Đường TB kỳ -->
+            <div id="card-ch-period" class="chart-card wide accent-primary">
               <div class="chart-head">
-                <h4 class="chart-title">Sản lượng theo ${df.period === 'day' ? 'Ngày' : (df.period === 'week' ? 'Tuần' : 'Tháng')} <span class="kpi-unit">kg</span></h4>
+                <div>
+                  <h4 class="chart-title">📊 Sản lượng theo ${df.period === 'day' ? 'Ngày' : (df.period === 'week' ? 'Tuần' : 'Tháng')} <span class="kpi-unit">kg</span></h4>
+                  <div class="chart-sub-hint">Kèm đường nét đứt Trung bình kỳ • Bấm cột để lọc chéo</div>
+                </div>
                 <div class="chart-tools">
                   <button type="button" class="btn btn-sm" onclick="expandChartModal('period', 'Sản lượng theo chu kỳ (kg)')">Phóng to</button>
                   <button type="button" class="btn btn-sm" onclick="downloadChartPNG('period', 'san-luong-chu-ky')">Tải PNG</button>
@@ -3481,83 +3952,152 @@
               <div class="chart-canvas-box"><canvas id="canvas-period"></canvas></div>
             </div>
 
-            <!-- 2. Hiệu suất 17 Phần cạo / Công nhân (gom theo Mã ID) -->
-            <div id="card-ch-worker" class="chart-card wide">
+            <!-- 2. Xếp hạng 17 Phần cạo / Công nhân (Tô màu phân hạng + Đường TB vườn) -->
+            <div id="card-ch-worker" class="chart-card wide accent-green">
               <div class="chart-head">
-                <h4 class="chart-title">Hiệu suất từng Phần cạo / Công nhân <span class="kpi-unit">${df.workerMetric === 'avg' ? 'kg/ngày' : (df.workerMetric === 'per100' ? 'kg/100 cây/ngày' : 'kg')}</span></h4>
+                <div>
+                  <h4 class="chart-title">🏆 Xếp hạng Hiệu suất từng Phần cạo / Công nhân <span class="kpi-unit">${df.workerMetric === 'avg' ? 'kg/ngày' : (df.workerMetric === 'per100' ? 'kg/100 cây/ngày' : 'kg')}</span></h4>
+                  <div class="chart-sub-hint">Xanh lá: nhiều mủ (≥+10% TB) • Xanh dương: đạt TB • Đỏ san hô: ít mủ (≤-10% TB) • Gom chuẩn theo Mã phần</div>
+                </div>
                 <div class="chart-tools" style="flex-wrap:wrap;">
+                  <div class="segmented">
+                    <button type="button" class="seg-btn ${df.workerSort === 'rank' ? 'active' : ''}" onclick="state.dashFilter.workerSort='rank';renderDashboard()">Cao → Thấp</button>
+                    <button type="button" class="seg-btn ${df.workerSort === 'id' ? 'active' : ''}" onclick="state.dashFilter.workerSort='id';renderDashboard()">P.1 → 17</button>
+                  </div>
                   <div class="segmented">
                     <button type="button" class="seg-btn ${df.workerMetric === 'total' ? 'active' : ''}" onclick="state.dashFilter.workerMetric='total';renderDashboard()">Tổng kg</button>
                     <button type="button" class="seg-btn ${df.workerMetric === 'avg' ? 'active' : ''}" onclick="state.dashFilter.workerMetric='avg';renderDashboard()">TB/ngày</button>
                     <button type="button" class="seg-btn ${df.workerMetric === 'per100' ? 'active' : ''}" onclick="state.dashFilter.workerMetric='per100';renderDashboard()">kg/100 cây</button>
                   </div>
-                  <button type="button" class="btn btn-sm" onclick="expandChartModal('worker', 'Hiệu suất Phần cạo / Công nhân')">Phóng to</button>
-                  <button type="button" class="btn btn-sm" onclick="downloadChartPNG('worker', 'hieu-suat-phan-cao')">Tải PNG</button>
+                  <button type="button" class="btn btn-sm" onclick="expandChartModal('worker', 'Xếp hạng Hiệu suất Phần cạo / Công nhân')">Phóng to</button>
+                  <button type="button" class="btn btn-sm" onclick="downloadChartPNG('worker', 'xep-hang-phan-cao')">Tải PNG</button>
                 </div>
               </div>
-              <div id="readout-worker" class="docked-readout">Gom chuẩn theo Mã phần cạo (đổi tên công nhân không bị tách cột) • Bấm cột để lọc riêng phần đó</div>
+              <div id="readout-worker" class="docked-readout">Chạm vào cột để xem chi tiết phần cạo • Bấm cột để lọc chéo toàn bộ báo cáo</div>
               <div class="chart-canvas-box tall"><canvas id="canvas-worker"></canvas></div>
             </div>
 
-            <!-- 3. So sánh Lát cạo -->
-            <div id="card-ch-lat" class="chart-card">
+            <!-- 3. So sánh hiệu suất 3 Lát cạo (TB/ngày vs Tổng kg) -->
+            <div id="card-ch-lat" class="chart-card accent-blue">
               <div class="chart-head">
-                <h4 class="chart-title">So sánh hiệu suất 3 Lát cạo <span class="kpi-unit">kg</span></h4>
+                <div>
+                  <h4 class="chart-title">🔄 So sánh 3 Lát cạo (A / B / C) <span class="kpi-unit">${df.latMode === 'avg' ? 'kg/ngày' : 'kg'}</span></h4>
+                  <div class="chart-sub-hint">Bấm vào Lát A / B / C để lọc đồng bộ toàn bộ báo cáo</div>
+                </div>
                 <div class="chart-tools">
-                  <button type="button" class="btn btn-sm" onclick="expandChartModal('lat', 'So sánh 3 Lát cạo (kg)')">Phóng to</button>
-                  <button type="button" class="btn btn-sm" onclick="downloadChartPNG('lat', 'so-sanh-lat-cao')">Tải PNG</button>
+                  <div class="segmented">
+                    <button type="button" class="seg-btn ${df.latMode === 'avg' ? 'active' : ''}" onclick="state.dashFilter.latMode='avg';renderDashboard()">TB/ngày</button>
+                    <button type="button" class="seg-btn ${df.latMode === 'total' ? 'active' : ''}" onclick="state.dashFilter.latMode='total';renderDashboard()">Tổng kg</button>
+                  </div>
+                  <button type="button" class="btn btn-sm" onclick="downloadChartPNG('lat', 'so-sanh-lat-cao')">PNG</button>
                 </div>
               </div>
-              <div id="readout-lat" class="docked-readout">Bấm vào Lát A / Lát B / Lát C để lọc đồng bộ toàn bộ báo cáo</div>
+              <div id="readout-lat" class="docked-readout">So sánh công bằng theo trung bình mỗi ngày cạo giữa 3 lát</div>
               <div class="chart-canvas-box"><canvas id="canvas-lat"></canvas></div>
             </div>
 
-            <!-- 4. Diễn biến Độ mủ (%) -->
-            <div id="card-ch-domu" class="chart-card">
+            <!-- 4. Cơ cấu Mủ nước / Mủ chén (Biểu đồ vòng Doughnut) -->
+            <div id="card-ch-mix" class="chart-card accent-amber">
               <div class="chart-head">
-                <h4 class="chart-title">Diễn biến Độ mủ theo ngày <span class="kpi-unit">%</span></h4>
+                <div>
+                  <h4 class="chart-title">🍩 Cơ cấu Mủ nước &amp; Mủ chén <span class="kpi-unit">kg &amp; %</span></h4>
+                  <div class="chart-sub-hint">Bấm vào miếng biểu đồ để lọc nhanh theo loại mủ</div>
+                </div>
                 <div class="chart-tools">
-                  <button type="button" class="btn btn-sm" onclick="expandChartModal('domu', 'Diễn biến Độ mủ (%)')">Phóng to</button>
-                  <button type="button" class="btn btn-sm" onclick="downloadChartPNG('domu', 'dien-bien-do-mu')">Tải PNG</button>
+                  <button type="button" class="btn btn-sm" onclick="expandChartModal('mix', 'Cơ cấu Mủ nước & Mủ chén')">Phóng to</button>
+                  <button type="button" class="btn btn-sm" onclick="downloadChartPNG('mix', 'co-cau-mu-nuoc-mu-chen')">PNG</button>
                 </div>
               </div>
-              <div id="readout-domu" class="docked-readout">Tách riêng đơn vị % (tự loại bỏ các ngày đo bằng 0)</div>
-              <div class="chart-canvas-box"><canvas id="canvas-domu"></canvas></div>
+              <div id="readout-mix" class="docked-readout">Mủ nước: <strong style="color:var(--green);">${fmtNum(totNuoc, 1)} kg</strong> (${fmtNum(100 - ins.chenRatio, 1)}%) • Mủ chén: <strong style="color:var(--amber);">${fmtNum(totChen, 1)} kg</strong> (${fmtNum(ins.chenRatio, 1)}%)</div>
+              <div class="chart-canvas-box doughnut-box"><canvas id="canvas-mix"></canvas></div>
             </div>
 
-            <!-- 5. Xu hướng Mủ nước theo ngày -->
-            <div id="card-ch-nuoc" class="chart-card">
+            <!-- 5. BẢN ĐỒ NHIỆT (HEATMAP) 17 PHẦN CẠO × 14 NGÀY GẦN NHẤT -->
+            <div id="card-ch-heatmap" class="chart-card wide accent-indigo">
               <div class="chart-head">
-                <h4 class="chart-title">Sản lượng Mủ nước theo ngày <span class="kpi-unit">kg</span></h4>
-                <div class="chart-tools">
-                  <button type="button" class="btn btn-sm" onclick="expandChartModal('nuoc', 'Sản lượng Mủ nước theo ngày (kg)')">Phóng to</button>
-                  <button type="button" class="btn btn-sm" onclick="downloadChartPNG('nuoc', 'mu-nuoc-theo-ngay')">Tải PNG</button>
+                <div>
+                  <h4 class="chart-title">🗺️ Bản đồ nhiệt phong độ 17 Phần cạo (14 ngày gần nhất) <span class="kpi-unit">kg mủ nước</span></h4>
+                  <div class="chart-sub-hint">Nhìn lướt 2 giây để phát hiện phần cạo tụt mủ nhiều ngày liên tiếp hoặc ngày mưa ảnh hưởng cả vườn • Bấm tên phần để lọc chéo</div>
                 </div>
               </div>
-              <div id="readout-nuoc" class="docked-readout">Chạm điểm bất kỳ để xem tổng mủ nước ngày đó</div>
+              <div id="readout-heatmap" class="docked-readout">Chạm hoặc di chuột vào từng ô màu để xem chi tiết Mủ nước, Mủ chén &amp; Ghi chú ngày đó</div>
+              <div id="heatmapContainer">${renderHeatmapHTML(sl)}</div>
+            </div>
+
+            <!-- 6. Xu hướng Mủ nước theo ngày + Đường Trung bình trượt 5 ngày -->
+            <div id="card-ch-nuoc" class="chart-card wide accent-green">
+              <div class="chart-head">
+                <div>
+                  <h4 class="chart-title">📈 Xu hướng Mủ nước theo ngày &amp; Đường mượt TB 5 ngày <span class="kpi-unit">kg</span></h4>
+                  <div class="chart-sub-hint">Đường đậm (TB trượt 5 ngày) khử dao động xoay lát A/B/C giúp thấy rõ đà tăng/giảm của vườn cây</div>
+                </div>
+                <div class="chart-tools">
+                  <button type="button" class="btn btn-sm" onclick="expandChartModal('nuoc', 'Xu hướng Mủ nước & Đường TB 5 ngày (kg)')">Phóng to</button>
+                  <button type="button" class="btn btn-sm" onclick="downloadChartPNG('nuoc', 'xu-huong-mu-nuoc')">Tải PNG</button>
+                </div>
+              </div>
+              <div id="readout-nuoc" class="docked-readout">Chạm điểm bất kỳ để xem sản lượng ngày đó và mức trung bình trượt 5 ngày</div>
               <div class="chart-canvas-box"><canvas id="canvas-nuoc"></canvas></div>
             </div>
 
-            <!-- 6. Xu hướng Mủ chén theo ngày -->
-            <div id="card-ch-chen" class="chart-card">
+            <!-- 7. Diễn biến Độ mủ (DRC %) + Đường TB -->
+            <div id="card-ch-domu" class="chart-card accent-blue">
               <div class="chart-head">
-                <h4 class="chart-title">Sản lượng Mủ chén theo ngày <span class="kpi-unit">kg</span></h4>
+                <div>
+                  <h4 class="chart-title">🧪 Diễn biến Độ mủ theo ngày <span class="kpi-unit">%</span></h4>
+                  <div class="chart-sub-hint">Tách riêng đơn vị % • Bỏ giá trị 0 • Chấm đỏ cảnh báo điểm bất thường</div>
+                </div>
                 <div class="chart-tools">
-                  <button type="button" class="btn btn-sm" onclick="expandChartModal('chen', 'Sản lượng Mủ chén theo ngày (kg)')">Phóng to</button>
-                  <button type="button" class="btn btn-sm" onclick="downloadChartPNG('chen', 'mu-chen-theo-ngay')">Tải PNG</button>
+                  <button type="button" class="btn btn-sm" onclick="expandChartModal('domu', 'Diễn biến Độ mủ (%)')">Phóng to</button>
+                  <button type="button" class="btn btn-sm" onclick="downloadChartPNG('domu', 'dien-bien-do-mu')">PNG</button>
                 </div>
               </div>
-              <div id="readout-chen" class="docked-readout">Chạm điểm bất kỳ để xem tổng mủ chén ngày đó</div>
+              <div id="readout-domu" class="docked-readout">Độ mủ bình quân kỳ: <strong style="color:var(--blue);">${avgDm != null ? fmtNum(avgDm, 2) + '%' : '—'}</strong></div>
+              <div class="chart-canvas-box"><canvas id="canvas-domu"></canvas></div>
+            </div>
+
+            <!-- 8. Tác động Thời tiết & Kỹ thuật (So sánh theo Ghi chú) -->
+            <div id="card-ch-notes" class="chart-card accent-amber">
+              <div class="chart-head">
+                <div>
+                  <h4 class="chart-title">🌦️ Tác động Thời tiết &amp; Kỹ thuật <span class="kpi-unit">kg/ngày</span></h4>
+                  <div class="chart-sub-hint">So sánh sản lượng TB/ngày giữa ngày bình thường với ngày kích thích / mưa / bệnh</div>
+                </div>
+                <div class="chart-tools">
+                  <button type="button" class="btn btn-sm" onclick="expandChartModal('notes', 'Tác động Thời tiết & Kỹ thuật (kg/ngày)')">Phóng to</button>
+                  <button type="button" class="btn btn-sm" onclick="downloadChartPNG('notes', 'tac-dong-thoi-tiet-ky-thuat')">PNG</button>
+                </div>
+              </div>
+              <div id="readout-notes" class="docked-readout">Chạm vào thanh ngang để xem mức tăng/giảm % so với ngày cạo bình thường</div>
+              <div class="chart-canvas-box"><canvas id="canvas-notes"></canvas></div>
+            </div>
+
+            <!-- 9. Xu hướng Mủ chén theo ngày -->
+            <div id="card-ch-chen" class="chart-card accent-amber">
+              <div class="chart-head">
+                <div>
+                  <h4 class="chart-title">🥣 Diễn biến Mủ chén theo ngày <span class="kpi-unit">kg</span></h4>
+                  <div class="chart-sub-hint">Theo dõi bất thường mủ chén tăng đột biến (chảy kéo dài / đông sớm)</div>
+                </div>
+                <div class="chart-tools">
+                  <button type="button" class="btn btn-sm" onclick="expandChartModal('chen', 'Diễn biến Mủ chén theo ngày (kg)')">Phóng to</button>
+                  <button type="button" class="btn btn-sm" onclick="downloadChartPNG('chen', 'mu-chen-theo-ngay')">PNG</button>
+                </div>
+              </div>
+              <div id="readout-chen" class="docked-readout">Chạm điểm bất kỳ để xem tổng mủ chén và tỷ lệ % ngày đó</div>
               <div class="chart-canvas-box"><canvas id="canvas-chen"></canvas></div>
             </div>
 
-            <!-- 7. Chi tiết ngày mới nhất -->
-            <div id="card-ch-latest" class="chart-card wide">
+            <!-- 10. Chi tiết Ngày mới nhất (Tô màu phân hạng + Đường TB ngày) -->
+            <div id="card-ch-latest" class="chart-card accent-primary">
               <div class="chart-head">
-                <h4 id="title-latest" class="chart-title">Chi tiết Ngày mới nhất <span class="kpi-unit">kg</span></h4>
+                <div>
+                  <h4 id="title-latest" class="chart-title">⚡ Chi tiết Ngày mới nhất <span class="kpi-unit">kg</span></h4>
+                  <div class="chart-sub-hint">Tô màu Xanh / Lam / Đỏ theo mức mủ so với TB ngày • Bấm cột để lọc chéo</div>
+                </div>
                 <div class="chart-tools">
                   <button type="button" class="btn btn-sm" onclick="expandChartModal('latest', $('title-latest').textContent)">Phóng to</button>
-                  <button type="button" class="btn btn-sm" onclick="downloadChartPNG('latest', 'ngay-moi-nhat')">Tải PNG</button>
+                  <button type="button" class="btn btn-sm" onclick="downloadChartPNG('latest', 'ngay-moi-nhat')">PNG</button>
                 </div>
               </div>
               <div id="readout-latest" class="docked-readout">Hiển thị chi tiết từng phần cạo trong ngày cạo gần nhất</div>
@@ -3575,18 +4115,33 @@
     function chartColors() {
       const dark = document.documentElement.getAttribute('data-theme') === 'dark';
       return {
-        grid: dark ? 'rgba(148,163,184,0.14)' : 'rgba(15,23,42,0.08)',
-        tick: dark ? '#94a3b8' : '#64748b',
-        nuoc: '#0f766e',
-        nuocBg: 'rgba(15, 118, 110, 0.78)',
-        chen: '#c2410c',
-        chenBg: 'rgba(194, 65, 12, 0.78)',
-        domu: '#0369a1',
-        domuBg: 'rgba(3, 105, 161, 0.16)'
+        grid: dark ? 'rgba(148,163,184,0.14)' : 'rgba(15,23,42,0.07)',
+        tick: dark ? '#94a3b8' : '#475569',
+        nuoc: dark ? '#2dd4bf' : '#0f766e',
+        nuocBg: dark ? 'rgba(45, 212, 191, 0.80)' : 'rgba(15, 118, 110, 0.84)',
+        chen: dark ? '#fb923c' : '#c2410c',
+        chenBg: dark ? 'rgba(251, 146, 60, 0.80)' : 'rgba(194, 65, 12, 0.82)',
+        domu: dark ? '#38bdf8' : '#0369a1',
+        domuBg: dark ? 'rgba(56, 189, 248, 0.22)' : 'rgba(3, 105, 161, 0.16)',
+        green: dark ? '#4ade80' : '#15803d',
+        greenBg: dark ? 'rgba(74, 222, 128, 0.82)' : 'rgba(21, 128, 61, 0.84)',
+        blue: dark ? '#38bdf8' : '#0284c7',
+        blueBg: dark ? 'rgba(56, 189, 248, 0.80)' : 'rgba(2, 132, 199, 0.80)',
+        red: dark ? '#fb7185' : '#e11d48',
+        redBg: dark ? 'rgba(251, 113, 133, 0.82)' : 'rgba(225, 29, 72, 0.80)',
+        mutedBg: dark ? 'rgba(148, 163, 184, 0.4)' : 'rgba(148, 163, 184, 0.55)'
       };
     }
 
-    function commonChartOpts(readoutId, formatter, onClickIdx, isHorizontal = false) {
+    function makeVertGradient(canvas, topColor, bottomColor) {
+      const ctx = canvas.getContext('2d');
+      const g = ctx.createLinearGradient(0, 0, 0, 280);
+      g.addColorStop(0, topColor);
+      g.addColorStop(1, bottomColor);
+      return g;
+    }
+
+    function commonChartOpts(readoutId, formatter, onClickIdx, isHorizontal = false, extraPlugins = {}) {
       const col = chartColors();
       return {
         indexAxis: isHorizontal ? 'y' : 'x',
@@ -3596,13 +4151,14 @@
         plugins: {
           legend: {
             position: 'bottom',
-            labels: { boxWidth: 12, padding: 12, color: col.tick, font: { family: "'Be Vietnam Pro', sans-serif", weight: '600' } }
+            labels: { boxWidth: 12, padding: 12, usePointStyle: true, pointStyle: 'circle', color: col.tick, font: { family: "'Be Vietnam Pro', sans-serif", weight: '600', size: 11.5 } }
           },
-          tooltip: { enabled: false } // TẮT tooltip nổi để không che cột -> dùng Docked Readout!
+          tooltip: { enabled: false }, // TẮT tooltip nổi để không che cột -> dùng Docked Readout!
+          ...extraPlugins
         },
         scales: {
-          x: { grid: { color: col.grid }, ticks: { color: col.tick, maxRotation: 45, autoSkip: true } },
-          y: { beginAtZero: true, grid: { color: col.grid }, ticks: { color: col.tick } }
+          x: { grid: { color: isHorizontal ? col.grid : 'transparent' }, ticks: { color: col.tick, maxRotation: 40, autoSkip: true } },
+          y: { beginAtZero: true, grid: { color: isHorizontal ? 'transparent' : col.grid }, ticks: { color: col.tick } }
         },
         onHover: (evt, elements, chart) => {
           chart.canvas.style.cursor = elements.length && onClickIdx ? 'pointer' : 'default';
@@ -3629,7 +4185,11 @@
       const showNuoc = df.unit === 'both' || df.unit === 'nuoc';
       const showChen = df.unit === 'both' || df.unit === 'chen';
 
-      // --- 1. Period Chart ---
+      if (!sl.length) {
+        $('card-ch-heatmap')?.classList.add('hidden');
+      }
+
+      // --- 1. Period Chart (+ Gradient + Đường TB kỳ) ---
       const pMap = new Map();
       sl.forEach((r) => {
         const key = df.period === 'day' ? r.ngay : (df.period === 'week' ? getISOWeekKey(r.ngay) : r.ngay.slice(0, 7));
@@ -3643,11 +4203,18 @@
       if (!pArr.length) {
         $('card-ch-period').classList.add('hidden');
       } else {
+        const cv = $('canvas-period');
+        const gNuoc = makeVertGradient(cv, 'rgba(15, 118, 110, 0.95)', 'rgba(20, 184, 166, 0.45)');
+        const gChen = makeVertGradient(cv, 'rgba(234, 88, 12, 0.92)', 'rgba(251, 146, 60, 0.45)');
         const labels = pArr.map((x) => df.period === 'day' ? fmtDateVN(x.key).slice(0, 5) : (df.period === 'month' ? x.key.slice(5) + '/' + x.key.slice(0, 4) : x.key));
         const datasets = [];
-        if (showNuoc) datasets.push({ label: 'Mủ nước (kg)', data: pArr.map((x) => Math.round(x.nuoc * 10) / 10), backgroundColor: col.nuocBg, borderRadius: 6 });
-        if (showChen) datasets.push({ label: 'Mủ chén (kg)', data: pArr.map((x) => Math.round(x.chen * 10) / 10), backgroundColor: col.chenBg, borderRadius: 6 });
-        state.charts.period = new Chart($('canvas-period'), {
+        if (showNuoc) datasets.push({ label: 'Mủ nước (kg)', data: pArr.map((x) => Math.round(x.nuoc * 10) / 10), backgroundColor: gNuoc, borderRadius: 7, maxBarThickness: 46 });
+        if (showChen) datasets.push({ label: 'Mủ chén (kg)', data: pArr.map((x) => Math.round(x.chen * 10) / 10), backgroundColor: gChen, borderRadius: 7, maxBarThickness: 46 });
+
+        const primarySeries = showNuoc ? pArr.map((x) => x.nuoc) : pArr.map((x) => x.chen);
+        const avgPeriod = primarySeries.length >= 2 ? primarySeries.reduce((a, b) => a + b, 0) / primarySeries.length : 0;
+
+        state.charts.period = new Chart(cv, {
           type: 'bar',
           data: { labels, datasets },
           options: commonChartOpts(
@@ -3655,18 +4222,20 @@
             (i) => {
               const x = pArr[i];
               const lbl = df.period === 'day' ? fmtDateVN(x.key) : (df.period === 'month' ? fmtMonthVN(x.key) : `Tuần ${x.key}`);
-              return `<span><strong>${lbl}</strong> (${x.days.size} ngày cạo)</span><span>Mủ nước: <strong style="color:var(--green);">${fmtNum(x.nuoc, 1)} kg</strong> • Mủ chén: <strong style="color:var(--amber);">${fmtNum(x.chen, 1)} kg</strong></span>`;
+              return `<span><strong>${lbl}</strong> (${x.days.size} ngày cạo)</span><span>Mủ nước: <strong style="color:var(--green);">${fmtNum(x.nuoc, 1)} kg</strong> (TB ${fmtNum(x.nuoc / x.days.size, 1)}/ngày) • Mủ chén: <strong style="color:var(--amber);">${fmtNum(x.chen, 1)} kg</strong></span>`;
             },
             (i) => {
               const k = pArr[i].key;
               df.periodKey = df.periodKey === k ? null : k;
               renderDashboard();
-            }
+            },
+            false,
+            avgPeriod > 0 ? { refLine: { value: avgPeriod, label: `TB: ${fmtNum(avgPeriod, 0)} kg`, color: showNuoc ? '#0f766e' : '#c2410c' } } : {}
           )
         });
       }
 
-      // --- 2. Worker / Phần cạo Chart (STRICTLY GROUPED BY phan_cao_id!) ---
+      // --- 2. Worker / Phần cạo Ranking Chart (Color-coded by tier + Garden Avg Line, STRICTLY by phan_cao_id!) ---
       const wMap = new Map();
       sl.forEach((r) => {
         const pid = Number(r.phan_cao_id);
@@ -3676,23 +4245,65 @@
         o.chen += Number(r.mu_chen || 0);
         o.days.add(r.ngay);
       });
-      const wArr = Array.from(wMap.values()).sort((a, b) => a.id - b.id);
       const phanMap = getPhanMap();
+      const calcVal = (raw, o) => {
+        if (df.workerMetric === 'avg') return o.days.size ? Math.round((raw / o.days.size) * 10) / 10 : 0;
+        if (df.workerMetric === 'per100') {
+          const trees = Number(phanMap.get(o.id)?.so_cay || 0);
+          if (!trees || !o.days.size) return 0;
+          return Math.round(((raw / o.days.size) / trees) * 100 * 100) / 100;
+        }
+        return Math.round(raw * 10) / 10;
+      };
+
+      let wArr = Array.from(wMap.values()).map((o) => ({
+        ...o,
+        vNuoc: calcVal(o.nuoc, o),
+        vChen: calcVal(o.chen, o)
+      }));
+
+      if (df.workerSort === 'rank') {
+        wArr.sort((a, b) => (showNuoc ? b.vNuoc - a.vNuoc : b.vChen - a.vChen) || a.id - b.id);
+      } else {
+        wArr.sort((a, b) => a.id - b.id);
+      }
+
       if (!wArr.length) {
         $('card-ch-worker').classList.add('hidden');
       } else {
-        const calcVal = (raw, o) => {
-          if (df.workerMetric === 'avg') return o.days.size ? Math.round((raw / o.days.size) * 10) / 10 : 0;
-          if (df.workerMetric === 'per100') {
-            const trees = Number(phanMap.get(o.id)?.so_cay || 0);
-            if (!trees || !o.days.size) return 0;
-            return Math.round(((raw / o.days.size) / trees) * 100 * 100) / 100;
-          }
-          return Math.round(raw * 10) / 10;
-        };
+        const primaryVals = wArr.map((o) => (showNuoc ? o.vNuoc : o.vChen)).filter((v) => v > 0);
+        const avgGarden = primaryVals.length ? primaryVals.reduce((a, b) => a + b, 0) / primaryVals.length : 0;
+        const unitTxt = df.workerMetric === 'avg' ? 'kg/ngày' : (df.workerMetric === 'per100' ? 'kg/100 cây' : 'kg');
+
+        const barColors = wArr.map((o) => {
+          const v = showNuoc ? o.vNuoc : o.vChen;
+          if (v <= 0) return col.mutedBg;
+          if (avgGarden <= 0 || primaryVals.length <= 1) return col.blueBg;
+          if (v >= avgGarden * 1.1) return col.greenBg;
+          if (v <= avgGarden * 0.9) return col.redBg;
+          return col.blueBg;
+        });
+
         const datasets = [];
-        if (showNuoc) datasets.push({ label: 'Mủ nước', data: wArr.map((o) => calcVal(o.nuoc, o)), backgroundColor: col.nuocBg, borderRadius: 5 });
-        if (showChen) datasets.push({ label: 'Mủ chén', data: wArr.map((o) => calcVal(o.chen, o)), backgroundColor: col.chenBg, borderRadius: 5 });
+        if (showNuoc) {
+          datasets.push({
+            label: `Mủ nước (${unitTxt})`,
+            data: wArr.map((o) => o.vNuoc),
+            backgroundColor: barColors,
+            borderRadius: 6,
+            maxBarThickness: 38
+          });
+        }
+        if (showChen) {
+          datasets.push({
+            label: `Mủ chén (${unitTxt})`,
+            data: wArr.map((o) => o.vChen),
+            backgroundColor: showNuoc ? col.chenBg : barColors,
+            borderRadius: 6,
+            maxBarThickness: 38
+          });
+        }
+
         state.charts.worker = new Chart($('canvas-worker'), {
           type: 'bar',
           data: { labels: wArr.map((o) => getPhanShort(o.id)), datasets },
@@ -3702,44 +4313,70 @@
               const o = wArr[i];
               const pInfo = phanMap.get(o.id);
               const treesTxt = pInfo && pInfo.so_cay > 0 ? ` • ${pInfo.so_cay} cây` : '';
-              const unitTxt = df.workerMetric === 'avg' ? 'kg/ngày' : (df.workerMetric === 'per100' ? 'kg/100 cây/ngày' : 'kg');
-              return `<span><strong>${esc(getPhanDisplay(o.id))}</strong> (${o.days.size} ngày${treesTxt})</span><span>Mủ nước: <strong style="color:var(--green);">${fmtNum(calcVal(o.nuoc, o), 2)} ${unitTxt}</strong> • Mủ chén: <strong style="color:var(--amber);">${fmtNum(calcVal(o.chen, o), 2)} ${unitTxt}</strong></span>`;
+              const refV = showNuoc ? o.vNuoc : o.vChen;
+              const diffTxt = avgGarden > 0 && refV > 0 ? ` (${refV >= avgGarden ? '+' : ''}${Math.round(((refV - avgGarden) / avgGarden) * 100)}% so TB vườn)` : '';
+              return `<span><strong>#${i + 1} ${esc(getPhanDisplay(o.id))}</strong> (${o.days.size} ngày${treesTxt})${diffTxt}</span><span>Mủ nước: <strong style="color:var(--green);">${fmtNum(o.vNuoc, 2)} ${unitTxt}</strong> • Mủ chén: <strong style="color:var(--amber);">${fmtNum(o.vChen, 2)} ${unitTxt}</strong></span>`;
             },
             (i) => {
               const pid = wArr[i].id;
               df.phanId = df.phanId === pid ? null : pid;
               renderDashboard();
-            }
+            },
+            false,
+            avgGarden > 0 ? { refLine: { value: avgGarden, label: `TB vườn: ${fmtNum(avgGarden, 1)} ${unitTxt}`, color: '#0369a1' } } : {}
           )
         });
       }
 
-      // --- 3. So sánh 3 Lát cạo ---
+      // --- 3. So sánh 3 Lát cạo (Lát A xanh lá / Lát B xanh dương / Lát C cam đất) ---
       const latOrder = ['Lát A', 'Lát B', 'Lát C'];
+      const latColorMap = { 'Lát A': col.greenBg, 'Lát B': col.blueBg, 'Lát C': col.chenBg };
       const latStats = latOrder.map((l) => {
         const rows = sl.filter((r) => r.lat_cao === l);
         const days = new Set(rows.map((r) => r.ngay)).size;
+        const nuoc = rows.reduce((s, r) => s + Number(r.mu_nuoc || 0), 0);
+        const chen = rows.reduce((s, r) => s + Number(r.mu_chen || 0), 0);
         return {
           lat: l,
           days,
-          nuoc: rows.reduce((s, r) => s + Number(r.mu_nuoc || 0), 0),
-          chen: rows.reduce((s, r) => s + Number(r.mu_chen || 0), 0)
+          nuoc,
+          chen,
+          avgNuoc: days ? nuoc / days : 0,
+          avgChen: days ? chen / days : 0
         };
       }).filter((x) => x.days > 0);
+
       if (!latStats.length) {
         $('card-ch-lat').classList.add('hidden');
       } else {
+        const isAvg = df.latMode === 'avg';
         const datasets = [];
-        if (showNuoc) datasets.push({ label: 'Mủ nước (kg)', data: latStats.map((x) => Math.round(x.nuoc * 10) / 10), backgroundColor: col.nuocBg, borderRadius: 6 });
-        if (showChen) datasets.push({ label: 'Mủ chén (kg)', data: latStats.map((x) => Math.round(x.chen * 10) / 10), backgroundColor: col.chenBg, borderRadius: 6 });
+        if (showNuoc) {
+          datasets.push({
+            label: isAvg ? 'TB Mủ nước (kg/ngày)' : 'Tổng Mủ nước (kg)',
+            data: latStats.map((x) => Math.round((isAvg ? x.avgNuoc : x.nuoc) * 10) / 10),
+            backgroundColor: latStats.map((x) => latColorMap[x.lat]),
+            borderRadius: 8,
+            maxBarThickness: 52
+          });
+        }
+        if (showChen) {
+          datasets.push({
+            label: isAvg ? 'TB Mủ chén (kg/ngày)' : 'Tổng Mủ chén (kg)',
+            data: latStats.map((x) => Math.round((isAvg ? x.avgChen : x.chen) * 10) / 10),
+            backgroundColor: 'rgba(245, 158, 11, 0.72)',
+            borderRadius: 8,
+            maxBarThickness: 52
+          });
+        }
         state.charts.lat = new Chart($('canvas-lat'), {
           type: 'bar',
-          data: { labels: latStats.map((x) => x.lat), datasets },
+          data: { labels: latStats.map((x) => `${x.lat} (${x.days}n)`), datasets },
           options: commonChartOpts(
             'readout-lat',
             (i) => {
               const x = latStats[i];
-              return `<span><strong>${x.lat}</strong> (${x.days} ngày cạo)</span><span>Mủ nước: <strong style="color:var(--green);">${fmtNum(x.nuoc, 1)} kg</strong> (TB ${fmtNum(x.nuoc / x.days, 1)}/ngày) • Chén: <strong style="color:var(--amber);">${fmtNum(x.chen, 1)} kg</strong></span>`;
+              return `<span><strong>${x.lat}</strong> (${x.days} ngày cạo)</span><span>Mủ nước: <strong style="color:var(--green);">${fmtNum(x.avgNuoc, 1)} kg/ngày</strong> (Tổng ${fmtNum(x.nuoc, 1)}) • Chén: <strong style="color:var(--amber);">${fmtNum(x.avgChen, 1)} kg/ngày</strong></span>`;
             },
             (i) => {
               const l = latStats[i].lat;
@@ -3750,39 +4387,66 @@
         });
       }
 
-      // --- 4. Diễn biến Độ mủ (%) ---
-      const dmSorted = [...dm].sort((a, b) => a.ngay.localeCompare(b.ngay));
-      if (!dmSorted.length) {
-        $('card-ch-domu').classList.add('hidden');
+      // --- 4. Cơ cấu Mủ nước / Mủ chén (Doughnut Chart) ---
+      const sumAllNuoc = sl.reduce((s, r) => s + Number(r.mu_nuoc || 0), 0);
+      const sumAllChen = sl.reduce((s, r) => s + Number(r.mu_chen || 0), 0);
+      const sumFresh = sumAllNuoc + sumAllChen;
+      if (sumFresh <= 0) {
+        $('card-ch-mix').classList.add('hidden');
       } else {
-        const optsDm = commonChartOpts(
-          'readout-domu',
-          (i) => {
-            const x = dmSorted[i];
-            return `<span><strong>${fmtDateVN(x.ngay)}</strong> (${esc(x.lat_cao)})</span><span>Độ mủ: <strong style="color:var(--primary);">${fmtNum(x.do_mu, 1)}%</strong></span>`;
-          },
-          null
-        );
-        optsDm.scales.y.beginAtZero = false;
-        state.charts.domu = new Chart($('canvas-domu'), {
-          type: 'line',
+        const pctNuoc = (sumAllNuoc / sumFresh) * 100;
+        const pctChen = (sumAllChen / sumFresh) * 100;
+        const mixItems = [
+          { key: 'nuoc', label: 'Mủ nước', val: sumAllNuoc, pct: pctNuoc, color: 'var(--green)' },
+          { key: 'chen', label: 'Mủ chén', val: sumAllChen, pct: pctChen, color: 'var(--amber)' }
+        ];
+        state.charts.mix = new Chart($('canvas-mix'), {
+          type: 'doughnut',
           data: {
-            labels: dmSorted.map((x) => fmtDateVN(x.ngay).slice(0, 5)),
+            labels: ['Mủ nước (kg)', 'Mủ chén (kg)'],
             datasets: [{
-              label: 'Độ mủ (%)',
-              data: dmSorted.map((x) => Number(x.do_mu)),
-              borderColor: col.domu,
-              backgroundColor: col.domuBg,
-              fill: true,
-              tension: 0.25,
-              pointRadius: dmSorted.length > 45 ? 1.5 : 3.5
+              data: [Math.round(sumAllNuoc * 10) / 10, Math.round(sumAllChen * 10) / 10],
+              backgroundColor: [col.nuocBg, col.chenBg],
+              borderWidth: 3,
+              borderColor: document.documentElement.getAttribute('data-theme') === 'dark' ? '#131c2e' : '#ffffff',
+              hoverOffset: 8
             }]
           },
-          options: optsDm
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '66%',
+            plugins: {
+              legend: {
+                position: 'bottom',
+                labels: { boxWidth: 12, padding: 14, usePointStyle: true, pointStyle: 'circle', color: col.tick, font: { family: "'Be Vietnam Pro', sans-serif", weight: '600' } }
+              },
+              tooltip: { enabled: false },
+              centerText: {
+                primary: `${fmtNum(sumFresh, 0)} kg`,
+                secondary: `Mủ chén ${fmtNum(pctChen, 1)}%`
+              }
+            },
+            onHover: (evt, elements, chart) => {
+              chart.canvas.style.cursor = elements.length ? 'pointer' : 'default';
+              if (elements.length) {
+                const it = mixItems[elements[0].index];
+                const box = $('readout-mix');
+                if (box) box.innerHTML = `<span><strong>${it.label}</strong></span><span>Khối lượng: <strong style="color:${it.color};">${fmtNum(it.val, 1)} kg</strong> • Chiếm <strong>${fmtNum(it.pct, 1)}%</strong> tổng mủ tươi</span>`;
+              }
+            },
+            onClick: (evt, elements) => {
+              if (elements.length) {
+                const key = mixItems[elements[0].index].key;
+                df.unit = df.unit === key ? 'both' : key;
+                renderDashboard();
+              }
+            }
+          }
         });
       }
 
-      // --- 5 & 6. Mủ nước & Mủ chén theo ngày ---
+      // --- 5 & 6. Mủ nước theo ngày (+ Đường TB trượt 5 ngày) & Mủ chén theo ngày ---
       const dayMap = new Map();
       sl.forEach((r) => {
         if (!dayMap.has(r.ngay)) dayMap.set(r.ngay, { ngay: r.ngay, nuoc: 0, chen: 0, lats: new Set() });
@@ -3793,30 +4457,56 @@
       });
       const dayArr = Array.from(dayMap.values()).sort((a, b) => a.ngay.localeCompare(b.ngay));
 
+      // Moving average 5 days
+      const ma5Nuoc = dayArr.map((_, idx) => {
+        const start = Math.max(0, idx - 4);
+        const slice = dayArr.slice(start, idx + 1);
+        return Math.round((slice.reduce((s, x) => s + x.nuoc, 0) / slice.length) * 10) / 10;
+      });
+
       if (!dayArr.length || !showNuoc) {
         $('card-ch-nuoc').classList.add('hidden');
       } else {
-        state.charts.nuoc = new Chart($('canvas-nuoc'), {
+        const cvN = $('canvas-nuoc');
+        const gArea = makeVertGradient(cvN, 'rgba(15, 118, 110, 0.28)', 'rgba(15, 118, 110, 0.01)');
+        const avgDayN = dayArr.reduce((s, x) => s + x.nuoc, 0) / dayArr.length;
+        state.charts.nuoc = new Chart(cvN, {
           type: 'line',
           data: {
             labels: dayArr.map((x) => fmtDateVN(x.ngay).slice(0, 5)),
-            datasets: [{
-              label: 'Mủ nước (kg)',
-              data: dayArr.map((x) => Math.round(x.nuoc * 10) / 10),
-              borderColor: col.nuoc,
-              backgroundColor: 'rgba(15, 118, 110, 0.14)',
-              fill: true,
-              tension: 0.22,
-              pointRadius: dayArr.length > 45 ? 1.5 : 3.5
-            }]
+            datasets: [
+              {
+                label: 'Mủ nước ngày (kg)',
+                data: dayArr.map((x) => Math.round(x.nuoc * 10) / 10),
+                borderColor: 'rgba(15, 118, 110, 0.55)',
+                backgroundColor: gArea,
+                borderWidth: 2,
+                fill: true,
+                tension: 0.2,
+                pointRadius: dayArr.length > 45 ? 1.5 : 3.5,
+                pointBackgroundColor: col.nuoc
+              },
+              {
+                label: 'Xu hướng TB trượt 5 ngày (kg)',
+                data: ma5Nuoc,
+                borderColor: '#15803d',
+                backgroundColor: 'transparent',
+                borderWidth: 3,
+                fill: false,
+                tension: 0.35,
+                pointRadius: 0
+              }
+            ]
           },
           options: commonChartOpts(
             'readout-nuoc',
             (i) => {
               const x = dayArr[i];
-              return `<span><strong>${fmtDateVN(x.ngay)}</strong> (${Array.from(x.lats).join(', ')})</span><span>Mủ nước: <strong style="color:var(--green);">${fmtNum(x.nuoc, 1)} kg</strong></span>`;
+              return `<span><strong>${fmtDateVN(x.ngay)}</strong> (${Array.from(x.lats).join(', ')})</span><span>Ngày đó: <strong style="color:var(--green);">${fmtNum(x.nuoc, 1)} kg</strong> • Xu hướng TB 5 ngày: <strong>${fmtNum(ma5Nuoc[i], 1)} kg</strong></span>`;
             },
-            null
+            null,
+            false,
+            avgDayN > 0 ? { refLine: { value: avgDayN, label: `TB: ${fmtNum(avgDayN, 0)} kg`, color: '#0f766e' } } : {}
           )
         });
       }
@@ -3824,7 +4514,10 @@
       if (!dayArr.length || !showChen) {
         $('card-ch-chen').classList.add('hidden');
       } else {
-        state.charts.chen = new Chart($('canvas-chen'), {
+        const cvC = $('canvas-chen');
+        const gAreaC = makeVertGradient(cvC, 'rgba(194, 65, 12, 0.28)', 'rgba(194, 65, 12, 0.01)');
+        const avgDayC = dayArr.reduce((s, x) => s + x.chen, 0) / dayArr.length;
+        state.charts.chen = new Chart(cvC, {
           type: 'line',
           data: {
             labels: dayArr.map((x) => fmtDateVN(x.ngay).slice(0, 5)),
@@ -3832,33 +4525,157 @@
               label: 'Mủ chén (kg)',
               data: dayArr.map((x) => Math.round(x.chen * 10) / 10),
               borderColor: col.chen,
-              backgroundColor: 'rgba(194, 65, 12, 0.14)',
+              backgroundColor: gAreaC,
+              borderWidth: 2.5,
               fill: true,
-              tension: 0.22,
-              pointRadius: dayArr.length > 45 ? 1.5 : 3.5
+              tension: 0.25,
+              pointRadius: dayArr.length > 45 ? 1.5 : 3.5,
+              pointBackgroundColor: col.chen
             }]
           },
           options: commonChartOpts(
             'readout-chen',
             (i) => {
               const x = dayArr[i];
-              return `<span><strong>${fmtDateVN(x.ngay)}</strong> (${Array.from(x.lats).join(', ')})</span><span>Mủ chén: <strong style="color:var(--amber);">${fmtNum(x.chen, 1)} kg</strong></span>`;
+              const pct = (x.nuoc + x.chen) > 0 ? (x.chen / (x.nuoc + x.chen)) * 100 : 0;
+              return `<span><strong>${fmtDateVN(x.ngay)}</strong> (${Array.from(x.lats).join(', ')})</span><span>Mủ chén: <strong style="color:var(--amber);">${fmtNum(x.chen, 1)} kg</strong> (${fmtNum(pct, 1)}% tổng mủ)</span>`;
             },
-            null
+            null,
+            false,
+            avgDayC > 0 ? { refLine: { value: avgDayC, label: `TB: ${fmtNum(avgDayC, 1)} kg`, color: '#c2410c' } } : {}
           )
         });
       }
 
-      // --- 7. Chi tiết Ngày mới nhất ---
+      // --- 7. Diễn biến Độ mủ (%) + Đường TB + Cảnh báo điểm dị biệt ---
+      const dmSorted = [...dm].sort((a, b) => a.ngay.localeCompare(b.ngay));
+      if (!dmSorted.length) {
+        $('card-ch-domu').classList.add('hidden');
+      } else {
+        const cvD = $('canvas-domu');
+        const gAreaD = makeVertGradient(cvD, 'rgba(3, 105, 161, 0.28)', 'rgba(3, 105, 161, 0.01)');
+        const avgD = dmSorted.reduce((s, x) => s + Number(x.do_mu), 0) / dmSorted.length;
+        const pointColors = dmSorted.map((x) => {
+          const v = Number(x.do_mu);
+          return (v < 20 || v > 50) ? col.red : col.domu;
+        });
+        const optsDm = commonChartOpts(
+          'readout-domu',
+          (i) => {
+            const x = dmSorted[i];
+            const v = Number(x.do_mu);
+            const warn = (v < 20 || v > 50) ? ' ⚠️ Bất thường' : '';
+            return `<span><strong>${fmtDateVN(x.ngay)}</strong> (${esc(x.lat_cao)})</span><span>Độ mủ: <strong style="color:var(--blue);">${fmtNum(v, 1)}%</strong>${warn}</span>`;
+          },
+          null,
+          false,
+          { refLine: { value: avgD, label: `TB: ${fmtNum(avgD, 1)}%`, color: '#0369a1' } }
+        );
+        optsDm.scales.y.beginAtZero = false;
+        state.charts.domu = new Chart(cvD, {
+          type: 'line',
+          data: {
+            labels: dmSorted.map((x) => fmtDateVN(x.ngay).slice(0, 5)),
+            datasets: [{
+              label: 'Độ mủ (%)',
+              data: dmSorted.map((x) => Number(x.do_mu)),
+              borderColor: col.domu,
+              backgroundColor: gAreaD,
+              borderWidth: 2.5,
+              fill: true,
+              tension: 0.25,
+              pointRadius: dmSorted.length > 45 ? 2 : 4,
+              pointBackgroundColor: pointColors,
+              pointBorderColor: pointColors
+            }]
+          },
+          options: optsDm
+        });
+      }
+
+      // --- 8. Tác động Thời tiết & Kỹ thuật (Horizontal Bar theo Ghi chú) ---
+      const dayNoteMap = new Map();
+      sl.forEach((r) => {
+        if (!dayNoteMap.has(r.ngay)) dayNoteMap.set(r.ngay, { nuoc: 0, chen: 0, note: '' });
+        const o = dayNoteMap.get(r.ngay);
+        o.nuoc += Number(r.mu_nuoc || 0);
+        o.chen += Number(r.mu_chen || 0);
+        if (!o.note && r.ghi_chu) o.note = r.ghi_chu.trim();
+      });
+      const noteGroups = new Map();
+      dayNoteMap.forEach((v) => {
+        const lbl = v.note || 'Ngày cạo bình thường';
+        if (!noteGroups.has(lbl)) noteGroups.set(lbl, { label: lbl, days: 0, nuoc: 0, chen: 0 });
+        const g = noteGroups.get(lbl);
+        g.days += 1;
+        g.nuoc += v.nuoc;
+        g.chen += v.chen;
+      });
+      const noteArr = Array.from(noteGroups.values())
+        .map((g) => ({ ...g, avgNuoc: g.nuoc / g.days, avgChen: g.chen / g.days }))
+        .sort((a, b) => b.avgNuoc - a.avgNuoc);
+
+      if (noteArr.length <= 1) {
+        $('card-ch-notes').classList.add('hidden');
+      } else {
+        const normalRec = noteArr.find((x) => x.label === 'Ngày cạo bình thường');
+        const baseNormal = normalRec ? normalRec.avgNuoc : (noteArr.reduce((s, x) => s + x.avgNuoc, 0) / noteArr.length);
+        const barCols = noteArr.map((x) => {
+          const lo = removeAccents(x.label);
+          if (lo.includes('kich thich')) return col.greenBg;
+          if (lo.includes('mua') || lo.includes('nghi') || lo.includes('loet')) return col.redBg;
+          if (x.label === 'Ngày cạo bình thường') return col.blueBg;
+          return col.chenBg;
+        });
+
+        state.charts.notes = new Chart($('canvas-notes'), {
+          type: 'bar',
+          data: {
+            labels: noteArr.map((x) => `${x.label} (${x.days}n)`),
+            datasets: [{
+              label: 'TB Mủ nước (kg/ngày)',
+              data: noteArr.map((x) => Math.round(x.avgNuoc * 10) / 10),
+              backgroundColor: barCols,
+              borderRadius: 7,
+              maxBarThickness: 32
+            }]
+          },
+          options: commonChartOpts(
+            'readout-notes',
+            (i) => {
+              const x = noteArr[i];
+              const diff = baseNormal > 0 && x.label !== 'Ngày cạo bình thường'
+                ? ` (${x.avgNuoc >= baseNormal ? '+' : ''}${Math.round(((x.avgNuoc - baseNormal) / baseNormal) * 100)}% so ngày bình thường)`
+                : '';
+              return `<span><strong>${esc(x.label)}</strong> (${x.days} ngày)</span><span>TB: <strong style="color:var(--green);">${fmtNum(x.avgNuoc, 1)} kg/ngày</strong>${diff}</span>`;
+            },
+            null,
+            true
+          )
+        });
+      }
+
+      // --- 9. Chi tiết Ngày mới nhất (Tô màu phân hạng + Đường TB ngày) ---
       if (!dayArr.length) {
         $('card-ch-latest').classList.add('hidden');
       } else {
         const latestDate = dayArr[dayArr.length - 1].ngay;
         const latestRows = sl.filter((r) => r.ngay === latestDate).sort((a, b) => a.phan_cao_id - b.phan_cao_id);
-        $('title-latest').innerHTML = `Chi tiết Ngày mới nhất (${fmtDateVN(latestDate)}) <span class="kpi-unit">kg</span>`;
+        const latestStats = computeDayYieldStats(latestRows);
+        $('title-latest').innerHTML = `⚡ Chi tiết Ngày mới nhất (${fmtDateVN(latestDate)}) <span class="kpi-unit">kg</span>`;
+
+        const latestColors = latestRows.map((r) => {
+          const yc = classifyPartYield(r.mu_nuoc, latestStats);
+          if (yc.key === 'high') return col.greenBg;
+          if (yc.key === 'low') return col.redBg;
+          if (yc.key === 'zero') return col.mutedBg;
+          return col.blueBg;
+        });
+
         const datasets = [];
-        if (showNuoc) datasets.push({ label: 'Mủ nước (kg)', data: latestRows.map((r) => Number(r.mu_nuoc || 0)), backgroundColor: col.nuocBg, borderRadius: 5 });
+        if (showNuoc) datasets.push({ label: 'Mủ nước (kg)', data: latestRows.map((r) => Number(r.mu_nuoc || 0)), backgroundColor: latestColors, borderRadius: 5 });
         if (showChen) datasets.push({ label: 'Mủ chén (kg)', data: latestRows.map((r) => Number(r.mu_chen || 0)), backgroundColor: col.chenBg, borderRadius: 5 });
+
         state.charts.latest = new Chart($('canvas-latest'), {
           type: 'bar',
           data: { labels: latestRows.map((r) => getPhanShort(r.phan_cao_id)), datasets },
@@ -3866,13 +4683,16 @@
             'readout-latest',
             (i) => {
               const r = latestRows[i];
-              return `<span><strong>${esc(getPhanDisplay(r.phan_cao_id))}</strong> (${esc(r.lat_cao)})</span><span>Mủ nước: <strong style="color:var(--green);">${fmtNum(r.mu_nuoc, 1)} kg</strong> • Mủ chén: <strong style="color:var(--amber);">${fmtNum(r.mu_chen, 1)} kg</strong></span>`;
+              const yc = classifyPartYield(r.mu_nuoc, latestStats);
+              return `<span><strong>${esc(getPhanDisplay(r.phan_cao_id))}</strong> (${esc(r.lat_cao)}) • ${yc.label}</span><span>Mủ nước: <strong style="color:var(--green);">${fmtNum(r.mu_nuoc, 1)} kg</strong> • Mủ chén: <strong style="color:var(--amber);">${fmtNum(r.mu_chen, 1)} kg</strong></span>`;
             },
             (i) => {
               const pid = Number(latestRows[i].phan_cao_id);
               df.phanId = df.phanId === pid ? null : pid;
               renderDashboard();
-            }
+            },
+            false,
+            (showNuoc && latestStats.avg > 0) ? { refLine: { value: latestStats.avg, label: `TB ngày: ${fmtNum(latestStats.avg, 1)} kg`, color: '#0369a1' } } : {}
           )
         });
       }
