@@ -1,0 +1,21 @@
+{
+  "id": "/caosutn/",
+  "name": "Quản lý Vườn Cây Cao Su TN",
+  "short_name": "Cao Su TN",
+  "description": "Ứng dụng quản lý sản lượng mủ nước, mủ chén, đo độ mủ và báo cáo phân tích vườn cây cao su TN.",
+  "start_url": "/caosutn/",
+  "scope": "/caosutn/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f6f7f9",
+  "theme_color": "#0f766e",
+  "lang": "vi",
+  "icons": [
+    {
+      "src": "/caosutn/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

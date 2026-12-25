@@ -1,0 +1,4666 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f766e" />
+  <title>Quản lý Vườn Cây Cao Su TN</title>
+  <link rel="manifest" href="/caosutn/manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="/caosutn/icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --card: #ffffff;
+      --card-soft: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #1e293b;
+      --text-2: #475569;
+      --muted: #64748b;
+      --primary: #0f766e;
+      --primary-hover: #0d5e58;
+      --primary-soft: #ccfbf1;
+      --green: #15803d;
+      --green-hover: #166534;
+      --green-soft: #dcfce7;
+      --red: #be123c;
+      --red-hover: #9f1239;
+      --red-soft: #ffe4e6;
+      --amber: #c2410c;
+      --amber-hover: #9a3412;
+      --amber-soft: #ffedd5;
+      --blue: #0369a1;
+      --blue-soft: #e0f2fe;
+      --radius: 14px;
+      --radius-sm: 10px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 4px 12px rgba(15, 23, 42, 0.04);
+      --topbar-h: 58px;
+      --sidebar-w: 248px;
+      --bottom-nav-h: 64px;
+      --fs-base: 15px;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0b1120;
+      --card: #131c2e;
+      --card-soft: #1c2840;
+      --border: #24324d;
+      --text: #f1f5f9;
+      --text-2: #cbd5e1;
+      --muted: #94a3b8;
+      --primary: #14b8a6;
+      --primary-hover: #2dd4bf;
+      --primary-soft: rgba(20, 184, 166, 0.16);
+      --green: #22c55e;
+      --green-hover: #16a34a;
+      --green-soft: rgba(34, 197, 94, 0.16);
+      --red: #fb7185;
+      --red-hover: #f43f5e;
+      --red-soft: rgba(251, 113, 133, 0.16);
+      --amber: #fb923c;
+      --amber-hover: #f97316;
+      --amber-soft: rgba(251, 146, 60, 0.16);
+      --blue: #38bdf8;
+      --blue-soft: rgba(56, 189, 248, 0.16);
+      --shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+    }
+
+    html.large-text {
+      --fs-base: 17.5px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Be Vietnam Pro', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: var(--fs-base);
+      line-height: 1.5;
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: clip;
+      max-width: 100%;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .hidden { display: none !important; }
+
+    /* ===== AUTH / LOGIN SCREEN ===== */
+    .auth-wrap {
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px calc(20px + env(safe-area-inset-bottom));
+      background: radial-gradient(circle at top right, rgba(15, 118, 110, 0.12), transparent 50%), var(--bg);
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 26px 22px;
+    }
+
+    .auth-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .auth-brand img {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      flex-shrink: 0;
+    }
+
+    .auth-brand h1 {
+      margin: 0;
+      font-size: 1.18rem;
+      font-weight: 800;
+      line-height: 1.25;
+      color: var(--text);
+    }
+
+    .auth-brand p {
+      margin: 2px 0 0;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    /* ===== APP SHELL ===== */
+    .app-shell {
+      display: flex;
+      min-height: 100dvh;
+      max-width: 100%;
+      overflow-x: clip;
+    }
+
+    .sidebar {
+      width: var(--sidebar-w);
+      flex-shrink: 0;
+      background: var(--card);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      inset: 0 auto 0 0;
+      z-index: 30;
+    }
+
+    .sidebar-head {
+      height: var(--topbar-h);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sidebar-head img {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      flex-shrink: 0;
+    }
+
+    .sidebar-title {
+      font-weight: 800;
+      font-size: 0.96rem;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sidebar-nav {
+      flex: 1;
+      padding: 12px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      overflow-y: auto;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 11px 12px;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--text-2);
+      font-weight: 600;
+      text-align: left;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .nav-item:hover {
+      background: var(--card-soft);
+      color: var(--text);
+    }
+
+    .nav-item.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .nav-item svg {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+    }
+
+    .sidebar-foot {
+      padding: 12px 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .main-area {
+      flex: 1;
+      min-width: 0;
+      margin-left: var(--sidebar-w);
+      display: flex;
+      flex-direction: column;
+      min-height: 100dvh;
+    }
+
+    /* ===== TOPBAR (Clean, balanced, zero clutter) ===== */
+    .topbar {
+      height: var(--topbar-h);
+      position: sticky;
+      top: 0;
+      z-index: 25;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 8px;
+      padding: 0 14px;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .mobile-logo {
+      display: none;
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      flex-shrink: 0;
+    }
+
+    .topbar-center {
+      min-width: 0;
+      text-align: left;
+    }
+
+    .topbar-page-title {
+      margin: 0;
+      font-size: 1.02rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-sub {
+      font-size: 0.76rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      height: 36px;
+      min-width: 36px;
+      padding: 0 9px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.86rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .icon-btn:hover {
+      background: var(--card-soft);
+    }
+
+    .icon-btn.active-toggle {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    html.large-text .icon-btn {
+      height: 42px;
+      min-width: 42px;
+    }
+
+    .content-wrap {
+      flex: 1;
+      min-width: 0;
+      width: 100%;
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    /* ===== BOTTOM NAV (Mobile <= 860px) ===== */
+    .bottom-nav {
+      display: none;
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 35;
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+      grid-template-columns: repeat(5, 1fr);
+      gap: 2px;
+    }
+
+    .bnav-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 5px 2px;
+      border-radius: 10px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      min-width: 0;
+    }
+
+    .bnav-btn svg {
+      width: 21px;
+      height: 21px;
+    }
+
+    .bnav-btn span {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .bnav-btn.active {
+      color: var(--primary);
+      background: var(--primary-soft);
+      font-weight: 700;
+    }
+
+    /* ===== COMMON UI COMPONENTS ===== */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px;
+      min-width: 0;
+    }
+
+    .card + .card {
+      margin-top: 14px;
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 40px;
+      padding: 8px 15px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-weight: 600;
+      line-height: 1.2;
+      transition: background 0.15s, border-color 0.15s, transform 0.08s;
+      white-space: nowrap;
+    }
+
+    html.large-text .btn {
+      min-height: 46px;
+      padding: 10px 18px;
+    }
+
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn:hover:not(:disabled) { background: var(--card-soft); }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+
+    .btn-green {
+      background: var(--green);
+      border-color: var(--green);
+      color: #ffffff;
+    }
+    .btn-green:hover:not(:disabled) { background: var(--green-hover); }
+
+    .btn-amber {
+      background: var(--amber);
+      border-color: var(--amber);
+      color: #ffffff;
+    }
+    .btn-amber:hover:not(:disabled) { background: var(--amber-hover); }
+
+    .btn-red {
+      background: var(--red);
+      border-color: var(--red);
+      color: #ffffff;
+    }
+    .btn-red:hover:not(:disabled) { background: var(--red-hover); }
+
+    .btn-soft-red {
+      background: var(--red-soft);
+      border-color: transparent;
+      color: var(--red);
+    }
+
+    .btn-soft-green {
+      background: var(--green-soft);
+      border-color: transparent;
+      color: var(--green);
+    }
+
+    .btn-soft-primary {
+      background: var(--primary-soft);
+      border-color: transparent;
+      color: var(--primary);
+    }
+
+    .btn-sm {
+      min-height: 33px;
+      padding: 5px 10px;
+      font-size: 0.84rem;
+      border-radius: 8px;
+    }
+
+    html.large-text .btn-sm {
+      min-height: 39px;
+      padding: 7px 12px;
+    }
+
+    .hero-actions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .hero-btn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px;
+      border: none;
+      border-radius: var(--radius);
+      color: #ffffff;
+      text-align: left;
+      box-shadow: var(--shadow);
+      transition: transform 0.1s, filter 0.15s;
+    }
+
+    .hero-btn:hover { filter: brightness(1.04); }
+    .hero-btn:active { transform: scale(0.985); }
+
+    .hero-btn.green { background: linear-gradient(135deg, #15803d, #166534); }
+    .hero-btn.amber { background: linear-gradient(135deg, #c2410c, #9a3412); }
+
+    .hero-btn-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .hero-btn-title {
+      font-size: 1.02rem;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .hero-btn-sub {
+      font-size: 0.8rem;
+      opacity: 0.9;
+      margin-top: 2px;
+    }
+
+    /* ===== KPI GRID ===== */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 15px;
+      box-shadow: var(--shadow);
+      min-width: 0;
+    }
+
+    .kpi-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .kpi-unit {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--card-soft);
+      color: var(--text-2);
+    }
+
+    .kpi-value {
+      font-size: 1.52rem;
+      font-weight: 800;
+      margin-top: 6px;
+      line-height: 1.15;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .kpi-value.green { color: var(--green); }
+    .kpi-value.amber { color: var(--amber); }
+    .kpi-value.primary { color: var(--primary); }
+
+    .kpi-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* ===== FORM CONTROLS ===== */
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .field label {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-2);
+    }
+
+    .input, .select, .textarea {
+      width: 100%;
+      min-height: 40px;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    html.large-text .input, html.large-text .select, html.large-text .textarea {
+      min-height: 46px;
+      padding: 10px 14px;
+    }
+
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+
+    .picker-trigger {
+      width: 100%;
+      min-height: 40px;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+      font-weight: 500;
+    }
+
+    html.large-text .picker-trigger {
+      min-height: 46px;
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .form-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    /* ===== FILTER BAR & CHIPS ===== */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .filter-panel {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .filter-toggle-mobile {
+      display: none;
+    }
+
+    .chips-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text-2);
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .chip.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .chip-active-filter {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .badge-a { background: var(--green-soft); color: var(--green); }
+    .badge-b { background: var(--blue-soft); color: var(--blue); }
+    .badge-c { background: var(--amber-soft); color: var(--amber); }
+    .badge-warn { background: var(--red-soft); color: var(--red); }
+    .badge-muted { background: var(--card-soft); color: var(--muted); }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--card-soft);
+      padding: 3px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      gap: 2px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    .seg-btn.active {
+      background: var(--card);
+      color: var(--primary);
+      font-weight: 700;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+
+    /* ===== TABLES (with Sticky First Column) ===== */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--card);
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 0.88rem;
+    }
+
+    table.data-table th, table.data-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    table.data-table th {
+      background: var(--card-soft);
+      font-weight: 700;
+      color: var(--text-2);
+      position: sticky;
+      top: 0;
+      z-index: 2;
+    }
+
+    table.data-table th.sticky-col,
+    table.data-table td.sticky-col {
+      position: sticky;
+      left: 0;
+      z-index: 3;
+      background: var(--card);
+      box-shadow: 2px 0 4px rgba(15, 23, 42, 0.05);
+    }
+
+    table.data-table th.sticky-col {
+      background: var(--card-soft);
+      z-index: 4;
+    }
+
+    table.data-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    table.data-table td.num, table.data-table th.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ===== CARD LIST VIEW ===== */
+    .day-group {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--card);
+      box-shadow: var(--shadow);
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+
+    .day-group-head {
+      padding: 12px 14px;
+      background: var(--card-soft);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .day-group-title {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 0.96rem;
+    }
+
+    .day-group-stats {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.85rem;
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 10px;
+      padding: 12px;
+    }
+
+    .item-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 11px 12px;
+      background: var(--card);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .item-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .item-metrics {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      padding: 7px 9px;
+      border-radius: 8px;
+      background: var(--card-soft);
+    }
+
+    .metric-box small {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .metric-box strong {
+      font-size: 0.98rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ===== CHARTS & DOCKED READOUT ===== */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .chart-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .chart-card.wide {
+      grid-column: 1 / -1;
+    }
+
+    .chart-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .chart-title {
+      margin: 0;
+      font-size: 0.96rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .chart-tools {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .docked-readout {
+      min-height: 36px;
+      padding: 7px 11px;
+      border-radius: 9px;
+      background: var(--card-soft);
+      border: 1px solid var(--border);
+      font-size: 0.82rem;
+      color: var(--text-2);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .docked-readout strong {
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .chart-canvas-box {
+      position: relative;
+      height: 270px;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .chart-canvas-box.tall {
+      height: 330px;
+    }
+
+    /* ===== MODALS & 3-STEP FORMS ===== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(15, 23, 42, 0.56);
+      backdrop-filter: blur(2px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 680px;
+      max-height: 92dvh;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-box.wide { max-width: 860px; }
+    .modal-box.narrow { max-width: 480px; }
+
+    .modal-head {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .modal-head h3 {
+      margin: 0;
+      font-size: 1.04rem;
+      font-weight: 700;
+    }
+
+    .modal-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      min-width: 0;
+    }
+
+    .modal-foot {
+      padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+      border-top: 1px solid var(--border);
+      background: var(--card-soft);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .step-block {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      background: var(--card);
+    }
+
+    .step-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .lat-selector {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .lat-btn {
+      min-height: 42px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      background: var(--card);
+      font-weight: 700;
+      color: var(--text-2);
+    }
+
+    .lat-btn.active-a { border-color: var(--green); background: var(--green-soft); color: var(--green); }
+    .lat-btn.active-b { border-color: var(--blue); background: var(--blue-soft); color: var(--blue); }
+    .lat-btn.active-c { border-color: var(--amber); background: var(--amber-soft); color: var(--amber); }
+
+    /* Batch 17-part grid */
+    .batch-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .batch-row {
+      display: grid;
+      grid-template-columns: minmax(120px, 1.3fr) 78px minmax(88px, 1fr) minmax(88px, 1fr);
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg);
+    }
+
+    .batch-row-inputs {
+      display: contents;
+    }
+
+    .batch-row-name {
+      min-width: 0;
+    }
+
+    .batch-row-name strong {
+      display: block;
+      font-size: 0.88rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .batch-row-name small {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .batch-input {
+      width: 100%;
+      min-height: 36px;
+      padding: 5px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      text-align: right;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .batch-lat-select {
+      width: 100%;
+      min-height: 36px;
+      padding: 4px 4px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .summary-pill {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-2);
+    }
+
+    .summary-pill strong {
+      color: var(--text);
+      font-weight: 800;
+    }
+
+    /* ===== BOTTOM SHEET PICKER ===== */
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(15, 23, 42, 0.55);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .sheet-box {
+      width: 100%;
+      max-width: 560px;
+      max-height: 82dvh;
+      background: var(--card);
+      border-radius: 18px 18px 0 0;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding-bottom: env(safe-area-inset-bottom);
+      box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.2);
+    }
+
+    .sheet-handle {
+      width: 42px;
+      height: 5px;
+      border-radius: 99px;
+      background: var(--border);
+      margin: 10px auto 4px;
+    }
+
+    .sheet-head {
+      padding: 8px 16px 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .sheet-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .sheet-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 11px 12px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--card);
+    }
+
+    .sheet-row.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .sheet-row-main {
+      flex: 1;
+      min-width: 0;
+      background: transparent;
+      border: none;
+      text-align: left;
+      padding: 0;
+    }
+
+    .star-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--card-soft);
+      font-size: 1.05rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    .star-btn.pinned {
+      color: #d97706;
+      background: #fef3c7;
+      border-color: #f59e0b;
+    }
+
+    /* ===== TOAST ===== */
+    .toast-wrap {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: calc(100vw - 32px);
+    }
+
+    .toast {
+      padding: 11px 15px;
+      border-radius: 11px;
+      color: #ffffff;
+      font-weight: 600;
+      font-size: 0.88rem;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+      background: #0f766e;
+    }
+
+    .toast.success { background: #15803d; }
+    .toast.error { background: #be123c; }
+    .toast.warn { background: #c2410c; }
+
+    .alert-box {
+      padding: 11px 13px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      margin-bottom: 12px;
+    }
+
+    .alert-warn { background: var(--amber-soft); color: var(--amber); border: 1px solid rgba(194, 65, 12, 0.25); }
+    .alert-info { background: var(--primary-soft); color: var(--primary); border: 1px solid rgba(15, 118, 110, 0.25); }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 1040px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .charts-grid { grid-template-columns: 1fr; }
+      .filter-panel { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 860px) {
+      .sidebar { display: none; }
+      .main-area {
+        margin-left: 0;
+        padding-bottom: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom) + 10px);
+      }
+      .bottom-nav { display: grid; }
+      .mobile-logo { display: block; }
+      .topbar {
+        grid-template-columns: auto 1fr auto;
+        padding: 0 10px;
+      }
+      .topbar-center {
+        text-align: center;
+      }
+      .topbar-sub { display: none; }
+      .content-wrap { padding: 12px; }
+    }
+
+    @media (max-width: 680px) {
+      .hero-actions { grid-template-columns: 1fr; }
+      .form-grid-2, .form-grid-3 { grid-template-columns: 1fr; }
+      .filter-toggle-mobile { display: inline-flex; }
+      .filter-panel.collapsed-mobile { display: none; }
+      .filter-panel { grid-template-columns: 1fr; }
+      .card-grid { grid-template-columns: 1fr; }
+      .batch-header-desktop { display: none !important; }
+      .batch-row {
+        grid-template-columns: 1fr 82px;
+        gap: 6px;
+      }
+      .batch-row-inputs {
+        grid-column: 1 / -1;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      .modal-backdrop {
+        padding: 0;
+        align-items: flex-end;
+      }
+      .modal-box {
+        max-height: 94dvh;
+        border-radius: 18px 18px 0 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="toastWrap" class="toast-wrap" aria-live="polite"></div>
+
+  <!-- ================= AUTH / LOGIN SCREEN ================= -->
+  <div id="authScreen" class="auth-wrap">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <img src="/caosutn/icon.svg" alt="Logo Cao Su TN" onerror="this.style.display='none'" />
+        <div>
+          <h1>Quản lý Vườn Cây Cao Su TN</h1>
+          <p>Theo dõi sản lượng ngày, độ mủ &amp; báo cáo trực tuyến</p>
+        </div>
+      </div>
+
+      <div id="cfgAlert" class="alert-box alert-warn hidden">
+        Chưa cấu hình địa chỉ dự án Supabase. Nhấn <strong>Cài đặt kết nối Supabase</strong> bên dưới để nhập URL và Anon Key (hoặc dùng <strong>Xem thử Demo</strong>).
+      </div>
+
+      <form id="loginForm" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="field">
+          <label for="loginEmail">Email đăng nhập</label>
+          <input id="loginEmail" class="input" type="email" autocomplete="email" placeholder="tenban@gmail.com" required />
+        </div>
+        <div class="field">
+          <label for="loginPass">Mật khẩu</label>
+          <input id="loginPass" class="input" type="password" autocomplete="current-password" placeholder="Nhập mật khẩu..." required />
+        </div>
+        <button id="btnLoginSubmit" type="submit" class="btn btn-primary" style="width:100%;">
+          Đăng nhập hệ thống
+        </button>
+      </form>
+
+      <div style="display:flex;flex-direction:column;gap:8px;margin-top:14px;padding-top:14px;border-top:1px solid var(--border);">
+        <button id="btnDemoMode" type="button" class="btn btn-soft-green" style="width:100%;">
+          Xem thử giao diện (Chế độ Demo không cần mạng)
+        </button>
+        <button id="btnOpenCfgLogin" type="button" class="btn" style="width:100%;">
+          Cài đặt kết nối Supabase
+        </button>
+      </div>
+
+      <div style="margin-top:14px;display:flex;justify-content:space-between;align-items:center;font-size:0.78rem;color:var(--muted);">
+        <span>Phiên bản <strong id="loginVersion">v1.1</strong> • /caosutn/</span>
+        <button type="button" class="btn btn-sm" onclick="forceAppRefresh()">Cập nhật</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MAIN APP SHELL ================= -->
+  <div id="appShell" class="app-shell hidden">
+    <!-- Sidebar Desktop -->
+    <aside class="sidebar">
+      <div class="sidebar-head">
+        <img src="/caosutn/icon.svg" alt="Logo" onerror="this.style.display='none'" />
+        <div class="sidebar-title">Cao Su TN</div>
+      </div>
+      <nav class="sidebar-nav" id="sidebarNav"></nav>
+      <div class="sidebar-foot">
+        <span>Phiên bản <strong id="sidebarVersion">v1.1</strong></span>
+        <button type="button" class="btn btn-sm" onclick="forceAppRefresh()">Cập nhật</button>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="main-area">
+      <!-- Clean Topbar (No filters / No Export Excel here) -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <img class="mobile-logo" src="/caosutn/icon.svg" alt="Logo" onerror="this.style.display='none'" />
+        </div>
+        <div class="topbar-center">
+          <h2 id="topbarTitle" class="topbar-page-title">Trang chủ</h2>
+          <div id="topbarSub" class="topbar-sub">Quản lý vườn cây cao su TN</div>
+        </div>
+        <div class="topbar-actions">
+          <button id="btnLargeText" type="button" class="icon-btn" title="Bật/tắt Chữ lớn dễ đọc" onclick="toggleLargeText()">A+</button>
+          <button id="btnQuickHelp" type="button" class="icon-btn" title="Hướng dẫn nhanh" onclick="openHelpModal()">?</button>
+          <button id="btnTheme" type="button" class="icon-btn" title="Đổi giao diện Sáng / Tối" onclick="toggleTheme()">🌙</button>
+          <button id="btnAccount" type="button" class="icon-btn" title="Tài khoản" onclick="openAccountModal()">👤</button>
+        </div>
+      </header>
+
+      <main class="content-wrap">
+        <div id="demoBanner" class="alert-box alert-info hidden" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+          <span>Đang chạy <strong>Chế độ Xem thử (Demo)</strong> — dữ liệu chỉ lưu tạm trên máy này.</span>
+          <button type="button" class="btn btn-sm btn-primary" onclick="exitDemoMode()">Thoát Demo &amp; Đăng nhập thật</button>
+        </div>
+
+        <!-- TAB 1: TRANG CHỦ -->
+        <section id="view-home" class="view-section"></section>
+
+        <!-- TAB 2: SẢN LƯỢNG NGÀY -->
+        <section id="view-sanluong" class="view-section hidden"></section>
+
+        <!-- TAB 3: ĐO ĐỘ MỦ -->
+        <section id="view-domu" class="view-section hidden"></section>
+
+        <!-- TAB 4: BÁO CÁO NGÀY -->
+        <section id="view-baocao" class="view-section hidden"></section>
+
+        <!-- TAB 5: BÁO CÁO & BIỂU ĐỒ -->
+        <section id="view-bieudo" class="view-section hidden"></section>
+
+        <!-- TAB 6: DANH MỤC & HỆ THỐNG -->
+        <section id="view-hethong" class="view-section hidden"></section>
+      </main>
+    </div>
+
+    <!-- Bottom Nav Mobile -->
+    <nav class="bottom-nav" id="bottomNav"></nav>
+  </div>
+
+  <!-- ================= MODAL CONTAINER ================= -->
+  <div id="modalRoot"></div>
+  <div id="sheetRoot"></div>
+
+  <script>
+    // =========================================================================
+    // CẤU HÌNH CỐ ĐỊNH — ĐIỀN URL & ANON/PUBLISHABLE KEY SUPABASE TẠI ĐÂY
+    // =========================================================================
+    const APP_VERSION = 'v1.1';
+    const APP_SCOPE_KEY = 'caosutn_v1';
+    const DEFAULT_SUPABASE_URL = ''; // Ví dụ: 'https://xxxxxx.supabase.co'
+    const DEFAULT_SUPABASE_KEY = ''; // Ví dụ: 'eyJhbGci...' hoặc 'sb_publishable_...'
+
+    // =========================================================================
+    // TỰ HỦY SERVICE WORKER CŨ TRÊN REPO /caosutn/ (APP CHẠY ONLINE HOÀN TOÀN)
+    // =========================================================================
+    (function cleanupStaleServiceWorkers() {
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.getRegistrations().then((regs) => {
+          regs.forEach((reg) => {
+            if (reg.scope && reg.scope.includes('/caosutn')) {
+              reg.unregister().catch(() => {});
+            }
+          });
+        }).catch(() => {});
+      }
+      if ('caches' in window) {
+        caches.keys().then((keys) => {
+          keys.forEach((k) => {
+            if (k.toLowerCase().includes('caosutn')) {
+              caches.delete(k).catch(() => {});
+            }
+          });
+        }).catch(() => {});
+      }
+    })();
+
+    // =========================================================================
+    // CẤU HÌNH CHART.JS CHUẨN FONT BE VIETNAM PRO
+    // =========================================================================
+    if (window.Chart) {
+      Chart.defaults.font.family = "'Be Vietnam Pro', system-ui, -apple-system, sans-serif";
+      Chart.defaults.font.size = 12;
+      Chart.defaults.color = '#64748b';
+    }
+
+    // =========================================================================
+    // TRẠNG THÁI ỨNG DỤNG TOÀN CỤC
+    // =========================================================================
+    const state = {
+      sb: null,
+      isDemo: false,
+      user: null,
+      profile: null, // { email, ho_ten, role: 'admin'|'editor'|'viewer', is_active }
+      activeTab: 'home',
+      lastLocalWriteAt: 0,
+      realtimeChannel: null,
+      reloadTimer: null,
+      charts: {},
+      // Data tables
+      phanCaos: [],   // danh_muc_phan_cao
+      sanLuongs: [],  // san_luong_ngay
+      doMus: [],      // do_mu
+      ghiChuMaus: [], // danh_muc_ghi_chu
+      usersList: [],  // user_permissions (admin only)
+      // View preferences
+      viewModeSL: localStorage.getItem(APP_SCOPE_KEY + '_viewSL') || (window.innerWidth <= 680 ? 'card' : 'table'),
+      viewModeDM: localStorage.getItem(APP_SCOPE_KEY + '_viewDM') || (window.innerWidth <= 680 ? 'card' : 'table'),
+      viewModeBC: localStorage.getItem(APP_SCOPE_KEY + '_viewBC') || (window.innerWidth <= 680 ? 'card' : 'table'),
+      pinnedPhanIds: JSON.parse(localStorage.getItem(APP_SCOPE_KEY + '_pinnedPhan') || '[]'),
+      // Filters
+      homeSearch: '',
+      slFilter: { month: '', lat: 'all', phanId: 'all', q: '', expandedMobile: false },
+      dmFilter: { month: '', lat: 'all', expandedMobile: false },
+      bcFilter: { month: '', lat: 'all' },
+      dashFilter: {
+        year: 'all',
+        month: null,       // 'YYYY-MM'
+        periodKey: null,   // clicked period bar
+        lat: null,         // 'Lát A' | 'Lát B' | 'Lát C'
+        phanId: null,      // number
+        unit: 'both',      // 'both' | 'nuoc' | 'chen'
+        period: 'month',   // 'day' | 'week' | 'month'
+        workerMetric: 'total' // 'total' | 'avg' | 'per100'
+      },
+      sysSubTab: 'phancao'
+    };
+
+    // =========================================================================
+    // TIỆN ÍCH CHUNG (ĐỊNH DẠNG, KHÔNG DẤU, ESCAPE HTML, LAZY SHEETJS)
+    // =========================================================================
+    const $ = (id) => document.getElementById(id);
+
+    function esc(s) {
+      return String(s == null ? '' : s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function removeAccents(str) {
+      return String(str || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/đ/g, 'd')
+        .replace(/Đ/g, 'D')
+        .toLowerCase();
+    }
+
+    function fmtNum(n, dec = 1) {
+      const v = Number(n || 0);
+      if (!Number.isFinite(v)) return '0';
+      return v.toLocaleString('vi-VN', {
+        minimumFractionDigits: dec === 0 ? 0 : (Math.abs(v % 1) < 1e-6 ? 0 : 1),
+        maximumFractionDigits: dec
+      });
+    }
+
+    function fmtDateVN(iso) {
+      if (!iso) return '';
+      const p = String(iso).slice(0, 10).split('-');
+      if (p.length !== 3) return iso;
+      return `${p[2]}/${p[1]}/${p[0]}`;
+    }
+
+    function fmtMonthVN(ym) {
+      if (!ym || ym.length < 7) return ym || '';
+      const [y, m] = ym.split('-');
+      return `Tháng ${Number(m)}/${y}`;
+    }
+
+    function todayISO() {
+      const now = new Date();
+      const offset = now.getTimezoneOffset();
+      const local = new Date(now.getTime() - offset * 60000);
+      return local.toISOString().slice(0, 10);
+    }
+
+    function getISOWeekKey(isoDate) {
+      const d = new Date(isoDate + 'T00:00:00');
+      const dayNum = d.getUTCDay() || 7;
+      d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+      const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+      const weekNo = Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+      return `${d.getUTCFullYear()}-W${String(weekNo).padStart(2, '0')}`;
+    }
+
+    function latBadgeClass(lat) {
+      if (lat === 'Lát A') return 'badge-a';
+      if (lat === 'Lát B') return 'badge-b';
+      if (lat === 'Lát C') return 'badge-c';
+      return 'badge-muted';
+    }
+
+    function roleLabel(role) {
+      if (role === 'admin') return 'Quản trị viên';
+      if (role === 'editor') return 'Nhân viên nhập liệu';
+      return 'Người xem & phân tích';
+    }
+
+    function canEdit() {
+      return state.profile && (state.profile.role === 'admin' || state.profile.role === 'editor');
+    }
+
+    function isAdmin() {
+      return state.profile && state.profile.role === 'admin';
+    }
+
+    function getPhanMap() {
+      const map = new Map();
+      state.phanCaos.forEach((p) => map.set(Number(p.id), p));
+      return map;
+    }
+
+    function getPhanDisplay(phanId, includeWorker = true) {
+      const p = getPhanMap().get(Number(phanId));
+      if (!p) return `Phần ${phanId}`;
+      if (includeWorker && p.ten_cong_nhan) {
+        return `${p.ten_phan} (${p.ten_cong_nhan})`;
+      }
+      return p.ten_phan;
+    }
+
+    function getPhanShort(phanId) {
+      const p = getPhanMap().get(Number(phanId));
+      if (!p) return `P.${phanId}`;
+      if (p.ten_cong_nhan) {
+        const parts = p.ten_cong_nhan.trim().split(/\s+/);
+        const shortName = parts[parts.length - 1];
+        return `P.${p.id} (${shortName})`;
+      }
+      return `P.${p.id}`;
+    }
+
+    function showToast(msg, type = 'info') {
+      const wrap = $('toastWrap');
+      const el = document.createElement('div');
+      el.className = `toast ${type}`;
+      el.textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s';
+        setTimeout(() => el.remove(), 260);
+      }, 3200);
+    }
+
+    function forceAppRefresh() {
+      const url = new URL(window.location.href);
+      url.searchParams.set('v', Date.now().toString());
+      window.location.replace(url.toString());
+    }
+
+    // Lazy-load SheetJS chỉ khi bấm Xuất / Nạp Excel
+    let sheetJsPromise = null;
+    function loadSheetJS() {
+      if (window.XLSX) return Promise.resolve(window.XLSX);
+      if (sheetJsPromise) return sheetJsPromise;
+      sheetJsPromise = new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
+        s.onload = () => resolve(window.XLSX);
+        s.onerror = () => {
+          sheetJsPromise = null;
+          reject(new Error('Không tải được thư viện Excel (SheetJS). Kiểm tra kết nối mạng.'));
+        };
+        document.head.appendChild(s);
+      });
+      return sheetJsPromise;
+    }
+
+    // =========================================================================
+    // THEME & CHỮ LỚN (A+)
+    // =========================================================================
+    function initAppearance() {
+      const savedTheme = localStorage.getItem(APP_SCOPE_KEY + '_theme') || 'light';
+      document.documentElement.setAttribute('data-theme', savedTheme);
+      updateThemeBtn();
+
+      const savedLarge = localStorage.getItem(APP_SCOPE_KEY + '_largeText') === '1';
+      document.documentElement.classList.toggle('large-text', savedLarge);
+      updateLargeTextBtn();
+
+      $('loginVersion').textContent = APP_VERSION;
+      $('sidebarVersion').textContent = APP_VERSION;
+    }
+
+    function toggleTheme() {
+      const cur = document.documentElement.getAttribute('data-theme') || 'light';
+      const next = cur === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem(APP_SCOPE_KEY + '_theme', next);
+      updateThemeBtn();
+      if (state.activeTab === 'bieudo') renderDashboard();
+    }
+
+    function updateThemeBtn() {
+      const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+      const btn = $('btnTheme');
+      if (btn) btn.textContent = dark ? '☀️' : '🌙';
+    }
+
+    function toggleLargeText() {
+      const active = document.documentElement.classList.toggle('large-text');
+      localStorage.setItem(APP_SCOPE_KEY + '_largeText', active ? '1' : '0');
+      updateLargeTextBtn();
+      showToast(active ? 'Đã bật chế độ Chữ lớn dễ đọc (A+)' : 'Đã về cỡ chữ tiêu chuẩn', 'info');
+    }
+
+    function updateLargeTextBtn() {
+      const active = document.documentElement.classList.contains('large-text');
+      const btn = $('btnLargeText');
+      if (btn) btn.classList.toggle('active-toggle', active);
+    }
+
+    // =========================================================================
+    // CẤU HÌNH SUPABASE & ĐĂNG NHẬP
+    // =========================================================================
+    function getSupabaseConfig() {
+      return {
+        url: (localStorage.getItem(APP_SCOPE_KEY + '_sb_url') || DEFAULT_SUPABASE_URL || '').trim(),
+        key: (localStorage.getItem(APP_SCOPE_KEY + '_sb_key') || DEFAULT_SUPABASE_KEY || '').trim()
+      };
+    }
+
+    function initSupabaseClient() {
+      const { url, key } = getSupabaseConfig();
+      const alertEl = $('cfgAlert');
+      if (!url || !key) {
+        state.sb = null;
+        if (alertEl) alertEl.classList.remove('hidden');
+        return false;
+      }
+      if (alertEl) alertEl.classList.add('hidden');
+      state.sb = window.supabase.createClient(url, key, {
+        auth: {
+          persistSession: true,
+          autoRefreshToken: true,
+          storageKey: APP_SCOPE_KEY + '_auth'
+        }
+      });
+      return true;
+    }
+
+    function openConfigModal() {
+      const { url, key } = getSupabaseConfig();
+      openModal(`
+        <div class="modal-box narrow">
+          <div class="modal-head">
+            <h3>Cài đặt kết nối Supabase</h3>
+            <button type="button" class="btn btn-sm" onclick="closeModal()">Đóng</button>
+          </div>
+          <div class="modal-body" style="display:flex;flex-direction:column;gap:12px;">
+            <div class="alert-box alert-info" style="margin:0;">
+              Lấy <strong>Project URL</strong> và <strong>Publishable / Anon Key</strong> trong Supabase → Settings → API.
+            </div>
+            <div class="field">
+              <label for="cfgUrl">Supabase Project URL</label>
+              <input id="cfgUrl" class="input" type="url" placeholder="https://abcxyz.supabase.co" value="${esc(url)}" />
+            </div>
+            <div class="field">
+              <label for="cfgKey">Supabase Anon / Publishable Key</label>
+              <textarea id="cfgKey" class="textarea" rows="3" placeholder="eyJhbGci... hoặc sb_publishable_...">${esc(key)}</textarea>
+            </div>
+          </div>
+          <div class="modal-foot">
+            <button type="button" class="btn" onclick="closeModal()">Hủy</button>
+            <button type="button" class="btn btn-primary" onclick="saveSupabaseConfig()">Lưu kết nối</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function saveSupabaseConfig() {
+      const url = $('cfgUrl').value.trim().replace(/\/+$/, '');
+      const key = $('cfgKey').value.trim();
+      if (!url || !key) {
+        showToast('Vui lòng nhập đủ Project URL và Key.', 'warn');
+        return;
+      }
+      localStorage.setItem(APP_SCOPE_KEY + '_sb_url', url);
+      localStorage.setItem(APP_SCOPE_KEY + '_sb_key', key);
+      initSupabaseClient();
+      closeModal();
+      showToast('Đã lưu cấu hình Supabase. Bạn có thể đăng nhập ngay.', 'success');
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      if (!state.sb && !initSupabaseClient()) {
+        openConfigModal();
+        return;
+      }
+      const email = $('loginEmail').value.trim();
+      const password = $('loginPass').value;
+      const btn = $('btnLoginSubmit');
+      btn.disabled = true;
+      btn.textContent = 'Đang đăng nhập...';
+      try {
+        const { data, error } = await state.sb.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+        await enterAuthenticatedApp(data.user);
+      } catch (err) {
+        showToast('Đăng nhập thất bại: ' + (err.message || err), 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Đăng nhập hệ thống';
+      }
+    }
+
+    async function enterAuthenticatedApp(user) {
+      state.isDemo = false;
+      state.user = user;
+      const { data: prof, error } = await state.sb.rpc('cstn_get_my_profile');
+      if (error) {
+        showToast('Lỗi kiểm tra phân quyền: ' + error.message, 'error');
+        await state.sb.auth.signOut();
+        return;
+      }
+      if (!prof || !prof.is_active) {
+        showToast('Tài khoản của bạn chưa được cấp quyền hoặc đã bị tạm khóa. Liên hệ Quản trị viên.', 'error');
+        await state.sb.auth.signOut();
+        return;
+      }
+      state.profile = prof;
+      $('authScreen').classList.add('hidden');
+      $('appShell').classList.remove('hidden');
+      $('demoBanner').classList.add('hidden');
+      buildNavigation();
+      await loadAllData();
+      setupRealtime();
+      switchTab('home');
+    }
+
+    async function logoutApp() {
+      if (state.realtimeChannel && state.sb) {
+        state.sb.removeChannel(state.realtimeChannel);
+        state.realtimeChannel = null;
+      }
+      if (!state.isDemo && state.sb) {
+        await state.sb.auth.signOut().catch(() => {});
+      }
+      state.isDemo = false;
+      state.user = null;
+      state.profile = null;
+      destroyAllCharts();
+      $('appShell').classList.add('hidden');
+      $('authScreen').classList.remove('hidden');
+      closeModal();
+      showToast('Đã đăng xuất.', 'info');
+    }
+
+    // =========================================================================
+    // CHẾ ĐỘ XEM THỬ (DEMO) — DỮ LIỆU MẪU GIẢ LẬP ĐỂ KIỂM TRA GIAO DIỆN NGAY
+    // =========================================================================
+    function startDemoMode() {
+      state.isDemo = true;
+      state.profile = {
+        id: 'demo-admin',
+        email: 'quanlycongviecbm@gmail.com',
+        ho_ten: 'Nguyễn Văn Duy Nhất (Demo)',
+        role: 'admin',
+        is_active: true
+      };
+
+      const workerNames = [
+        'Nguyễn Văn An', 'Trần Thị Bích', 'Lê Văn Cường', 'Phạm Minh Dũng',
+        'Hoàng Thùy Lê', 'Nguyễn Hải Đăng', 'Võ Văn Giang', 'Đặng Thị Hạnh',
+        'Bùi Quốc Huy', 'Đỗ Thị Kim', 'Lý Văn Long', 'Ngô Thị Mai',
+        'Dương Văn Nam', 'Phan Thị Oanh', 'Tô Minh Phúc', 'Vũ Văn Quân', 'Hồ Thị Trang'
+      ];
+
+      state.phanCaos = workerNames.map((w, idx) => ({
+        id: idx + 1,
+        ma_phan: 'PC-' + String(idx + 1).padStart(2, '0'),
+        ten_phan: 'Phần cạo ' + (idx + 1),
+        ten_cong_nhan: w,
+        so_cay: 480 + (idx % 4) * 20,
+        ghi_chu: '',
+        is_active: true
+      }));
+
+      state.ghiChuMaus = [
+        { id: 1, noi_dung: 'Bị ảnh hưởng mưa', thu_tu: 1 },
+        { id: 2, noi_dung: 'Mưa không cạo được', thu_tu: 2 },
+        { id: 3, noi_dung: 'Bôi kích thích lát 1', thu_tu: 3 },
+        { id: 4, noi_dung: 'Bôi loét sọc', thu_tu: 4 },
+        { id: 5, noi_dung: 'Nghỉ cạo định kỳ', thu_tu: 5 }
+      ];
+
+      state.usersList = [
+        { id: 'u1', email: 'quanlycongviecbm@gmail.com', ho_ten: 'Nguyễn Văn Duy Nhất', role: 'admin', is_active: true, ghi_chu: 'Quản trị viên' },
+        { id: 'u2', email: 'thuyle@caosutn.vn', ho_ten: 'Hoàng Thùy Lê', role: 'editor', is_active: true, ghi_chu: 'Nhập liệu sản lượng' },
+        { id: 'u3', email: 'haidang@caosutn.vn', ho_ten: 'Nguyễn Hải Đăng', role: 'editor', is_active: true, ghi_chu: 'Nhập liệu sản lượng' },
+        { id: 'u4', email: 'giamdoc@caosutn.vn', ho_ten: 'Ban Quản Lý Vườn', role: 'viewer', is_active: true, ghi_chu: 'Chỉ xem báo cáo & biểu đồ' }
+      ];
+
+      // Tạo 45 ngày dữ liệu mẫu (3 tháng gần nhất)
+      const lats = ['Lát A', 'Lát B', 'Lát C'];
+      state.sanLuongs = [];
+      state.doMus = [];
+      const baseDate = new Date();
+      for (let d = 44; d >= 0; d--) {
+        const dt = new Date(baseDate.getTime() - d * 86400000);
+        const iso = new Date(dt.getTime() - dt.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+        const lat = lats[(44 - d) % 3];
+        const isRain = (d === 12 || d === 27);
+        const isStim = (d % 15 === 0);
+        const note = isRain ? 'Bị ảnh hưởng mưa' : (isStim ? 'Bôi kích thích lát 1' : '');
+
+        for (let p = 1; p <= 17; p++) {
+          const seed = (d * 17 + p * 31) % 37;
+          const factor = isRain ? 0.55 : (isStim ? 1.18 : 1);
+          const partLat = (d === 5 && p >= 16) ? lats[(44 - d + 1) % 3] : lat;
+          const nuoc = Math.round(((88 + (p % 5) * 8 + seed * 0.9) * factor) * 10) / 10;
+          const chen = Math.round(((4.5 + (seed % 7) * 0.7) * (isRain ? 0.6 : 1)) * 10) / 10;
+          state.sanLuongs.push({
+            id: `demo-sl-${iso}-${p}`,
+            ngay: iso,
+            lat_cao: partLat,
+            phan_cao_id: p,
+            mu_nuoc: nuoc,
+            mu_chen: chen,
+            ghi_chu: note,
+            nguoi_nhap_ten: p % 2 === 0 ? 'Hoàng Thùy Lê' : 'Nguyễn Hải Đăng'
+          });
+        }
+
+        const drc = Math.round((33.5 + ((d * 13) % 45) * 0.1 - (isRain ? 1.8 : 0)) * 10) / 10;
+        state.doMus.push({
+          id: `demo-dm-${iso}`,
+          ngay: iso,
+          lat_cao: lat,
+          do_mu: drc,
+          ghi_chu: isRain ? 'Mưa nhẹ sáng sớm' : '',
+          nguoi_nhap_ten: 'Nguyễn Hải Đăng'
+        });
+      }
+
+      $('authScreen').classList.add('hidden');
+      $('appShell').classList.remove('hidden');
+      $('demoBanner').classList.remove('hidden');
+      buildNavigation();
+      switchTab('home');
+      showToast('Đã nạp dữ liệu mẫu (45 ngày × 17 phần cạo) để bạn trải nghiệm.', 'success');
+    }
+
+    function exitDemoMode() {
+      logoutApp();
+    }
+
+    // =========================================================================
+    // TẢI DỮ LIỆU & ĐỒNG BỘ REALTIME (CHỐNG TẢI KÉP 2 GIÂY)
+    // =========================================================================
+    async function loadAllData(silent = false) {
+      if (state.isDemo || !state.sb) return;
+      try {
+        const queries = [
+          state.sb.from('cstn_danh_muc_phan_cao').select('*').order('id', { ascending: true }),
+          state.sb.from('cstn_san_luong_ngay').select('*').order('ngay', { ascending: false }).order('phan_cao_id', { ascending: true }).limit(10000),
+          state.sb.from('cstn_do_mu').select('*').order('ngay', { ascending: false }).limit(5000),
+          state.sb.from('cstn_danh_muc_ghi_chu').select('*').order('thu_tu', { ascending: true })
+        ];
+        if (isAdmin()) {
+          queries.push(state.sb.from('cstn_user_permissions').select('*').order('created_at', { ascending: true }));
+        }
+        const results = await Promise.all(queries);
+        results.forEach((r) => { if (r.error) throw r.error; });
+
+        state.phanCaos = results[0].data || [];
+        state.sanLuongs = results[1].data || [];
+        state.doMus = results[2].data || [];
+        state.ghiChuMaus = results[3].data || [];
+        if (isAdmin() && results[4]) {
+          state.usersList = results[4].data || [];
+        }
+        renderActiveTab();
+        if (!silent) showToast('Đã đồng bộ dữ liệu mới nhất.', 'success');
+      } catch (err) {
+        showToast('Lỗi tải dữ liệu: ' + (err.message || err), 'error');
+      }
+    }
+
+    function markLocalWrite() {
+      state.lastLocalWriteAt = Date.now();
+    }
+
+    function setupRealtime() {
+      if (state.isDemo || !state.sb) return;
+      if (state.realtimeChannel) {
+        state.sb.removeChannel(state.realtimeChannel);
+      }
+      const handleRemoteChange = () => {
+        // Bỏ qua tín hiệu Realtime dội ngược trong 2 giây sau khi tự ghi
+        if (Date.now() - state.lastLocalWriteAt < 2000) return;
+        clearTimeout(state.reloadTimer);
+        state.reloadTimer = setTimeout(() => {
+          loadAllData(true);
+        }, 450);
+      };
+
+      state.realtimeChannel = state.sb
+        .channel('caosutn-realtime')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'cstn_san_luong_ngay' }, handleRemoteChange)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'cstn_do_mu' }, handleRemoteChange)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'cstn_danh_muc_phan_cao' }, handleRemoteChange)
+        .subscribe();
+    }
+
+    // =========================================================================
+    // ĐIỀU HƯỚNG (SIDEBAR + BOTTOM NAV)
+    // =========================================================================
+    const NAV_ITEMS = [
+      { id: 'home', label: 'Trang chủ', short: 'Trang chủ', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/></svg>' },
+      { id: 'sanluong', label: 'Sản lượng ngày', short: 'Sản lượng', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h6"/></svg>' },
+      { id: 'domu', label: 'Đo độ mủ', short: 'Độ mủ', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>' },
+      { id: 'baocao', label: 'Báo cáo ngày', short: 'Báo cáo', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h10M7 17h6"/></svg>' },
+      { id: 'bieudo', label: 'Báo cáo & Biểu đồ', short: 'Biểu đồ', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19h16"/><path d="M7 15v-5M12 15V7M17 15v-3"/></svg>' },
+      { id: 'hethong', label: 'Danh mục & Hệ thống', short: 'Hệ thống', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>' }
+    ];
+
+    function buildNavigation() {
+      const sbNav = $('sidebarNav');
+      sbNav.innerHTML = NAV_ITEMS.map((item) => `
+        <button type="button" class="nav-item ${state.activeTab === item.id ? 'active' : ''}" data-tab="${item.id}" onclick="switchTab('${item.id}')">
+          ${item.icon}<span>${item.label}</span>
+        </button>
+      `).join('');
+
+      // Bottom Nav 5 mục chính trên điện thoại (Báo cáo ngày gộp mở từ Trang chủ hoặc Hệ thống nằm ở Account/Menu)
+      const mobileTabs = ['home', 'sanluong', 'domu', 'bieudo', 'hethong'];
+      const bNav = $('bottomNav');
+      bNav.innerHTML = mobileTabs.map((id) => {
+        const item = NAV_ITEMS.find((x) => x.id === id);
+        return `
+          <button type="button" class="bnav-btn ${state.activeTab === item.id ? 'active' : ''}" data-tab="${item.id}" onclick="switchTab('${item.id}')">
+            ${item.icon}<span>${item.short}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function switchTab(tabId) {
+      state.activeTab = tabId;
+      document.querySelectorAll('.view-section').forEach((s) => s.classList.add('hidden'));
+      const target = $('view-' + tabId);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('[data-tab]').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.tab === tabId);
+      });
+
+      const meta = NAV_ITEMS.find((x) => x.id === tabId);
+      $('topbarTitle').textContent = meta ? meta.label : 'Cao Su TN';
+      $('topbarSub').textContent = state.profile ? `${state.profile.ho_ten} • ${roleLabel(state.profile.role)}` : '';
+
+      renderActiveTab();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    function renderActiveTab() {
+      if (state.activeTab === 'home') renderHome();
+      else if (state.activeTab === 'sanluong') renderSanLuong();
+      else if (state.activeTab === 'domu') renderDoMu();
+      else if (state.activeTab === 'baocao') renderBaoCaoNgay();
+      else if (state.activeTab === 'bieudo') renderDashboard();
+      else if (state.activeTab === 'hethong') renderHeThong();
+    }
+
+    // =========================================================================
+    // TỔNG HỢP DỮ LIỆU NGÀY
+    // =========================================================================
+    function getAvailableMonths() {
+      const set = new Set();
+      state.sanLuongs.forEach((r) => r.ngay && set.add(r.ngay.slice(0, 7)));
+      state.doMus.forEach((r) => r.ngay && set.add(r.ngay.slice(0, 7)));
+      return Array.from(set).sort().reverse();
+    }
+
+    function buildDailySummaries(slList = state.sanLuongs, dmList = state.doMus) {
+      const map = new Map();
+      slList.forEach((r) => {
+        if (!r.ngay) return;
+        let g = map.get(r.ngay);
+        if (!g) {
+          g = { ngay: r.ngay, lats: new Set(), nuoc: 0, chen: 0, count: 0, notes: new Set(), rows: [], doMus: [] };
+          map.set(r.ngay, g);
+        }
+        g.lats.add(r.lat_cao);
+        g.nuoc += Number(r.mu_nuoc || 0);
+        g.chen += Number(r.mu_chen || 0);
+        g.count += 1;
+        if (r.ghi_chu) g.notes.add(r.ghi_chu);
+        g.rows.push(r);
+      });
+
+      dmList.forEach((d) => {
+        if (!d.ngay) return;
+        let g = map.get(d.ngay);
+        if (!g) {
+          g = { ngay: d.ngay, lats: new Set(), nuoc: 0, chen: 0, count: 0, notes: new Set(), rows: [], doMus: [] };
+          map.set(d.ngay, g);
+        }
+        if (d.lat_cao) g.lats.add(d.lat_cao);
+        g.doMus.push(d);
+      });
+
+      return Array.from(map.values())
+        .map((g) => {
+          const validDm = g.doMus.filter((x) => Number(x.do_mu) > 0);
+          const avgDm = validDm.length
+            ? validDm.reduce((s, x) => s + Number(x.do_mu), 0) / validDm.length
+            : null;
+          return {
+            ...g,
+            latsArr: Array.from(g.lats).sort(),
+            notesArr: Array.from(g.notes),
+            avgDoMu: avgDm
+          };
+        })
+        .sort((a, b) => b.ngay.localeCompare(a.ngay));
+    }
+
+    // =========================================================================
+    // TAB 1: TRANG CHỦ
+    // =========================================================================
+    function renderHome() {
+      const el = $('view-home');
+      const months = getAvailableMonths();
+      const targetMonth = months[0] || todayISO().slice(0, 7);
+
+      const slMonth = state.sanLuongs.filter((r) => r.ngay && r.ngay.startsWith(targetMonth));
+      const dmMonth = state.doMus.filter((r) => r.ngay && r.ngay.startsWith(targetMonth) && Number(r.do_mu) > 0);
+
+      const totNuoc = slMonth.reduce((s, r) => s + Number(r.mu_nuoc || 0), 0);
+      const totChen = slMonth.reduce((s, r) => s + Number(r.mu_chen || 0), 0);
+      const avgDM = dmMonth.length ? dmMonth.reduce((s, r) => s + Number(r.do_mu), 0) / dmMonth.length : null;
+      const daysCount = new Set(slMonth.map((r) => r.ngay)).size;
+
+      const dailies = buildDailySummaries();
+      const q = removeAccents(state.homeSearch.trim());
+      const filteredDays = q
+        ? dailies.filter((d) => {
+            const txt = removeAccents(
+              `${fmtDateVN(d.ngay)} ${d.latsArr.join(' ')} ${d.notesArr.join(' ')} ` +
+              d.rows.map((r) => getPhanDisplay(r.phan_cao_id)).join(' ')
+            );
+            return txt.includes(q);
+          }).slice(0, 12)
+        : dailies.slice(0, 7);
+
+      el.innerHTML = `
+        ${canEdit() ? `
+          <div class="hero-actions">
+            <button type="button" class="hero-btn green" onclick="openSanLuongModal()">
+              <div class="hero-btn-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+              </div>
+              <div>
+                <div class="hero-btn-title">+ Nhập sản lượng ngày</div>
+                <div class="hero-btn-sub">Nhập nhanh cả 17 phần cạo hoặc 1 phần lẻ</div>
+              </div>
+            </button>
+            <button type="button" class="hero-btn amber" onclick="openDoMuModal()">
+              <div class="hero-btn-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+              </div>
+              <div>
+                <div class="hero-btn-title">+ Nhập độ mủ (DRC %)</div>
+                <div class="hero-btn-sub">Ghi nhận độ mủ hằng ngày theo lát cạo</div>
+              </div>
+            </button>
+          </div>
+        ` : `
+          <div class="alert-box alert-info">
+            Xin chào <strong>${esc(state.profile.ho_ten)}</strong> (Chế độ <strong>Xem &amp; Phân tích</strong>). Bạn có thể xem toàn bộ báo cáo, biểu đồ lọc chéo và xuất Excel.
+          </div>
+        `}
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label"><span>Mủ nước (${fmtMonthVN(targetMonth)})</span><span class="kpi-unit">kg</span></div>
+            <div class="kpi-value green">${fmtNum(totNuoc, 1)}</div>
+            <div class="kpi-sub">${daysCount > 0 ? `TB ${fmtNum(totNuoc / daysCount, 1)} kg/ngày` : 'Chưa có dữ liệu tháng này'}</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label"><span>Mủ chén (${fmtMonthVN(targetMonth)})</span><span class="kpi-unit">kg</span></div>
+            <div class="kpi-value amber">${fmtNum(totChen, 1)}</div>
+            <div class="kpi-sub">${daysCount > 0 ? `TB ${fmtNum(totChen / daysCount, 1)} kg/ngày` : 'Chưa có dữ liệu'}</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label"><span>Độ mủ bình quân</span><span class="kpi-unit">%</span></div>
+            <div class="kpi-value primary">${avgDM != null ? fmtNum(avgDM, 2) + '%' : '—'}</div>
+            <div class="kpi-sub">${dmMonth.length} ngày đo hợp lệ (bỏ giá trị 0)</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label"><span>Số ngày cạo</span><span class="kpi-unit">ngày</span></div>
+            <div class="kpi-value">${daysCount}</div>
+            <div class="kpi-sub">Đang quản lý ${state.phanCaos.filter((p) => p.is_active).length} phần cạo</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-head">
+            <h3 class="section-title">Tra cứu nhanh &amp; Các ngày cạo gần nhất</h3>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-sm btn-soft-primary" onclick="switchTab('baocao')">Xem báo cáo ngày</button>
+              <button type="button" class="btn btn-sm btn-soft-green" onclick="switchTab('bieudo')">Mở biểu đồ</button>
+            </div>
+          </div>
+          <div style="margin-bottom:12px;">
+            <input type="search" class="input" placeholder="Tìm nhanh theo ngày (vd: 26/12), lát cạo, tên công nhân, ghi chú..." value="${esc(state.homeSearch)}" oninput="state.homeSearch=this.value;renderHomeListOnly()" />
+          </div>
+          <div id="homeRecentList">${renderHomeDaysHTML(filteredDays)}</div>
+        </div>
+      `;
+    }
+
+    function renderHomeListOnly() {
+      const dailies = buildDailySummaries();
+      const q = removeAccents(state.homeSearch.trim());
+      const filteredDays = q
+        ? dailies.filter((d) => {
+            const txt = removeAccents(
+              `${fmtDateVN(d.ngay)} ${d.latsArr.join(' ')} ${d.notesArr.join(' ')} ` +
+              d.rows.map((r) => getPhanDisplay(r.phan_cao_id)).join(' ')
+            );
+            return txt.includes(q);
+          }).slice(0, 12)
+        : dailies.slice(0, 7);
+      const box = $('homeRecentList');
+      if (box) box.innerHTML = renderHomeDaysHTML(filteredDays);
+    }
+
+    function renderHomeDaysHTML(days) {
+      if (!days.length) {
+        return `<div class="empty-state">Chưa có dữ liệu sản lượng phù hợp. ${canEdit() ? 'Nhấn <strong>+ Nhập sản lượng ngày</strong> ở trên để bắt đầu.' : ''}</div>`;
+      }
+      return days.map((d) => `
+        <div class="item-card" style="margin-bottom:8px;">
+          <div class="item-card-top">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <strong>${fmtDateVN(d.ngay)}</strong>
+              ${d.latsArr.map((l) => `<span class="badge ${latBadgeClass(l)}">${esc(l)}</span>`).join('')}
+              ${d.notesArr.length ? `<span class="badge badge-muted">${esc(d.notesArr[0])}</span>` : ''}
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="btn btn-sm" onclick="openDayDetailModal('${d.ngay}')">Chi tiết</button>
+              ${canEdit() ? `<button type="button" class="btn btn-sm btn-soft-primary" onclick="openSanLuongModal('${d.ngay}')">Sửa</button>` : ''}
+            </div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:14px;font-size:0.88rem;color:var(--text-2);">
+            <span>Mủ nước: <strong style="color:var(--green);">${fmtNum(d.nuoc, 1)} kg</strong></span>
+            <span>Mủ chén: <strong style="color:var(--amber);">${fmtNum(d.chen, 1)} kg</strong></span>
+            <span>Độ mủ: <strong style="color:var(--primary);">${d.avgDoMu != null ? fmtNum(d.avgDoMu, 1) + '%' : 'Chưa đo'}</strong></span>
+            <span>Số phần: <strong>${d.count}</strong></span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================================
+    // TAB 2: SẢN LƯỢNG NGÀY (CARD TRÊN MOBILE, STICKY TABLE, BOTTOM SHEET PICKER)
+    // =========================================================================
+    function renderSanLuong() {
+      const el = $('view-sanluong');
+      const months = getAvailableMonths();
+      const f = state.slFilter;
+
+      const filtered = state.sanLuongs.filter((r) => {
+        if (f.month && !r.ngay.startsWith(f.month)) return false;
+        if (f.lat !== 'all' && r.lat_cao !== f.lat) return false;
+        if (f.phanId !== 'all' && Number(r.phan_cao_id) !== Number(f.phanId)) return false;
+        if (f.q) {
+          const hay = removeAccents(`${fmtDateVN(r.ngay)} ${r.lat_cao} ${getPhanDisplay(r.phan_cao_id)} ${r.ghi_chu} ${r.nguoi_nhap_ten}`);
+          if (!hay.includes(removeAccents(f.q))) return false;
+        }
+        return true;
+      });
+
+      const dmByDate = new Map();
+      state.doMus.forEach((d) => {
+        if (Number(d.do_mu) > 0) {
+          if (!dmByDate.has(d.ngay)) dmByDate.set(d.ngay, []);
+          dmByDate.get(d.ngay).push(Number(d.do_mu));
+        }
+      });
+
+      // Group filtered rows by date
+      const groupsMap = new Map();
+      filtered.forEach((r) => {
+        if (!groupsMap.has(r.ngay)) groupsMap.set(r.ngay, []);
+        groupsMap.get(r.ngay).push(r);
+      });
+      const dates = Array.from(groupsMap.keys()).sort((a, b) => b.localeCompare(a));
+
+      const sumNuoc = filtered.reduce((s, r) => s + Number(r.mu_nuoc || 0), 0);
+      const sumChen = filtered.reduce((s, r) => s + Number(r.mu_chen || 0), 0);
+
+      const phanBtnLabel = f.phanId === 'all' ? 'Tất cả phần cạo (1–17)' : getPhanDisplay(f.phanId);
+
+      el.innerHTML = `
+        <div class="card">
+          <div class="toolbar">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              ${canEdit() ? `
+                <button type="button" class="btn btn-green" onclick="openSanLuongModal()">+ Nhập sản lượng ngày</button>
+              ` : ''}
+              <button type="button" class="btn filter-toggle-mobile" onclick="toggleMobileFilter('sl')">
+                ${f.expandedMobile ? 'Thu gọn lọc ▲' : 'Lọc chi tiết ▼'}
+              </button>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <div class="segmented">
+                <button type="button" class="seg-btn ${state.viewModeSL === 'card' ? 'active' : ''}" onclick="setViewMode('SL','card')">Thẻ</button>
+                <button type="button" class="seg-btn ${state.viewModeSL === 'table' ? 'active' : ''}" onclick="setViewMode('SL','table')">Bảng</button>
+              </div>
+              <button type="button" class="btn btn-sm" onclick="exportToExcel()">Xuất Excel</button>
+            </div>
+          </div>
+
+          <div class="filter-panel ${f.expandedMobile ? '' : 'collapsed-mobile'}">
+            <div class="field">
+              <label>Tháng</label>
+              <select class="select" onchange="state.slFilter.month=this.value;renderSanLuong()">
+                <option value="">Tất cả các tháng</option>
+                ${months.map((m) => `<option value="${m}" ${f.month === m ? 'selected' : ''}>${fmtMonthVN(m)}</option>`).join('')}
+              </select>
+            </div>
+            <div class="field">
+              <label>Lát cạo</label>
+              <select class="select" onchange="state.slFilter.lat=this.value;renderSanLuong()">
+                <option value="all" ${f.lat === 'all' ? 'selected' : ''}>Tất cả lát cạo</option>
+                <option value="Lát A" ${f.lat === 'Lát A' ? 'selected' : ''}>Lát A</option>
+                <option value="Lát B" ${f.lat === 'Lát B' ? 'selected' : ''}>Lát B</option>
+                <option value="Lát C" ${f.lat === 'Lát C' ? 'selected' : ''}>Lát C</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Phần cạo / Công nhân</label>
+              <button type="button" class="picker-trigger" onclick="openPhanPicker({ includeAll: true, selectedId: state.slFilter.phanId, onSelect: (id) => { state.slFilter.phanId = id; renderSanLuong(); } })">
+                <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(phanBtnLabel)}</span>
+                <span>▾</span>
+              </button>
+            </div>
+            <div class="field">
+              <label>Tìm ghi chú / người nhập</label>
+              <input type="search" class="input" placeholder="Nhập từ khóa..." value="${esc(f.q)}" oninput="state.slFilter.q=this.value;renderSanLuong()" />
+            </div>
+          </div>
+
+          <div class="docked-readout" style="margin-bottom:0;">
+            <span>Đang hiển thị <strong>${dates.length} ngày</strong> (${filtered.length} dòng)</span>
+            <span>Mủ nước: <strong style="color:var(--green);">${fmtNum(sumNuoc, 1)} kg</strong> • Mủ chén: <strong style="color:var(--amber);">${fmtNum(sumChen, 1)} kg</strong></span>
+          </div>
+        </div>
+
+        <div style="margin-top:12px;">
+          ${!dates.length ? `<div class="card empty-state">Không có bản ghi sản lượng nào khớp điều kiện lọc.</div>` : dates.slice(0, 60).map((ngay) => {
+            const rows = groupsMap.get(ngay).sort((a, b) => a.phan_cao_id - b.phan_cao_id);
+            const dNuoc = rows.reduce((s, r) => s + Number(r.mu_nuoc || 0), 0);
+            const dChen = rows.reduce((s, r) => s + Number(r.mu_chen || 0), 0);
+            const lats = Array.from(new Set(rows.map((r) => r.lat_cao))).sort();
+            const dms = dmByDate.get(ngay) || [];
+            const avgDm = dms.length ? dms.reduce((a, b) => a + b, 0) / dms.length : null;
+
+            return `
+              <div class="day-group">
+                <div class="day-group-head">
+                  <div class="day-group-title">
+                    <span>${fmtDateVN(ngay)}</span>
+                    ${lats.map((l) => `<span class="badge ${latBadgeClass(l)}">${esc(l)}</span>`).join('')}
+                    ${avgDm != null ? `<span class="badge badge-muted">Độ mủ: ${fmtNum(avgDm, 1)}%</span>` : ''}
+                  </div>
+                  <div class="day-group-stats">
+                    <span>Mủ nước: <strong style="color:var(--green);">${fmtNum(dNuoc, 1)} kg</strong></span>
+                    <span>Mủ chén: <strong style="color:var(--amber);">${fmtNum(dChen, 1)} kg</strong></span>
+                    ${canEdit() ? `
+                      <button type="button" class="btn btn-sm btn-soft-primary" onclick="openSanLuongModal('${ngay}')">Sửa cả ngày</button>
+                      <button type="button" class="btn btn-sm btn-soft-red" onclick="deleteSanLuongDay('${ngay}')">Xóa ngày</button>
+                    ` : ''}
+                  </div>
+                </div>
+                ${state.viewModeSL === 'card' ? `
+                  <div class="card-grid">
+                    ${rows.map((r) => `
+                      <div class="item-card">
+                        <div class="item-card-top">
+                          <div style="min-width:0;">
+                            <strong style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(getPhanDisplay(r.phan_cao_id))}</strong>
+                            <small style="color:var(--muted);">${esc(r.nguoi_nhap_ten || 'Chưa rõ người nhập')}</small>
+                          </div>
+                          <span class="badge ${latBadgeClass(r.lat_cao)}">${esc(r.lat_cao)}</span>
+                        </div>
+                        <div class="item-metrics">
+                          <div class="metric-box"><small>Mủ nước</small><strong style="color:var(--green);">${fmtNum(r.mu_nuoc, 1)} kg</strong></div>
+                          <div class="metric-box"><small>Mủ chén</small><strong style="color:var(--amber);">${fmtNum(r.mu_chen, 1)} kg</strong></div>
+                        </div>
+                        ${r.ghi_chu ? `<div style="font-size:0.8rem;color:var(--text-2);">Ghi chú: ${esc(r.ghi_chu)}</div>` : ''}
+                        ${canEdit() ? `
+                          <div style="display:flex;justify-content:flex-end;gap:6px;margin-top:2px;">
+                            <button type="button" class="btn btn-sm" onclick="openSingleSanLuongModal('${r.id}')">Sửa</button>
+                            <button type="button" class="btn btn-sm btn-soft-red" onclick="deleteSingleSanLuong('${r.id}')">Xóa</button>
+                          </div>
+                        ` : ''}
+                      </div>
+                    `).join('')}
+                  </div>
+                ` : `
+                  <div class="table-wrap" style="border:none;border-radius:0;">
+                    <table class="data-table">
+                      <thead>
+                        <tr>
+                          <th class="sticky-col">Phần cạo / Công nhân</th>
+                          <th>Lát cạo</th>
+                          <th class="num">Mủ nước (kg)</th>
+                          <th class="num">Mủ chén (kg)</th>
+                          <th>Ghi chú</th>
+                          <th>Người nhập</th>
+                          ${canEdit() ? '<th class="num">Thao tác</th>' : ''}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        ${rows.map((r) => `
+                          <tr>
+                            <td class="sticky-col"><strong>${esc(getPhanDisplay(r.phan_cao_id))}</strong></td>
+                            <td><span class="badge ${latBadgeClass(r.lat_cao)}">${esc(r.lat_cao)}</span></td>
+                            <td class="num"><strong style="color:var(--green);">${fmtNum(r.mu_nuoc, 1)}</strong></td>
+                            <td class="num"><strong style="color:var(--amber);">${fmtNum(r.mu_chen, 1)}</strong></td>
+                            <td>${esc(r.ghi_chu || '—')}</td>
+                            <td>${esc(r.nguoi_nhap_ten || '—')}</td>
+                            ${canEdit() ? `
+                              <td class="num">
+                                <button type="button" class="btn btn-sm" onclick="openSingleSanLuongModal('${r.id}')">Sửa</button>
+                                <button type="button" class="btn btn-sm btn-soft-red" onclick="deleteSingleSanLuong('${r.id}')">Xóa</button>
+                              </td>
+                            ` : ''}
+                          </tr>
+                        `).join('')}
+                      </tbody>
+                    </table>
+                  </div>
+                `}
+              </div>
+            `;
+          }).join('')}
+          ${dates.length > 60 ? `<div class="empty-state">Đang hiển thị 60 ngày gần nhất. Hãy chọn lọc theo <strong>Tháng</strong> để xem các ngày cũ hơn.</div>` : ''}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // TAB 3: ĐO ĐỘ MỦ (DRC %)
+    // =========================================================================
+    function renderDoMu() {
+      const el = $('view-domu');
+      const months = getAvailableMonths();
+      const f = state.dmFilter;
+
+      const filtered = state.doMus.filter((r) => {
+        if (f.month && !r.ngay.startsWith(f.month)) return false;
+        if (f.lat !== 'all' && r.lat_cao !== f.lat) return false;
+        return true;
+      });
+
+      const valid = filtered.filter((r) => Number(r.do_mu) > 0);
+      const avg = valid.length ? valid.reduce((s, r) => s + Number(r.do_mu), 0) / valid.length : null;
+      const minV = valid.length ? Math.min(...valid.map((r) => Number(r.do_mu))) : null;
+      const maxV = valid.length ? Math.max(...valid.map((r) => Number(r.do_mu))) : null;
+
+      el.innerHTML = `
+        <div class="card">
+          <div class="toolbar">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              ${canEdit() ? `<button type="button" class="btn btn-amber" onclick="openDoMuModal()">+ Nhập độ mủ mới</button>` : ''}
+              <button type="button" class="btn filter-toggle-mobile" onclick="toggleMobileFilter('dm')">
+                ${f.expandedMobile ? 'Thu gọn lọc ▲' : 'Lọc chi tiết ▼'}
+              </button>
+            </div>
+            <div class="segmented">
+              <button type="button" class="seg-btn ${state.viewModeDM === 'card' ? 'active' : ''}" onclick="setViewMode('DM','card')">Thẻ</button>
+              <button type="button" class="seg-btn ${state.viewModeDM === 'table' ? 'active' : ''}" onclick="setViewMode('DM','table')">Bảng</button>
+            </div>
+          </div>
+
+          <div class="filter-panel ${f.expandedMobile ? '' : 'collapsed-mobile'}" style="grid-template-columns:repeat(2,minmax(0,1fr));">
+            <div class="field">
+              <label>Tháng</label>
+              <select class="select" onchange="state.dmFilter.month=this.value;renderDoMu()">
+                <option value="">Tất cả các tháng</option>
+                ${months.map((m) => `<option value="${m}" ${f.month === m ? 'selected' : ''}>${fmtMonthVN(m)}</option>`).join('')}
+              </select>
+            </div>
+            <div class="field">
+              <label>Lát cạo</label>
+              <select class="select" onchange="state.dmFilter.lat=this.value;renderDoMu()">
+                <option value="all" ${f.lat === 'all' ? 'selected' : ''}>Tất cả lát cạo</option>
+                <option value="Lát A" ${f.lat === 'Lát A' ? 'selected' : ''}>Lát A</option>
+                <option value="Lát B" ${f.lat === 'Lát B' ? 'selected' : ''}>Lát B</option>
+                <option value="Lát C" ${f.lat === 'Lát C' ? 'selected' : ''}>Lát C</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="docked-readout" style="margin-bottom:0;">
+            <span>Tổng <strong>${filtered.length} lần đo</strong> (${valid.length} hợp lệ &gt; 0%)</span>
+            <span>Bình quân: <strong style="color:var(--primary);">${avg != null ? fmtNum(avg, 2) + '%' : '—'}</strong>${minV != null ? ` • Thấp nhất: <strong>${fmtNum(minV, 1)}%</strong> • Cao nhất: <strong>${fmtNum(maxV, 1)}%</strong>` : ''}</span>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:12px;">
+          ${!filtered.length ? `<div class="empty-state">Chưa có dữ liệu đo độ mủ nào.</div>` : (
+            state.viewModeDM === 'card' ? `
+              <div class="card-grid" style="padding:0;">
+                ${filtered.map((r) => {
+                  const v = Number(r.do_mu || 0);
+                  const outlier = v > 0 && (v < 15 || v > 55);
+                  return `
+                    <div class="item-card">
+                      <div class="item-card-top">
+                        <div>
+                          <strong>${fmtDateVN(r.ngay)}</strong>
+                          <div style="margin-top:4px;display:flex;gap:6px;flex-wrap:wrap;">
+                            <span class="badge ${latBadgeClass(r.lat_cao)}">${esc(r.lat_cao)}</span>
+                            ${outlier ? `<span class="badge badge-warn">Kiểm tra lại số liệu</span>` : ''}
+                          </div>
+                        </div>
+                        <div style="font-size:1.3rem;font-weight:800;color:${outlier ? 'var(--red)' : 'var(--primary)'};">${fmtNum(v, 1)}%</div>
+                      </div>
+                      <div style="font-size:0.8rem;color:var(--muted);">Người đo: ${esc(r.nguoi_nhap_ten || '—')}${r.ghi_chu ? ` • ${esc(r.ghi_chu)}` : ''}</div>
+                      ${canEdit() ? `
+                        <div style="display:flex;justify-content:flex-end;gap:6px;">
+                          <button type="button" class="btn btn-sm" onclick="openDoMuModal('${r.id}')">Sửa</button>
+                          <button type="button" class="btn btn-sm btn-soft-red" onclick="deleteDoMu('${r.id}')">Xóa</button>
+                        </div>
+                      ` : ''}
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            ` : `
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th class="sticky-col">Ngày đo</th>
+                      <th>Lát cạo</th>
+                      <th class="num">Độ mủ (%)</th>
+                      <th>Ghi chú</th>
+                      <th>Người nhập</th>
+                      ${canEdit() ? '<th class="num">Thao tác</th>' : ''}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${filtered.map((r) => {
+                      const v = Number(r.do_mu || 0);
+                      const outlier = v > 0 && (v < 15 || v > 55);
+                      return `
+                        <tr>
+                          <td class="sticky-col"><strong>${fmtDateVN(r.ngay)}</strong></td>
+                          <td><span class="badge ${latBadgeClass(r.lat_cao)}">${esc(r.lat_cao)}</span></td>
+                          <td class="num"><strong style="color:${outlier ? 'var(--red)' : 'var(--primary)'};">${fmtNum(v, 1)}%</strong>${outlier ? ' ⚠️' : ''}</td>
+                          <td>${esc(r.ghi_chu || '—')}</td>
+                          <td>${esc(r.nguoi_nhap_ten || '—')}</td>
+                          ${canEdit() ? `
+                            <td class="num">
+                              <button type="button" class="btn btn-sm" onclick="openDoMuModal('${r.id}')">Sửa</button>
+                              <button type="button" class="btn btn-sm btn-soft-red" onclick="deleteDoMu('${r.id}')">Xóa</button>
+                            </td>
+                          ` : ''}
+                        </tr>
+                      `;
+                    }).join('')}
+                  </tbody>
+                </table>
+              </div>
+            `
+          )}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // TAB 4: BÁO CÁO NGÀY (TỔNG HỢP HẰNG NGÀY)
+    // =========================================================================
+    function renderBaoCaoNgay() {
+      const el = $('view-baocao');
+      const months = getAvailableMonths();
+      const f = state.bcFilter;
+
+      let days = buildDailySummaries();
+      if (f.month) days = days.filter((d) => d.ngay.startsWith(f.month));
+      if (f.lat !== 'all') days = days.filter((d) => d.latsArr.includes(f.lat));
+
+      const totNuoc = days.reduce((s, d) => s + d.nuoc, 0);
+      const totChen = days.reduce((s, d) => s + d.chen, 0);
+      const validDmDays = days.filter((d) => d.avgDoMu != null);
+      const avgDm = validDmDays.length ? validDmDays.reduce((s, d) => s + d.avgDoMu, 0) / validDmDays.length : null;
+
+      el.innerHTML = `
+        <div class="card">
+          <div class="toolbar">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <select class="select" style="width:auto;min-width:165px;" onchange="state.bcFilter.month=this.value;renderBaoCaoNgay()">
+                <option value="">Tất cả các tháng</option>
+                ${months.map((m) => `<option value="${m}" ${f.month === m ? 'selected' : ''}>${fmtMonthVN(m)}</option>`).join('')}
+              </select>
+              <select class="select" style="width:auto;min-width:140px;" onchange="state.bcFilter.lat=this.value;renderBaoCaoNgay()">
+                <option value="all" ${f.lat === 'all' ? 'selected' : ''}>Tất cả lát cạo</option>
+                <option value="Lát A" ${f.lat === 'Lát A' ? 'selected' : ''}>Lát A</option>
+                <option value="Lát B" ${f.lat === 'Lát B' ? 'selected' : ''}>Lát B</option>
+                <option value="Lát C" ${f.lat === 'Lát C' ? 'selected' : ''}>Lát C</option>
+              </select>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <div class="segmented">
+                <button type="button" class="seg-btn ${state.viewModeBC === 'card' ? 'active' : ''}" onclick="setViewMode('BC','card')">Thẻ</button>
+                <button type="button" class="seg-btn ${state.viewModeBC === 'table' ? 'active' : ''}" onclick="setViewMode('BC','table')">Bảng</button>
+              </div>
+              <button type="button" class="btn btn-primary btn-sm" onclick="exportToExcel()">Xuất Excel (.xlsx)</button>
+            </div>
+          </div>
+
+          <div class="docked-readout" style="margin-bottom:0;">
+            <span>Tổng hợp <strong>${days.length} ngày</strong></span>
+            <span>Mủ nước: <strong style="color:var(--green);">${fmtNum(totNuoc, 1)} kg</strong> • Mủ chén: <strong style="color:var(--amber);">${fmtNum(totChen, 1)} kg</strong> • TB Độ mủ: <strong style="color:var(--primary);">${avgDm != null ? fmtNum(avgDm, 2) + '%' : '—'}</strong></span>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:12px;">
+          ${!days.length ? `<div class="empty-state">Chưa có dữ liệu báo cáo ngày.</div>` : (
+            state.viewModeBC === 'card' ? `
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                ${days.map((d) => `
+                  <div class="item-card" style="cursor:pointer;" onclick="openDayDetailModal('${d.ngay}')">
+                    <div class="item-card-top">
+                      <div>
+                        <strong style="font-size:0.96rem;">Tổng mủ nước: <span style="color:var(--green);">${fmtNum(d.nuoc, 1)} kg</span> — Độ mủ: <span style="color:var(--primary);">${d.avgDoMu != null ? fmtNum(d.avgDoMu, 1) + '%' : '—'}</span></strong>
+                        <div style="font-size:0.86rem;color:var(--text-2);margin-top:2px;">Tổng mủ chén: <strong style="color:var(--amber);">${fmtNum(d.chen, 1)} kg</strong> • ${d.count} phần cạo</div>
+                      </div>
+                      <div style="text-align:right;">
+                        <strong>${fmtDateVN(d.ngay)}</strong>
+                        <div style="margin-top:4px;">${d.latsArr.map((l) => `<span class="badge ${latBadgeClass(l)}">${esc(l)}</span>`).join(' ')}</div>
+                      </div>
+                    </div>
+                    ${d.notesArr.length ? `<div style="font-size:0.8rem;color:var(--muted);">Ghi chú: ${esc(d.notesArr.join('; '))}</div>` : ''}
+                  </div>
+                `).join('')}
+              </div>
+            ` : `
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th class="sticky-col">Ngày</th>
+                      <th>Lát cạo</th>
+                      <th class="num">Tổng mủ nước (kg)</th>
+                      <th class="num">Tổng mủ chén (kg)</th>
+                      <th class="num">Độ mủ (%)</th>
+                      <th class="num">Số phần</th>
+                      <th>Ghi chú</th>
+                      <th class="num">Chi tiết</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${days.map((d) => `
+                      <tr>
+                        <td class="sticky-col"><strong>${fmtDateVN(d.ngay)}</strong></td>
+                        <td>${d.latsArr.map((l) => `<span class="badge ${latBadgeClass(l)}">${esc(l)}</span>`).join(' ')}</td>
+                        <td class="num"><strong style="color:var(--green);">${fmtNum(d.nuoc, 1)}</strong></td>
+                        <td class="num"><strong style="color:var(--amber);">${fmtNum(d.chen, 1)}</strong></td>
+                        <td class="num"><strong style="color:var(--primary);">${d.avgDoMu != null ? fmtNum(d.avgDoMu, 1) + '%' : '—'}</strong></td>
+                        <td class="num">${d.count}</td>
+                        <td>${esc(d.notesArr.join('; ') || '—')}</td>
+                        <td class="num"><button type="button" class="btn btn-sm" onclick="openDayDetailModal('${d.ngay}')">Xem 17 phần</button></td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            `
+          )}
+        </div>
+      `;
+    }
+
+    function openDayDetailModal(ngay) {
+      const rows = state.sanLuongs.filter((r) => r.ngay === ngay).sort((a, b) => a.phan_cao_id - b.phan_cao_id);
+      const dms = state.doMus.filter((d) => d.ngay === ngay);
+      const totNuoc = rows.reduce((s, r) => s + Number(r.mu_nuoc || 0), 0);
+      const totChen = rows.reduce((s, r) => s + Number(r.mu_chen || 0), 0);
+
+      openModal(`
+        <div class="modal-box wide">
+          <div class="modal-head">
+            <h3>Chi tiết sản lượng ngày ${fmtDateVN(ngay)}</h3>
+            <button type="button" class="btn btn-sm" onclick="closeModal()">Đóng</button>
+          </div>
+          <div class="modal-body">
+            <div class="docked-readout">
+              <span>Tổng mủ nước: <strong style="color:var(--green);">${fmtNum(totNuoc, 1)} kg</strong> • Tổng mủ chén: <strong style="color:var(--amber);">${fmtNum(totChen, 1)} kg</strong></span>
+              <span>Độ mủ: <strong style="color:var(--primary);">${dms.length ? dms.map((x) => `${x.lat_cao}: ${fmtNum(x.do_mu, 1)}%`).join(' | ') : 'Chưa đo'}</strong></span>
+            </div>
+            ${!rows.length ? `<div class="empty-state">Ngày này chưa có dữ liệu sản lượng phần cạo.</div>` : `
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th class="sticky-col">Phần cạo / Công nhân</th>
+                      <th>Lát cạo</th>
+                      <th class="num">Mủ nước (kg)</th>
+                      <th class="num">Mủ chén (kg)</th>
+                      <th>Ghi chú</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${rows.map((r) => `
+                      <tr>
+                        <td class="sticky-col"><strong>${esc(getPhanDisplay(r.phan_cao_id))}</strong></td>
+                        <td><span class="badge ${latBadgeClass(r.lat_cao)}">${esc(r.lat_cao)}</span></td>
+                        <td class="num"><strong style="color:var(--green);">${fmtNum(r.mu_nuoc, 1)}</strong></td>
+                        <td class="num"><strong style="color:var(--amber);">${fmtNum(r.mu_chen, 1)}</strong></td>
+                        <td>${esc(r.ghi_chu || '—')}</td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            `}
+          </div>
+          <div class="modal-foot">
+            <button type="button" class="btn" onclick="closeModal()">Đóng</button>
+            ${canEdit() ? `<button type="button" class="btn btn-primary" onclick="closeModal();openSanLuongModal('${ngay}')">Sửa phiếu ngày này</button>` : ''}
+          </div>
+        </div>
+      `);
+    }
+
+    // =========================================================================
+    // TAB 5: BÁO CÁO & BIỂU ĐỒ (LỌC CHÉO 2 CHIỀU, DOCKED READOUT, GOM MÃ ID)
+    // =========================================================================
+    function destroyAllCharts() {
+      Object.values(state.charts).forEach((ch) => { try { ch.destroy(); } catch (_) {} });
+      state.charts = {};
+    }
+
+    function getFilteredDashboardData() {
+      const df = state.dashFilter;
+      const matchPeriod = (ngay) => {
+        if (!ngay) return false;
+        if (df.year !== 'all' && !ngay.startsWith(df.year)) return false;
+        if (df.month && !ngay.startsWith(df.month)) return false;
+        if (df.periodKey) {
+          if (df.period === 'month' && !ngay.startsWith(df.periodKey)) return false;
+          if (df.period === 'day' && ngay !== df.periodKey) return false;
+          if (df.period === 'week' && getISOWeekKey(ngay) !== df.periodKey) return false;
+        }
+        return true;
+      };
+
+      const sl = state.sanLuongs.filter((r) => {
+        if (!matchPeriod(r.ngay)) return false;
+        if (df.lat && r.lat_cao !== df.lat) return false;
+        if (df.phanId != null && Number(r.phan_cao_id) !== Number(df.phanId)) return false;
+        return true;
+      });
+
+      const dm = state.doMus.filter((r) => {
+        if (!matchPeriod(r.ngay)) return false;
+        if (df.lat && r.lat_cao !== df.lat) return false;
+        return Number(r.do_mu) > 0;
+      });
+
+      return { sl, dm };
+    }
+
+    function clearDashFilters() {
+      state.dashFilter.year = 'all';
+      state.dashFilter.month = null;
+      state.dashFilter.periodKey = null;
+      state.dashFilter.lat = null;
+      state.dashFilter.phanId = null;
+      renderDashboard();
+    }
+
+    function renderDashboard() {
+      destroyAllCharts();
+      const el = $('view-bieudo');
+      const df = state.dashFilter;
+      const years = Array.from(new Set(state.sanLuongs.map((r) => r.ngay?.slice(0, 4)).filter(Boolean))).sort().reverse();
+      const months = getAvailableMonths();
+      const { sl, dm } = getFilteredDashboardData();
+
+      const totNuoc = sl.reduce((s, r) => s + Number(r.mu_nuoc || 0), 0);
+      const totChen = sl.reduce((s, r) => s + Number(r.mu_chen || 0), 0);
+      const avgDm = dm.length ? dm.reduce((s, r) => s + Number(r.do_mu), 0) / dm.length : null;
+      const uniqueDays = new Set(sl.map((r) => r.ngay)).size;
+
+      // Active cross-filter chips
+      const activeChips = [];
+      if (df.year !== 'all') activeChips.push({ label: `Năm ${df.year}`, clear: () => { df.year = 'all'; renderDashboard(); } });
+      if (df.month) activeChips.push({ label: fmtMonthVN(df.month), clear: () => { df.month = null; renderDashboard(); } });
+      if (df.periodKey) activeChips.push({ label: `Kỳ: ${df.period === 'day' ? fmtDateVN(df.periodKey) : df.periodKey}`, clear: () => { df.periodKey = null; renderDashboard(); } });
+      if (df.lat) activeChips.push({ label: df.lat, clear: () => { df.lat = null; renderDashboard(); } });
+      if (df.phanId != null) activeChips.push({ label: getPhanDisplay(df.phanId), clear: () => { df.phanId = null; renderDashboard(); } });
+
+      // Store chip clear callbacks cleanly
+      window.__dashChipClear = activeChips.map((c) => c.clear);
+
+      el.innerHTML = `
+        <div class="card">
+          <div class="section-head" style="margin-bottom:10px;">
+            <h3 class="section-title">Bộ lọc phân tích (Bấm trực tiếp vào cột biểu đồ để lọc chéo)</h3>
+            <button type="button" class="btn btn-sm btn-primary" onclick="exportToExcel()">Xuất Excel (.xlsx)</button>
+          </div>
+
+          <div class="filter-panel" style="margin-bottom:10px;">
+            <div class="field">
+              <label>Năm</label>
+              <select class="select" onchange="state.dashFilter.year=this.value;state.dashFilter.periodKey=null;renderDashboard()">
+                <option value="all" ${df.year === 'all' ? 'selected' : ''}>Tất cả các năm</option>
+                ${years.map((y) => `<option value="${y}" ${df.year === y ? 'selected' : ''}>Năm ${y}</option>`).join('')}
+              </select>
+            </div>
+            <div class="field">
+              <label>Tháng</label>
+              <select class="select" onchange="state.dashFilter.month=this.value||null;state.dashFilter.periodKey=null;renderDashboard()">
+                <option value="">Tất cả các tháng</option>
+                ${months.map((m) => `<option value="${m}" ${df.month === m ? 'selected' : ''}>${fmtMonthVN(m)}</option>`).join('')}
+              </select>
+            </div>
+            <div class="field">
+              <label>Phần cạo / Công nhân</label>
+              <button type="button" class="picker-trigger" onclick="openPhanPicker({ includeAll: true, selectedId: state.dashFilter.phanId == null ? 'all' : state.dashFilter.phanId, onSelect: (id) => { state.dashFilter.phanId = id === 'all' ? null : Number(id); renderDashboard(); } })">
+                <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(df.phanId == null ? 'Tất cả phần cạo' : getPhanDisplay(df.phanId))}</span>
+                <span>▾</span>
+              </button>
+            </div>
+            <div class="field">
+              <label>Chu kỳ gom nhóm</label>
+              <div class="segmented" style="width:100%;justify-content:space-between;">
+                <button type="button" class="seg-btn ${df.period === 'day' ? 'active' : ''}" style="flex:1;" onclick="state.dashFilter.period='day';state.dashFilter.periodKey=null;renderDashboard()">Ngày</button>
+                <button type="button" class="seg-btn ${df.period === 'week' ? 'active' : ''}" style="flex:1;" onclick="state.dashFilter.period='week';state.dashFilter.periodKey=null;renderDashboard()">Tuần</button>
+                <button type="button" class="seg-btn ${df.period === 'month' ? 'active' : ''}" style="flex:1;" onclick="state.dashFilter.period='month';state.dashFilter.periodKey=null;renderDashboard()">Tháng</button>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+            <div class="chips-row">
+              <span style="font-size:0.8rem;font-weight:600;color:var(--muted);">Lát cạo:</span>
+              ${[null, 'Lát A', 'Lát B', 'Lát C'].map((l) => `
+                <button type="button" class="chip ${df.lat === l ? 'active' : ''}" onclick="state.dashFilter.lat=${l ? `'${l}'` : 'null'};renderDashboard()">${l || 'Tất cả'}</button>
+              `).join('')}
+            </div>
+            <div class="chips-row">
+              <span style="font-size:0.8rem;font-weight:600;color:var(--muted);">Loại mủ (kg):</span>
+              ${[
+                { k: 'both', t: 'Cả hai' },
+                { k: 'nuoc', t: 'Chỉ Mủ nước' },
+                { k: 'chen', t: 'Chỉ Mủ chén' }
+              ].map((u) => `
+                <button type="button" class="chip ${df.unit === u.k ? 'active' : ''}" onclick="state.dashFilter.unit='${u.k}';renderDashboard()">${u.t}</button>
+              `).join('')}
+            </div>
+          </div>
+
+          ${activeChips.length ? `
+            <div class="chips-row" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);">
+              <span style="font-size:0.8rem;font-weight:700;color:var(--primary);">Đang lọc chéo:</span>
+              ${activeChips.map((c, i) => `
+                <button type="button" class="chip chip-active-filter" onclick="window.__dashChipClear[${i}]()">${esc(c.label)} ×</button>
+              `).join('')}
+              <button type="button" class="btn btn-sm btn-soft-red" onclick="clearDashFilters()">Hủy tất cả bộ lọc</button>
+            </div>
+          ` : ''}
+        </div>
+
+        <div class="kpi-grid" style="margin-top:12px;">
+          <div class="kpi-card">
+            <div class="kpi-label"><span>Tổng mủ nước</span><span class="kpi-unit">kg</span></div>
+            <div class="kpi-value green">${fmtNum(totNuoc, 1)}</div>
+            <div class="kpi-sub">${uniqueDays ? `TB ${fmtNum(totNuoc / uniqueDays, 1)} kg/ngày` : 'Không có dữ liệu'}</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label"><span>Tổng mủ chén</span><span class="kpi-unit">kg</span></div>
+            <div class="kpi-value amber">${fmtNum(totChen, 1)}</div>
+            <div class="kpi-sub">${uniqueDays ? `TB ${fmtNum(totChen / uniqueDays, 1)} kg/ngày` : 'Không có dữ liệu'}</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label"><span>Độ mủ bình quân</span><span class="kpi-unit">%</span></div>
+            <div class="kpi-value primary">${avgDm != null ? fmtNum(avgDm, 2) + '%' : '—'}</div>
+            <div class="kpi-sub">${dm.length} ngày đo hợp lệ (&gt; 0%)</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label"><span>Số ngày cạo</span><span class="kpi-unit">ngày</span></div>
+            <div class="kpi-value">${uniqueDays}</div>
+            <div class="kpi-sub">${sl.length} lượt phần cạo</div>
+          </div>
+        </div>
+
+        ${(!sl.length && !dm.length) ? `
+          <div class="card empty-state">Không có dữ liệu trong khoảng lọc hiện tại. Hãy nới lỏng bộ lọc hoặc nhập thêm sản lượng mới.</div>
+        ` : `
+          <div class="charts-grid" id="chartsGrid">
+            <!-- 1. Sản lượng theo chu kỳ -->
+            <div id="card-ch-period" class="chart-card wide">
+              <div class="chart-head">
+                <h4 class="chart-title">Sản lượng theo ${df.period === 'day' ? 'Ngày' : (df.period === 'week' ? 'Tuần' : 'Tháng')} <span class="kpi-unit">kg</span></h4>
+                <div class="chart-tools">
+                  <button type="button" class="btn btn-sm" onclick="expandChartModal('period', 'Sản lượng theo chu kỳ (kg)')">Phóng to</button>
+                  <button type="button" class="btn btn-sm" onclick="downloadChartPNG('period', 'san-luong-chu-ky')">Tải PNG</button>
+                </div>
+              </div>
+              <div id="readout-period" class="docked-readout">Di chuột hoặc chạm vào cột để xem số liệu chính xác • Bấm cột để lọc chéo</div>
+              <div class="chart-canvas-box"><canvas id="canvas-period"></canvas></div>
+            </div>
+
+            <!-- 2. Hiệu suất 17 Phần cạo / Công nhân (gom theo Mã ID) -->
+            <div id="card-ch-worker" class="chart-card wide">
+              <div class="chart-head">
+                <h4 class="chart-title">Hiệu suất từng Phần cạo / Công nhân <span class="kpi-unit">${df.workerMetric === 'avg' ? 'kg/ngày' : (df.workerMetric === 'per100' ? 'kg/100 cây/ngày' : 'kg')}</span></h4>
+                <div class="chart-tools" style="flex-wrap:wrap;">
+                  <div class="segmented">
+                    <button type="button" class="seg-btn ${df.workerMetric === 'total' ? 'active' : ''}" onclick="state.dashFilter.workerMetric='total';renderDashboard()">Tổng kg</button>
+                    <button type="button" class="seg-btn ${df.workerMetric === 'avg' ? 'active' : ''}" onclick="state.dashFilter.workerMetric='avg';renderDashboard()">TB/ngày</button>
+                    <button type="button" class="seg-btn ${df.workerMetric === 'per100' ? 'active' : ''}" onclick="state.dashFilter.workerMetric='per100';renderDashboard()">kg/100 cây</button>
+                  </div>
+                  <button type="button" class="btn btn-sm" onclick="expandChartModal('worker', 'Hiệu suất Phần cạo / Công nhân')">Phóng to</button>
+                  <button type="button" class="btn btn-sm" onclick="downloadChartPNG('worker', 'hieu-suat-phan-cao')">Tải PNG</button>
+                </div>
+              </div>
+              <div id="readout-worker" class="docked-readout">Gom chuẩn theo Mã phần cạo (đổi tên công nhân không bị tách cột) • Bấm cột để lọc riêng phần đó</div>
+              <div class="chart-canvas-box tall"><canvas id="canvas-worker"></canvas></div>
+            </div>
+
+            <!-- 3. So sánh Lát cạo -->
+            <div id="card-ch-lat" class="chart-card">
+              <div class="chart-head">
+                <h4 class="chart-title">So sánh hiệu suất 3 Lát cạo <span class="kpi-unit">kg</span></h4>
+                <div class="chart-tools">
+                  <button type="button" class="btn btn-sm" onclick="expandChartModal('lat', 'So sánh 3 Lát cạo (kg)')">Phóng to</button>
+                  <button type="button" class="btn btn-sm" onclick="downloadChartPNG('lat', 'so-sanh-lat-cao')">Tải PNG</button>
+                </div>
+              </div>
+              <div id="readout-lat" class="docked-readout">Bấm vào Lát A / Lát B / Lát C để lọc đồng bộ toàn bộ báo cáo</div>
+              <div class="chart-canvas-box"><canvas id="canvas-lat"></canvas></div>
+            </div>
+
+            <!-- 4. Diễn biến Độ mủ (%) -->
+            <div id="card-ch-domu" class="chart-card">
+              <div class="chart-head">
+                <h4 class="chart-title">Diễn biến Độ mủ theo ngày <span class="kpi-unit">%</span></h4>
+                <div class="chart-tools">
+                  <button type="button" class="btn btn-sm" onclick="expandChartModal('domu', 'Diễn biến Độ mủ (%)')">Phóng to</button>
+                  <button type="button" class="btn btn-sm" onclick="downloadChartPNG('domu', 'dien-bien-do-mu')">Tải PNG</button>
+                </div>
+              </div>
+              <div id="readout-domu" class="docked-readout">Tách riêng đơn vị % (tự loại bỏ các ngày đo bằng 0)</div>
+              <div class="chart-canvas-box"><canvas id="canvas-domu"></canvas></div>
+            </div>
+
+            <!-- 5. Xu hướng Mủ nước theo ngày -->
+            <div id="card-ch-nuoc" class="chart-card">
+              <div class="chart-head">
+                <h4 class="chart-title">Sản lượng Mủ nước theo ngày <span class="kpi-unit">kg</span></h4>
+                <div class="chart-tools">
+                  <button type="button" class="btn btn-sm" onclick="expandChartModal('nuoc', 'Sản lượng Mủ nước theo ngày (kg)')">Phóng to</button>
+                  <button type="button" class="btn btn-sm" onclick="downloadChartPNG('nuoc', 'mu-nuoc-theo-ngay')">Tải PNG</button>
+                </div>
+              </div>
+              <div id="readout-nuoc" class="docked-readout">Chạm điểm bất kỳ để xem tổng mủ nước ngày đó</div>
+              <div class="chart-canvas-box"><canvas id="canvas-nuoc"></canvas></div>
+            </div>
+
+            <!-- 6. Xu hướng Mủ chén theo ngày -->
+            <div id="card-ch-chen" class="chart-card">
+              <div class="chart-head">
+                <h4 class="chart-title">Sản lượng Mủ chén theo ngày <span class="kpi-unit">kg</span></h4>
+                <div class="chart-tools">
+                  <button type="button" class="btn btn-sm" onclick="expandChartModal('chen', 'Sản lượng Mủ chén theo ngày (kg)')">Phóng to</button>
+                  <button type="button" class="btn btn-sm" onclick="downloadChartPNG('chen', 'mu-chen-theo-ngay')">Tải PNG</button>
+                </div>
+              </div>
+              <div id="readout-chen" class="docked-readout">Chạm điểm bất kỳ để xem tổng mủ chén ngày đó</div>
+              <div class="chart-canvas-box"><canvas id="canvas-chen"></canvas></div>
+            </div>
+
+            <!-- 7. Chi tiết ngày mới nhất -->
+            <div id="card-ch-latest" class="chart-card wide">
+              <div class="chart-head">
+                <h4 id="title-latest" class="chart-title">Chi tiết Ngày mới nhất <span class="kpi-unit">kg</span></h4>
+                <div class="chart-tools">
+                  <button type="button" class="btn btn-sm" onclick="expandChartModal('latest', $('title-latest').textContent)">Phóng to</button>
+                  <button type="button" class="btn btn-sm" onclick="downloadChartPNG('latest', 'ngay-moi-nhat')">Tải PNG</button>
+                </div>
+              </div>
+              <div id="readout-latest" class="docked-readout">Hiển thị chi tiết từng phần cạo trong ngày cạo gần nhất</div>
+              <div class="chart-canvas-box"><canvas id="canvas-latest"></canvas></div>
+            </div>
+          </div>
+        `}
+      `;
+
+      if (sl.length || dm.length) {
+        buildAllCharts(sl, dm);
+      }
+    }
+
+    function chartColors() {
+      const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+      return {
+        grid: dark ? 'rgba(148,163,184,0.14)' : 'rgba(15,23,42,0.08)',
+        tick: dark ? '#94a3b8' : '#64748b',
+        nuoc: '#0f766e',
+        nuocBg: 'rgba(15, 118, 110, 0.78)',
+        chen: '#c2410c',
+        chenBg: 'rgba(194, 65, 12, 0.78)',
+        domu: '#0369a1',
+        domuBg: 'rgba(3, 105, 161, 0.16)'
+      };
+    }
+
+    function commonChartOpts(readoutId, formatter, onClickIdx, isHorizontal = false) {
+      const col = chartColors();
+      return {
+        indexAxis: isHorizontal ? 'y' : 'x',
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        plugins: {
+          legend: {
+            position: 'bottom',
+            labels: { boxWidth: 12, padding: 12, color: col.tick, font: { family: "'Be Vietnam Pro', sans-serif", weight: '600' } }
+          },
+          tooltip: { enabled: false } // TẮT tooltip nổi để không che cột -> dùng Docked Readout!
+        },
+        scales: {
+          x: { grid: { color: col.grid }, ticks: { color: col.tick, maxRotation: 45, autoSkip: true } },
+          y: { beginAtZero: true, grid: { color: col.grid }, ticks: { color: col.tick } }
+        },
+        onHover: (evt, elements, chart) => {
+          chart.canvas.style.cursor = elements.length && onClickIdx ? 'pointer' : 'default';
+          if (elements.length) {
+            const idx = elements[0].index;
+            const box = $(readoutId);
+            if (box) box.innerHTML = formatter(idx);
+          }
+        },
+        onClick: (evt, elements) => {
+          if (elements.length) {
+            const idx = elements[0].index;
+            const box = $(readoutId);
+            if (box) box.innerHTML = formatter(idx);
+            if (onClickIdx) onClickIdx(idx);
+          }
+        }
+      };
+    }
+
+    function buildAllCharts(sl, dm) {
+      const df = state.dashFilter;
+      const col = chartColors();
+      const showNuoc = df.unit === 'both' || df.unit === 'nuoc';
+      const showChen = df.unit === 'both' || df.unit === 'chen';
+
+      // --- 1. Period Chart ---
+      const pMap = new Map();
+      sl.forEach((r) => {
+        const key = df.period === 'day' ? r.ngay : (df.period === 'week' ? getISOWeekKey(r.ngay) : r.ngay.slice(0, 7));
+        if (!pMap.has(key)) pMap.set(key, { key, nuoc: 0, chen: 0, days: new Set() });
+        const o = pMap.get(key);
+        o.nuoc += Number(r.mu_nuoc || 0);
+        o.chen += Number(r.mu_chen || 0);
+        o.days.add(r.ngay);
+      });
+      const pArr = Array.from(pMap.values()).sort((a, b) => a.key.localeCompare(b.key));
+      if (!pArr.length) {
+        $('card-ch-period').classList.add('hidden');
+      } else {
+        const labels = pArr.map((x) => df.period === 'day' ? fmtDateVN(x.key).slice(0, 5) : (df.period === 'month' ? x.key.slice(5) + '/' + x.key.slice(0, 4) : x.key));
+        const datasets = [];
+        if (showNuoc) datasets.push({ label: 'Mủ nước (kg)', data: pArr.map((x) => Math.round(x.nuoc * 10) / 10), backgroundColor: col.nuocBg, borderRadius: 6 });
+        if (showChen) datasets.push({ label: 'Mủ chén (kg)', data: pArr.map((x) => Math.round(x.chen * 10) / 10), backgroundColor: col.chenBg, borderRadius: 6 });
+        state.charts.period = new Chart($('canvas-period'), {
+          type: 'bar',
+          data: { labels, datasets },
+          options: commonChartOpts(
+            'readout-period',
+            (i) => {
+              const x = pArr[i];
+              const lbl = df.period === 'day' ? fmtDateVN(x.key) : (df.period === 'month' ? fmtMonthVN(x.key) : `Tuần ${x.key}`);
+              return `<span><strong>${lbl}</strong> (${x.days.size} ngày cạo)</span><span>Mủ nước: <strong style="color:var(--green);">${fmtNum(x.nuoc, 1)} kg</strong> • Mủ chén: <strong style="color:var(--amber);">${fmtNum(x.chen, 1)} kg</strong></span>`;
+            },
+            (i) => {
+              const k = pArr[i].key;
+              df.periodKey = df.periodKey === k ? null : k;
+              renderDashboard();
+            }
+          )
+        });
+      }
+
+      // --- 2. Worker / Phần cạo Chart (STRICTLY GROUPED BY phan_cao_id!) ---
+      const wMap = new Map();
+      sl.forEach((r) => {
+        const pid = Number(r.phan_cao_id);
+        if (!wMap.has(pid)) wMap.set(pid, { id: pid, nuoc: 0, chen: 0, days: new Set() });
+        const o = wMap.get(pid);
+        o.nuoc += Number(r.mu_nuoc || 0);
+        o.chen += Number(r.mu_chen || 0);
+        o.days.add(r.ngay);
+      });
+      const wArr = Array.from(wMap.values()).sort((a, b) => a.id - b.id);
+      const phanMap = getPhanMap();
+      if (!wArr.length) {
+        $('card-ch-worker').classList.add('hidden');
+      } else {
+        const calcVal = (raw, o) => {
+          if (df.workerMetric === 'avg') return o.days.size ? Math.round((raw / o.days.size) * 10) / 10 : 0;
+          if (df.workerMetric === 'per100') {
+            const trees = Number(phanMap.get(o.id)?.so_cay || 0);
+            if (!trees || !o.days.size) return 0;
+            return Math.round(((raw / o.days.size) / trees) * 100 * 100) / 100;
+          }
+          return Math.round(raw * 10) / 10;
+        };
+        const datasets = [];
+        if (showNuoc) datasets.push({ label: 'Mủ nước', data: wArr.map((o) => calcVal(o.nuoc, o)), backgroundColor: col.nuocBg, borderRadius: 5 });
+        if (showChen) datasets.push({ label: 'Mủ chén', data: wArr.map((o) => calcVal(o.chen, o)), backgroundColor: col.chenBg, borderRadius: 5 });
+        state.charts.worker = new Chart($('canvas-worker'), {
+          type: 'bar',
+          data: { labels: wArr.map((o) => getPhanShort(o.id)), datasets },
+          options: commonChartOpts(
+            'readout-worker',
+            (i) => {
+              const o = wArr[i];
+              const pInfo = phanMap.get(o.id);
+              const treesTxt = pInfo && pInfo.so_cay > 0 ? ` • ${pInfo.so_cay} cây` : '';
+              const unitTxt = df.workerMetric === 'avg' ? 'kg/ngày' : (df.workerMetric === 'per100' ? 'kg/100 cây/ngày' : 'kg');
+              return `<span><strong>${esc(getPhanDisplay(o.id))}</strong> (${o.days.size} ngày${treesTxt})</span><span>Mủ nước: <strong style="color:var(--green);">${fmtNum(calcVal(o.nuoc, o), 2)} ${unitTxt}</strong> • Mủ chén: <strong style="color:var(--amber);">${fmtNum(calcVal(o.chen, o), 2)} ${unitTxt}</strong></span>`;
+            },
+            (i) => {
+              const pid = wArr[i].id;
+              df.phanId = df.phanId === pid ? null : pid;
+              renderDashboard();
+            }
+          )
+        });
+      }
+
+      // --- 3. So sánh 3 Lát cạo ---
+      const latOrder = ['Lát A', 'Lát B', 'Lát C'];
+      const latStats = latOrder.map((l) => {
+        const rows = sl.filter((r) => r.lat_cao === l);
+        const days = new Set(rows.map((r) => r.ngay)).size;
+        return {
+          lat: l,
+          days,
+          nuoc: rows.reduce((s, r) => s + Number(r.mu_nuoc || 0), 0),
+          chen: rows.reduce((s, r) => s + Number(r.mu_chen || 0), 0)
+        };
+      }).filter((x) => x.days > 0);
+      if (!latStats.length) {
+        $('card-ch-lat').classList.add('hidden');
+      } else {
+        const datasets = [];
+        if (showNuoc) datasets.push({ label: 'Mủ nước (kg)', data: latStats.map((x) => Math.round(x.nuoc * 10) / 10), backgroundColor: col.nuocBg, borderRadius: 6 });
+        if (showChen) datasets.push({ label: 'Mủ chén (kg)', data: latStats.map((x) => Math.round(x.chen * 10) / 10), backgroundColor: col.chenBg, borderRadius: 6 });
+        state.charts.lat = new Chart($('canvas-lat'), {
+          type: 'bar',
+          data: { labels: latStats.map((x) => x.lat), datasets },
+          options: commonChartOpts(
+            'readout-lat',
+            (i) => {
+              const x = latStats[i];
+              return `<span><strong>${x.lat}</strong> (${x.days} ngày cạo)</span><span>Mủ nước: <strong style="color:var(--green);">${fmtNum(x.nuoc, 1)} kg</strong> (TB ${fmtNum(x.nuoc / x.days, 1)}/ngày) • Chén: <strong style="color:var(--amber);">${fmtNum(x.chen, 1)} kg</strong></span>`;
+            },
+            (i) => {
+              const l = latStats[i].lat;
+              df.lat = df.lat === l ? null : l;
+              renderDashboard();
+            }
+          )
+        });
+      }
+
+      // --- 4. Diễn biến Độ mủ (%) ---
+      const dmSorted = [...dm].sort((a, b) => a.ngay.localeCompare(b.ngay));
+      if (!dmSorted.length) {
+        $('card-ch-domu').classList.add('hidden');
+      } else {
+        const optsDm = commonChartOpts(
+          'readout-domu',
+          (i) => {
+            const x = dmSorted[i];
+            return `<span><strong>${fmtDateVN(x.ngay)}</strong> (${esc(x.lat_cao)})</span><span>Độ mủ: <strong style="color:var(--primary);">${fmtNum(x.do_mu, 1)}%</strong></span>`;
+          },
+          null
+        );
+        optsDm.scales.y.beginAtZero = false;
+        state.charts.domu = new Chart($('canvas-domu'), {
+          type: 'line',
+          data: {
+            labels: dmSorted.map((x) => fmtDateVN(x.ngay).slice(0, 5)),
+            datasets: [{
+              label: 'Độ mủ (%)',
+              data: dmSorted.map((x) => Number(x.do_mu)),
+              borderColor: col.domu,
+              backgroundColor: col.domuBg,
+              fill: true,
+              tension: 0.25,
+              pointRadius: dmSorted.length > 45 ? 1.5 : 3.5
+            }]
+          },
+          options: optsDm
+        });
+      }
+
+      // --- 5 & 6. Mủ nước & Mủ chén theo ngày ---
+      const dayMap = new Map();
+      sl.forEach((r) => {
+        if (!dayMap.has(r.ngay)) dayMap.set(r.ngay, { ngay: r.ngay, nuoc: 0, chen: 0, lats: new Set() });
+        const o = dayMap.get(r.ngay);
+        o.nuoc += Number(r.mu_nuoc || 0);
+        o.chen += Number(r.mu_chen || 0);
+        o.lats.add(r.lat_cao);
+      });
+      const dayArr = Array.from(dayMap.values()).sort((a, b) => a.ngay.localeCompare(b.ngay));
+
+      if (!dayArr.length || !showNuoc) {
+        $('card-ch-nuoc').classList.add('hidden');
+      } else {
+        state.charts.nuoc = new Chart($('canvas-nuoc'), {
+          type: 'line',
+          data: {
+            labels: dayArr.map((x) => fmtDateVN(x.ngay).slice(0, 5)),
+            datasets: [{
+              label: 'Mủ nước (kg)',
+              data: dayArr.map((x) => Math.round(x.nuoc * 10) / 10),
+              borderColor: col.nuoc,
+              backgroundColor: 'rgba(15, 118, 110, 0.14)',
+              fill: true,
+              tension: 0.22,
+              pointRadius: dayArr.length > 45 ? 1.5 : 3.5
+            }]
+          },
+          options: commonChartOpts(
+            'readout-nuoc',
+            (i) => {
+              const x = dayArr[i];
+              return `<span><strong>${fmtDateVN(x.ngay)}</strong> (${Array.from(x.lats).join(', ')})</span><span>Mủ nước: <strong style="color:var(--green);">${fmtNum(x.nuoc, 1)} kg</strong></span>`;
+            },
+            null
+          )
+        });
+      }
+
+      if (!dayArr.length || !showChen) {
+        $('card-ch-chen').classList.add('hidden');
+      } else {
+        state.charts.chen = new Chart($('canvas-chen'), {
+          type: 'line',
+          data: {
+            labels: dayArr.map((x) => fmtDateVN(x.ngay).slice(0, 5)),
+            datasets: [{
+              label: 'Mủ chén (kg)',
+              data: dayArr.map((x) => Math.round(x.chen * 10) / 10),
+              borderColor: col.chen,
+              backgroundColor: 'rgba(194, 65, 12, 0.14)',
+              fill: true,
+              tension: 0.22,
+              pointRadius: dayArr.length > 45 ? 1.5 : 3.5
+            }]
+          },
+          options: commonChartOpts(
+            'readout-chen',
+            (i) => {
+              const x = dayArr[i];
+              return `<span><strong>${fmtDateVN(x.ngay)}</strong> (${Array.from(x.lats).join(', ')})</span><span>Mủ chén: <strong style="color:var(--amber);">${fmtNum(x.chen, 1)} kg</strong></span>`;
+            },
+            null
+          )
+        });
+      }
+
+      // --- 7. Chi tiết Ngày mới nhất ---
+      if (!dayArr.length) {
+        $('card-ch-latest').classList.add('hidden');
+      } else {
+        const latestDate = dayArr[dayArr.length - 1].ngay;
+        const latestRows = sl.filter((r) => r.ngay === latestDate).sort((a, b) => a.phan_cao_id - b.phan_cao_id);
+        $('title-latest').innerHTML = `Chi tiết Ngày mới nhất (${fmtDateVN(latestDate)}) <span class="kpi-unit">kg</span>`;
+        const datasets = [];
+        if (showNuoc) datasets.push({ label: 'Mủ nước (kg)', data: latestRows.map((r) => Number(r.mu_nuoc || 0)), backgroundColor: col.nuocBg, borderRadius: 5 });
+        if (showChen) datasets.push({ label: 'Mủ chén (kg)', data: latestRows.map((r) => Number(r.mu_chen || 0)), backgroundColor: col.chenBg, borderRadius: 5 });
+        state.charts.latest = new Chart($('canvas-latest'), {
+          type: 'bar',
+          data: { labels: latestRows.map((r) => getPhanShort(r.phan_cao_id)), datasets },
+          options: commonChartOpts(
+            'readout-latest',
+            (i) => {
+              const r = latestRows[i];
+              return `<span><strong>${esc(getPhanDisplay(r.phan_cao_id))}</strong> (${esc(r.lat_cao)})</span><span>Mủ nước: <strong style="color:var(--green);">${fmtNum(r.mu_nuoc, 1)} kg</strong> • Mủ chén: <strong style="color:var(--amber);">${fmtNum(r.mu_chen, 1)} kg</strong></span>`;
+            },
+            (i) => {
+              const pid = Number(latestRows[i].phan_cao_id);
+              df.phanId = df.phanId === pid ? null : pid;
+              renderDashboard();
+            }
+          )
+        });
+      }
+    }
+
+    function downloadChartPNG(key, filename) {
+      const ch = state.charts[key];
+      if (!ch) return;
+      const a = document.createElement('a');
+      a.href = ch.toBase64Image('image/png', 1);
+      a.download = `${filename}_${todayISO()}.png`;
+      a.click();
+      showToast('Đã tải ảnh biểu đồ PNG.', 'success');
+    }
+
+    function expandChartModal(key, title) {
+      const ch = state.charts[key];
+      if (!ch) return;
+      const imgUrl = ch.toBase64Image('image/png', 1);
+      openModal(`
+        <div class="modal-box wide">
+          <div class="modal-head">
+            <h3>${esc(title)}</h3>
+            <button type="button" class="btn btn-sm" onclick="closeModal()">Đóng</button>
+          </div>
+          <div class="modal-body" style="text-align:center;">
+            <img src="${imgUrl}" alt="${esc(title)}" style="max-width:100%;height:auto;border-radius:10px;" />
+          </div>
+          <div class="modal-foot">
+            <button type="button" class="btn" onclick="closeModal()">Đóng</button>
+            <button type="button" class="btn btn-primary" onclick="downloadChartPNG('${key}', 'bieu-do-${key}')">Tải ảnh PNG</button>
+          </div>
+        </div>
+      `);
+    }
+
+    // =========================================================================
+    // TAB 6: DANH MỤC PHẦN CẠO, NGƯỜI DÙNG & HỆ THỐNG
+    // =========================================================================
+    function renderHeThong() {
+      const el = $('view-hethong');
+      const tabs = [
+        { id: 'phancao', label: 'Phần cạo & Công nhân' },
+        ...(isAdmin() ? [{ id: 'users', label: 'Người dùng & Phân quyền' }] : []),
+        { id: 'dulieu', label: 'Dữ liệu & Kết nối' }
+      ];
+      if (!tabs.some((t) => t.id === state.sysSubTab)) state.sysSubTab = 'phancao';
+
+      el.innerHTML = `
+        <div class="card">
+          <div class="chips-row">
+            ${tabs.map((t) => `
+              <button type="button" class="chip ${state.sysSubTab === t.id ? 'active' : ''}" onclick="state.sysSubTab='${t.id}';renderHeThong()">${t.label}</button>
+            `).join('')}
+          </div>
+        </div>
+        <div id="sysBody" style="margin-top:12px;"></div>
+      `;
+
+      if (state.sysSubTab === 'phancao') renderPhanCaoManager();
+      else if (state.sysSubTab === 'users') renderUsersManager();
+      else renderDataAndSystemTab();
+    }
+
+    function renderPhanCaoManager() {
+      const box = $('sysBody');
+      const totalTrees = state.phanCaos.reduce((s, p) => s + Number(p.so_cay || 0), 0);
+      box.innerHTML = `
+        <div class="card">
+          <div class="section-head">
+            <div>
+              <h3 class="section-title">Danh mục Phần cạo &amp; Công nhân (${state.phanCaos.length} phần • ${fmtNum(totalTrees, 0)} cây)</h3>
+              <div style="font-size:0.82rem;color:var(--muted);">Khi đổi tên công nhân trên 1 phần cạo, toàn bộ biểu đồ và lịch sử vẫn gom chuẩn theo Mã phần cạo.</div>
+            </div>
+            ${isAdmin() ? `<button type="button" class="btn btn-primary btn-sm" onclick="openPhanCaoModal()">+ Thêm phần cạo</button>` : ''}
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th class="sticky-col">Mã / Tên phần</th>
+                  <th>Tên công nhân phụ trách</th>
+                  <th class="num">Số cây</th>
+                  <th>Trạng thái</th>
+                  <th>Ghi chú</th>
+                  ${isAdmin() ? '<th class="num">Thao tác</th>' : ''}
+                </tr>
+              </thead>
+              <tbody>
+                ${state.phanCaos.map((p) => `
+                  <tr>
+                    <td class="sticky-col"><strong>${esc(p.ten_phan)}</strong> <span style="font-size:0.76rem;color:var(--muted);">(${esc(p.ma_phan)})</span></td>
+                    <td>${p.ten_cong_nhan ? `<strong>${esc(p.ten_cong_nhan)}</strong>` : '<span style="color:var(--muted);">Chưa gán tên</span>'}</td>
+                    <td class="num">${p.so_cay > 0 ? fmtNum(p.so_cay, 0) : '—'}</td>
+                    <td><span class="badge ${p.is_active ? 'badge-a' : 'badge-muted'}">${p.is_active ? 'Đang cạo' : 'Tạm ngưng'}</span></td>
+                    <td>${esc(p.ghi_chu || '—')}</td>
+                    ${isAdmin() ? `<td class="num"><button type="button" class="btn btn-sm" onclick="openPhanCaoModal(${p.id})">Sửa</button></td>` : ''}
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function openPhanCaoModal(editId = null) {
+      if (!isAdmin()) return;
+      const item = editId != null ? state.phanCaos.find((x) => Number(x.id) === Number(editId)) : null;
+      const nextId = state.phanCaos.length ? Math.max(...state.phanCaos.map((x) => Number(x.id))) + 1 : 1;
+
+      openModal(`
+        <div class="modal-box narrow">
+          <div class="modal-head">
+            <h3>${item ? `Cập nhật ${esc(item.ten_phan)}` : 'Thêm phần cạo mới'}</h3>
+            <button type="button" class="btn btn-sm" onclick="closeModal()">Đóng</button>
+          </div>
+          <div class="modal-body" style="display:flex;flex-direction:column;gap:12px;">
+            <div class="form-grid-2">
+              <div class="field">
+                <label>Số thứ tự phần (ID)</label>
+                <input id="pcId" class="input" type="number" min="1" value="${item ? item.id : nextId}" ${item ? 'disabled' : ''} />
+              </div>
+              <div class="field">
+                <label>Mã phần cạo</label>
+                <input id="pcMa" class="input" value="${esc(item ? item.ma_phan : 'PC-' + String(nextId).padStart(2, '0'))}" />
+              </div>
+            </div>
+            <div class="field">
+              <label>Tên hiển thị phần cạo</label>
+              <input id="pcTen" class="input" value="${esc(item ? item.ten_phan : 'Phần cạo ' + nextId)}" />
+            </div>
+            <div class="form-grid-2">
+              <div class="field">
+                <label>Tên công nhân phụ trách</label>
+                <input id="pcCN" class="input" placeholder="Ví dụ: Nguyễn Văn A" value="${esc(item ? item.ten_cong_nhan : '')}" />
+              </div>
+              <div class="field">
+                <label>Số cây (tùy chọn)</label>
+                <input id="pcCay" class="input" type="number" min="0" value="${item ? item.so_cay : 0}" />
+              </div>
+            </div>
+            <div class="field">
+              <label>Ghi chú</label>
+              <input id="pcNote" class="input" value="${esc(item ? item.ghi_chu : '')}" />
+            </div>
+            <label style="display:flex;align-items:center;gap:8px;font-weight:600;">
+              <input id="pcActive" type="checkbox" ${!item || item.is_active ? 'checked' : ''} /> Đang hoạt động (hiển thị trong phiếu nhập ngày)
+            </label>
+          </div>
+          <div class="modal-foot">
+            <button type="button" class="btn" onclick="closeModal()">Hủy</button>
+            <button type="button" class="btn btn-primary" onclick="savePhanCao(${item ? item.id : 'null'})">Lưu phần cạo</button>
+          </div>
+        </div>
+      `);
+    }
+
+    async function savePhanCao(editId) {
+      const payload = {
+        id: editId != null ? Number(editId) : Number($('pcId').value),
+        ma_phan: $('pcMa').value.trim(),
+        ten_phan: $('pcTen').value.trim(),
+        ten_cong_nhan: $('pcCN').value.trim(),
+        so_cay: Math.max(0, parseInt($('pcCay').value || '0', 10)),
+        ghi_chu: $('pcNote').value.trim(),
+        is_active: $('pcActive').checked
+      };
+      if (!payload.id || !payload.ma_phan || !payload.ten_phan) {
+        showToast('Vui lòng nhập đầy đủ Số thứ tự, Mã và Tên phần cạo.', 'warn');
+        return;
+      }
+      if (state.isDemo) {
+        const idx = state.phanCaos.findIndex((x) => x.id === payload.id);
+        if (idx >= 0) state.phanCaos[idx] = payload;
+        else state.phanCaos.push(payload);
+        state.phanCaos.sort((a, b) => a.id - b.id);
+        closeModal();
+        renderHeThong();
+        showToast('Đã lưu danh mục phần cạo (Demo).', 'success');
+        return;
+      }
+      try {
+        markLocalWrite();
+        const { error } = await state.sb.from('cstn_danh_muc_phan_cao').upsert(payload, { onConflict: 'id' });
+        if (error) throw error;
+        closeModal();
+        await loadAllData(true);
+        showToast('Đã cập nhật phần cạo.', 'success');
+      } catch (err) {
+        showToast('Lỗi lưu phần cạo: ' + err.message, 'error');
+      }
+    }
+
+    function renderUsersManager() {
+      const box = $('sysBody');
+      box.innerHTML = `
+        <div class="card">
+          <div class="section-head">
+            <div>
+              <h3 class="section-title">Quản lý Người dùng &amp; Phân quyền</h3>
+              <div style="font-size:0.82rem;color:var(--muted);">Tạo tài khoản Email/Mật khẩu trong Supabase Authentication → Users, rồi cấp vai trò tại đây.</div>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" onclick="openUserModal()">+ Thêm người dùng</button>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th class="sticky-col">Họ và tên</th>
+                  <th>Email</th>
+                  <th>Vai trò</th>
+                  <th>Trạng thái</th>
+                  <th>Ghi chú</th>
+                  <th class="num">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${state.usersList.map((u) => `
+                  <tr>
+                    <td class="sticky-col"><strong>${esc(u.ho_ten)}</strong></td>
+                    <td>${esc(u.email)}</td>
+                    <td><span class="badge ${u.role === 'admin' ? 'badge-c' : (u.role === 'editor' ? 'badge-a' : 'badge-b')}">${roleLabel(u.role)}</span></td>
+                    <td><span class="badge ${u.is_active ? 'badge-a' : 'badge-warn'}">${u.is_active ? 'Hoạt động' : 'Đã khóa'}</span></td>
+                    <td>${esc(u.ghi_chu || '—')}</td>
+                    <td class="num"><button type="button" class="btn btn-sm" onclick="openUserModal('${u.id}')">Sửa</button></td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function openUserModal(editId = null) {
+      const u = editId ? state.usersList.find((x) => x.id === editId) : null;
+      openModal(`
+        <div class="modal-box narrow">
+          <div class="modal-head">
+            <h3>${u ? 'Chỉnh sửa phân quyền' : 'Cấp quyền người dùng mới'}</h3>
+            <button type="button" class="btn btn-sm" onclick="closeModal()">Đóng</button>
+          </div>
+          <div class="modal-body" style="display:flex;flex-direction:column;gap:12px;">
+            <div class="field">
+              <label>Email đăng nhập (khớp Supabase Auth)</label>
+              <input id="uEmail" class="input" type="email" value="${esc(u ? u.email : '')}" ${u ? 'disabled' : ''} placeholder="nhanvien@gmail.com" />
+            </div>
+            <div class="field">
+              <label>Họ và tên hiển thị</label>
+              <input id="uName" class="input" value="${esc(u ? u.ho_ten : '')}" placeholder="Nguyễn Văn A" />
+            </div>
+            <div class="field">
+              <label>Vai trò</label>
+              <select id="uRole" class="select">
+                <option value="editor" ${!u || u.role === 'editor' ? 'selected' : ''}>Nhân viên nhập liệu (nhập, sửa, xóa sản lượng &amp; độ mủ)</option>
+                <option value="viewer" ${u && u.role === 'viewer' ? 'selected' : ''}>Người xem &amp; phân tích (chỉ xem báo cáo, biểu đồ &amp; xuất Excel)</option>
+                <option value="admin" ${u && u.role === 'admin' ? 'selected' : ''}>Quản trị viên (toàn quyền hệ thống)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Ghi chú</label>
+              <input id="uNote" class="input" value="${esc(u ? u.ghi_chu : '')}" />
+            </div>
+            <label style="display:flex;align-items:center;gap:8px;font-weight:600;">
+              <input id="uActive" type="checkbox" ${!u || u.is_active ? 'checked' : ''} /> Cho phép đăng nhập
+            </label>
+          </div>
+          <div class="modal-foot">
+            <button type="button" class="btn" onclick="closeModal()">Hủy</button>
+            <button type="button" class="btn btn-primary" onclick="saveUserPermission('${u ? u.id : ''}')">Lưu phân quyền</button>
+          </div>
+        </div>
+      `);
+    }
+
+    async function saveUserPermission(editId) {
+      const email = $('uEmail').value.trim().toLowerCase();
+      const ho_ten = $('uName').value.trim();
+      const role = $('uRole').value;
+      const ghi_chu = $('uNote').value.trim();
+      const is_active = $('uActive').checked;
+
+      if (!email || !ho_ten) {
+        showToast('Vui lòng nhập đầy đủ Email và Họ tên.', 'warn');
+        return;
+      }
+      if (state.isDemo) {
+        if (editId) {
+          const idx = state.usersList.findIndex((x) => x.id === editId);
+          if (idx >= 0) state.usersList[idx] = { ...state.usersList[idx], ho_ten, role, ghi_chu, is_active };
+        } else {
+          state.usersList.push({ id: 'u-' + Date.now(), email, ho_ten, role, ghi_chu, is_active });
+        }
+        closeModal();
+        renderHeThong();
+        showToast('Đã lưu phân quyền (Demo).', 'success');
+        return;
+      }
+      try {
+        if (editId) {
+          const { error } = await state.sb.from('cstn_user_permissions').update({ ho_ten, role, ghi_chu, is_active }).eq('id', editId);
+          if (error) throw error;
+        } else {
+          const { error } = await state.sb.from('cstn_user_permissions').insert({ email, ho_ten, role, ghi_chu, is_active });
+          if (error) throw error;
+        }
+        closeModal();
+        await loadAllData(true);
+        showToast('Đã cập nhật quyền người dùng.', 'success');
+      } catch (err) {
+        showToast('Lỗi lưu người dùng: ' + err.message, 'error');
+      }
+    }
+
+    function renderDataAndSystemTab() {
+      const box = $('sysBody');
+      const { url } = getSupabaseConfig();
+      box.innerHTML = `
+        <div class="card">
+          <h3 class="section-title" style="margin-bottom:10px;">Xuất &amp; Nạp dữ liệu Excel (.xlsx)</h3>
+          <p style="margin:0 0 12px;font-size:0.88rem;color:var(--text-2);">
+            Thư viện Excel chỉ được tải khi bạn bấm nút (giúp ứng dụng mở siêu nhanh trên điện thoại).
+          </p>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;">
+            <button type="button" class="btn btn-primary" onclick="exportToExcel()">Xuất toàn bộ báo cáo ra Excel (.xlsx)</button>
+            ${isAdmin() ? `
+              <label class="btn" style="cursor:pointer;">
+                Nạp file Excel mẫu cũ (.xlsx)
+                <input type="file" accept=".xlsx,.xls" style="display:none;" onchange="handleImportExcel(event)" />
+              </label>
+            ` : ''}
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="section-title" style="margin-bottom:10px;">Thông tin hệ thống &amp; Đồng bộ</h3>
+          <div style="display:flex;flex-direction:column;gap:8px;font-size:0.88rem;color:var(--text-2);">
+            <div>Phiên bản ứng dụng: <strong>${APP_VERSION}</strong> (Đường dẫn cô lập: <code>/caosutn/</code>)</div>
+            <div>Chế độ mạng: <strong>Trực tuyến Realtime</strong> (không lưu cache Service Worker cũ)</div>
+            <div>Máy chủ Supabase: <code>${esc(state.isDemo ? 'Chế độ Demo cục bộ' : (url || 'Chưa cấu hình'))}</code></div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;">
+            <button type="button" class="btn" onclick="loadAllData(false)">Đồng bộ lại dữ liệu</button>
+            <button type="button" class="btn" onclick="openConfigModal()">Đổi kết nối Supabase</button>
+            <button type="button" class="btn btn-soft-primary" onclick="forceAppRefresh()">Cập nhật ứng dụng (Xóa cache 1 chạm)</button>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // FORM 3 BƯỚC: NHẬP SẢN LƯỢNG NGÀY (CẢ 17 PHẦN ATOMIC RPC HOẶC 1 PHẦN LẺ)
+    // =========================================================================
+    function openSanLuongModal(initDate = null) {
+      if (!canEdit()) return;
+      const ngay = initDate || todayISO();
+      const activePhans = state.phanCaos.filter((p) => p.is_active);
+
+      openModal(`
+        <div class="modal-box wide">
+          <div class="modal-head">
+            <h3>Phiếu nhập sản lượng ngày</h3>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <button type="button" class="btn btn-sm" onclick="closeModal();openSingleSanLuongModal()">Chuyển nhập 1 phần lẻ</button>
+              <button type="button" class="btn btn-sm" onclick="closeModal()">Đóng</button>
+            </div>
+          </div>
+          <div class="modal-body">
+            <!-- BƯỚC 1 -->
+            <div class="step-block">
+              <div class="step-badge">Bước 1 • Chọn Ngày, Lát cạo &amp; Ghi chú chung</div>
+              <div class="form-grid-2">
+                <div class="field">
+                  <label for="slDate">Ngày cạo</label>
+                  <input id="slDate" class="input" type="date" value="${ngay}" onchange="populateBatchRowsForDate(this.value)" />
+                </div>
+                <div class="field">
+                  <label>Lát cạo mặc định cho cả ngày</label>
+                  <div class="lat-selector" id="batchLatGroup">
+                    <button type="button" class="lat-btn" data-lat="Lát A" onclick="applyBatchDefaultLat('Lát A')">Lát A</button>
+                    <button type="button" class="lat-btn" data-lat="Lát B" onclick="applyBatchDefaultLat('Lát B')">Lát B</button>
+                    <button type="button" class="lat-btn" data-lat="Lát C" onclick="applyBatchDefaultLat('Lát C')">Lát C</button>
+                  </div>
+                </div>
+              </div>
+              <div class="field" style="margin-top:10px;">
+                <label for="slGlobalNote">Ghi chú áp dụng chung (không bắt buộc)</label>
+                <input id="slGlobalNote" class="input" placeholder="Ví dụ: Bị ảnh hưởng mưa, Bôi kích thích lát 1..." />
+                <div class="chips-row" style="margin-top:6px;">
+                  <button type="button" class="chip" onclick="$('slGlobalNote').value=''">Không ghi chú</button>
+                  ${state.ghiChuMaus.map((g) => `<button type="button" class="chip" onclick="$('slGlobalNote').value='${esc(g.noi_dung)}'">${esc(g.noi_dung)}</button>`).join('')}
+                </div>
+              </div>
+            </div>
+
+            <!-- BƯỚC 2 -->
+            <div class="step-block" style="margin-bottom:0;">
+              <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
+                <div class="step-badge" style="margin-bottom:0;">Bước 2 • Nhập Mủ nước (kg) &amp; Mủ chén (kg) từng phần</div>
+                <button type="button" class="btn btn-sm" onclick="fillZeroAllBatch()">Đặt 0 tất cả (Nghỉ mưa)</button>
+              </div>
+              <div style="display:grid;grid-template-columns:minmax(120px,1.3fr) 74px minmax(88px,1fr) minmax(88px,1fr);gap:8px;padding:0 10px 6px;font-size:0.78rem;font-weight:700;color:var(--muted);" class="batch-header-desktop">
+                <span>Phần cạo / Công nhân</span>
+                <span style="text-align:center;">Lát</span>
+                <span style="text-align:right;">Mủ nước (kg)</span>
+                <span style="text-align:right;">Mủ chén (kg)</span>
+              </div>
+              <div id="batchRowsContainer" class="batch-list">
+                ${activePhans.map((p, idx) => `
+                  <div class="batch-row" data-phan-id="${p.id}">
+                    <div class="batch-row-name">
+                      <strong>${esc(p.ten_phan)}</strong>
+                      <small>${esc(p.ten_cong_nhan || p.ma_phan)}</small>
+                    </div>
+                    <select class="batch-lat-select" data-field="lat">
+                      <option value="Lát A">Lát A</option>
+                      <option value="Lát B">Lát B</option>
+                      <option value="Lát C">Lát C</option>
+                    </select>
+                    <div class="batch-row-inputs">
+                      <input class="batch-input" data-field="nuoc" data-idx="${idx}" type="number" step="0.1" min="0" inputmode="decimal" placeholder="Mủ nước (kg)" oninput="updateBatchSummary()" onkeydown="handleBatchKey(event, ${idx}, 'nuoc')" />
+                      <input class="batch-input" data-field="chen" data-idx="${idx}" type="number" step="0.1" min="0" inputmode="decimal" placeholder="Mủ chén (kg)" oninput="updateBatchSummary()" onkeydown="handleBatchKey(event, ${idx}, 'chen')" />
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+
+          <!-- BƯỚC 3: THANH TÓM TẮT & NÚT LƯU ĐỔI MÀU RÕ RÀNG -->
+          <div class="modal-foot">
+            <div id="batchSummaryText" class="summary-pill">Bước 3 • Đang tính tổng...</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn" onclick="closeModal()">Hủy</button>
+              <button id="btnSaveBatchSL" type="button" class="btn btn-green" onclick="submitBatchSanLuong()">
+                Lưu phiếu sản lượng (${fmtDateVN(ngay)})
+              </button>
+            </div>
+          </div>
+        </div>
+      `);
+
+      populateBatchRowsForDate(ngay);
+    }
+
+    function handleBatchKey(e, idx, field) {
+      if (e.key !== 'Enter') return;
+      e.preventDefault();
+      if (field === 'nuoc') {
+        const next = document.querySelector(`.batch-input[data-field="chen"][data-idx="${idx}"]`);
+        if (next) { next.focus(); next.select(); }
+      } else {
+        const next = document.querySelector(`.batch-input[data-field="nuoc"][data-idx="${idx + 1}"]`);
+        if (next) { next.focus(); next.select(); }
+      }
+    }
+
+    function setActiveLatButtons(containerId, lat) {
+      const box = $(containerId);
+      if (!box) return;
+      box.querySelectorAll('.lat-btn').forEach((b) => {
+        b.classList.remove('active-a', 'active-b', 'active-c');
+        if (b.dataset.lat === lat) {
+          b.classList.add(lat === 'Lát A' ? 'active-a' : (lat === 'Lát B' ? 'active-b' : 'active-c'));
+        }
+      });
+    }
+
+    function applyBatchDefaultLat(lat) {
+      setActiveLatButtons('batchLatGroup', lat);
+      document.querySelectorAll('#batchRowsContainer .batch-lat-select').forEach((sel) => {
+        sel.value = lat;
+      });
+    }
+
+    function suggestNextLatForDate(ngay) {
+      // Nếu ngày này đã có độ mủ, lấy lát của độ mủ
+      const dm = state.doMus.find((d) => d.ngay === ngay);
+      if (dm && dm.lat_cao) return dm.lat_cao;
+      // Nếu có ngày cạo trước đó gần nhất, tự xoay vòng A -> B -> C
+      const prev = state.sanLuongs.find((r) => r.ngay < ngay);
+      if (!prev) return 'Lát A';
+      if (prev.lat_cao === 'Lát A') return 'Lát B';
+      if (prev.lat_cao === 'Lát B') return 'Lát C';
+      return 'Lát A';
+    }
+
+    function populateBatchRowsForDate(ngay) {
+      const existing = state.sanLuongs.filter((r) => r.ngay === ngay);
+      const byPhan = new Map(existing.map((r) => [Number(r.phan_cao_id), r]));
+      const defaultLat = existing.length ? existing[0].lat_cao : suggestNextLatForDate(ngay);
+      setActiveLatButtons('batchLatGroup', defaultLat);
+
+      const firstNote = existing.find((r) => r.ghi_chu)?.ghi_chu || '';
+      if ($('slGlobalNote')) $('slGlobalNote').value = firstNote;
+
+      document.querySelectorAll('#batchRowsContainer .batch-row').forEach((row) => {
+        const pid = Number(row.dataset.phanId);
+        const rec = byPhan.get(pid);
+        row.querySelector('[data-field="lat"]').value = rec ? rec.lat_cao : defaultLat;
+        row.querySelector('[data-field="nuoc"]').value = rec ? rec.mu_nuoc : '';
+        row.querySelector('[data-field="chen"]').value = rec ? rec.mu_chen : '';
+      });
+
+      const saveBtn = $('btnSaveBatchSL');
+      if (saveBtn) saveBtn.textContent = `Lưu phiếu sản lượng (${fmtDateVN(ngay)})`;
+      updateBatchSummary();
+    }
+
+    function fillZeroAllBatch() {
+      document.querySelectorAll('#batchRowsContainer .batch-row').forEach((row) => {
+        row.querySelector('[data-field="nuoc"]').value = 0;
+        row.querySelector('[data-field="chen"]').value = 0;
+      });
+      if ($('slGlobalNote') && !$('slGlobalNote').value) {
+        $('slGlobalNote').value = 'Mưa không cạo được';
+      }
+      updateBatchSummary();
+    }
+
+    function updateBatchSummary() {
+      let filled = 0, sumN = 0, sumC = 0;
+      document.querySelectorAll('#batchRowsContainer .batch-row').forEach((row) => {
+        const vn = row.querySelector('[data-field="nuoc"]').value;
+        const vc = row.querySelector('[data-field="chen"]').value;
+        if (vn !== '' || vc !== '') {
+          filled++;
+          sumN += Math.max(0, Number(vn || 0));
+          sumC += Math.max(0, Number(vc || 0));
+        }
+      });
+      const el = $('batchSummaryText');
+      if (el) {
+        el.innerHTML = `Bước 3 • Đã nhập <strong>${filled}</strong> phần • Mủ nước: <strong style="color:var(--green);">${fmtNum(sumN, 1)} kg</strong> • Mủ chén: <strong style="color:var(--amber);">${fmtNum(sumC, 1)} kg</strong>`;
+      }
+    }
+
+    async function submitBatchSanLuong() {
+      const ngay = $('slDate').value;
+      if (!ngay) { showToast('Vui lòng chọn ngày cạo.', 'warn'); return; }
+      const note = $('slGlobalNote').value.trim();
+      const rows = [];
+      document.querySelectorAll('#batchRowsContainer .batch-row').forEach((row) => {
+        const vn = row.querySelector('[data-field="nuoc"]').value;
+        const vc = row.querySelector('[data-field="chen"]').value;
+        if (vn !== '' || vc !== '') {
+          rows.push({
+            phan_cao_id: Number(row.dataset.phanId),
+            lat_cao: row.querySelector('[data-field="lat"]').value,
+            mu_nuoc: Math.max(0, Number(vn || 0)),
+            mu_chen: Math.max(0, Number(vc || 0)),
+            ghi_chu: note
+          });
+        }
+      });
+      if (!rows.length) {
+        showToast('Bạn chưa nhập số liệu cho phần cạo nào.', 'warn');
+        return;
+      }
+
+      const btn = $('btnSaveBatchSL');
+      btn.disabled = true;
+      btn.textContent = 'Đang lưu...';
+      try {
+        if (state.isDemo) {
+          rows.forEach((item) => {
+            const idx = state.sanLuongs.findIndex((x) => x.ngay === ngay && Number(x.phan_cao_id) === item.phan_cao_id);
+            const rec = {
+              id: idx >= 0 ? state.sanLuongs[idx].id : `demo-sl-${ngay}-${item.phan_cao_id}`,
+              ngay,
+              ...item,
+              nguoi_nhap_ten: state.profile.ho_ten
+            };
+            if (idx >= 0) state.sanLuongs[idx] = rec;
+            else state.sanLuongs.unshift(rec);
+          });
+          state.sanLuongs.sort((a, b) => b.ngay.localeCompare(a.ngay) || a.phan_cao_id - b.phan_cao_id);
+          closeModal();
+          renderActiveTab();
+          showToast(`Đã lưu ${rows.length} phần cạo ngày ${fmtDateVN(ngay)} (Demo).`, 'success');
+          return;
+        }
+
+        markLocalWrite();
+        // Gọi Atomic RPC trong 1 transaction duy nhất trên Supabase
+        const { error } = await state.sb.rpc('cstn_save_san_luong_ngay_batch', {
+          p_ngay: ngay,
+          p_rows: rows,
+          p_replace_day: false
+        });
+        if (error) throw error;
+        markLocalWrite();
+        closeModal();
+        await loadAllData(true);
+        showToast(`Đã lưu trọn gói ${rows.length} phần cạo ngày ${fmtDateVN(ngay)}.`, 'success');
+      } catch (err) {
+        showToast('Lỗi lưu sản lượng: ' + err.message, 'error');
+        btn.disabled = false;
+        btn.textContent = `Lưu phiếu sản lượng (${fmtDateVN(ngay)})`;
+      }
+    }
+
+    // --- FORM NHẬP / SỬA 1 PHẦN LẺ (CÓ BOTTOM SHEET PICKER) ---
+    let singleSLState = { id: null, phanId: 1, lat: 'Lát A' };
+
+    function openSingleSanLuongModal(editId = null) {
+      if (!canEdit()) return;
+      const rec = editId ? state.sanLuongs.find((x) => x.id === editId) : null;
+      const ngay = rec ? rec.ngay : todayISO();
+      singleSLState = {
+        id: rec ? rec.id : null,
+        phanId: rec ? Number(rec.phan_cao_id) : (state.phanCaos[0]?.id || 1),
+        lat: rec ? rec.lat_cao : suggestNextLatForDate(ngay)
+      };
+
+      openModal(`
+        <div class="modal-box narrow">
+          <div class="modal-head">
+            <h3>${rec ? 'Sửa sản lượng 1 phần cạo' : 'Nhập sản lượng 1 phần lẻ'}</h3>
+            <button type="button" class="btn btn-sm" onclick="closeModal()">Đóng</button>
+          </div>
+          <div class="modal-body">
+            <div class="step-block">
+              <div class="step-badge">Bước 1 • Ngày, Lát cạo &amp; Phần cạo</div>
+              <div class="field" style="margin-bottom:10px;">
+                <label>Ngày cạo</label>
+                <input id="sSlDate" class="input" type="date" value="${ngay}" />
+              </div>
+              <div class="field" style="margin-bottom:10px;">
+                <label>Lát cạo</label>
+                <div class="lat-selector" id="singleLatGroup">
+                  <button type="button" class="lat-btn" data-lat="Lát A" onclick="singleSLState.lat='Lát A';setActiveLatButtons('singleLatGroup','Lát A')">Lát A</button>
+                  <button type="button" class="lat-btn" data-lat="Lát B" onclick="singleSLState.lat='Lát B';setActiveLatButtons('singleLatGroup','Lát B')">Lát B</button>
+                  <button type="button" class="lat-btn" data-lat="Lát C" onclick="singleSLState.lat='Lát C';setActiveLatButtons('singleLatGroup','Lát C')">Lát C</button>
+                </div>
+              </div>
+              <div class="field">
+                <label>Phần cạo / Công nhân</label>
+                <button id="sSlPhanBtn" type="button" class="picker-trigger" onclick="openPhanPicker({ includeAll: false, selectedId: singleSLState.phanId, onSelect: (id) => { singleSLState.phanId = Number(id); $('sSlPhanBtn').firstElementChild.textContent = getPhanDisplay(id); } })">
+                  <span>${esc(getPhanDisplay(singleSLState.phanId))}</span><span>▾</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="step-block" style="margin-bottom:0;">
+              <div class="step-badge">Bước 2 • Nhập khối lượng mủ (kg)</div>
+              <div class="form-grid-2">
+                <div class="field">
+                  <label>Mủ nước (kg)</label>
+                  <input id="sSlNuoc" class="input" type="number" step="0.1" min="0" inputmode="decimal" value="${rec ? rec.mu_nuoc : ''}" placeholder="0.0" />
+                </div>
+                <div class="field">
+                  <label>Mủ chén (kg)</label>
+                  <input id="sSlChen" class="input" type="number" step="0.1" min="0" inputmode="decimal" value="${rec ? rec.mu_chen : ''}" placeholder="0.0" />
+                </div>
+              </div>
+              <div class="field" style="margin-top:10px;">
+                <label>Ghi chú</label>
+                <input id="sSlNote" class="input" value="${esc(rec ? rec.ghi_chu : '')}" placeholder="Tùy chọn..." />
+              </div>
+            </div>
+          </div>
+          <div class="modal-foot">
+            <button type="button" class="btn" onclick="closeModal()">Hủy</button>
+            <button id="btnSaveSingleSL" type="button" class="btn btn-green" onclick="submitSingleSanLuong()">Lưu phiếu sản lượng lẻ</button>
+          </div>
+        </div>
+      `);
+      setActiveLatButtons('singleLatGroup', singleSLState.lat);
+    }
+
+    async function submitSingleSanLuong() {
+      const ngay = $('sSlDate').value;
+      const row = {
+        phan_cao_id: singleSLState.phanId,
+        lat_cao: singleSLState.lat,
+        mu_nuoc: Math.max(0, Number($('sSlNuoc').value || 0)),
+        mu_chen: Math.max(0, Number($('sSlChen').value || 0)),
+        ghi_chu: $('sSlNote').value.trim()
+      };
+      if (!ngay) { showToast('Chưa chọn ngày cạo.', 'warn'); return; }
+
+      try {
+        if (state.isDemo) {
+          const idx = state.sanLuongs.findIndex((x) => x.ngay === ngay && Number(x.phan_cao_id) === row.phan_cao_id);
+          const rec = { id: idx >= 0 ? state.sanLuongs[idx].id : `demo-sl-${ngay}-${row.phan_cao_id}`, ngay, ...row, nguoi_nhap_ten: state.profile.ho_ten };
+          if (idx >= 0) state.sanLuongs[idx] = rec;
+          else state.sanLuongs.unshift(rec);
+          closeModal();
+          renderActiveTab();
+          showToast('Đã lưu sản lượng phần cạo (Demo).', 'success');
+          return;
+        }
+        markLocalWrite();
+        const { error } = await state.sb.rpc('cstn_save_san_luong_ngay_batch', {
+          p_ngay: ngay,
+          p_rows: [row],
+          p_replace_day: false
+        });
+        if (error) throw error;
+        markLocalWrite();
+        closeModal();
+        await loadAllData(true);
+        showToast('Đã lưu sản lượng phần cạo.', 'success');
+      } catch (err) {
+        showToast('Lỗi lưu: ' + err.message, 'error');
+      }
+    }
+
+    async function deleteSingleSanLuong(id) {
+      if (!canEdit() || !confirm('Bạn chắc chắn muốn xóa dòng sản lượng này?')) return;
+      if (state.isDemo) {
+        state.sanLuongs = state.sanLuongs.filter((x) => x.id !== id);
+        renderActiveTab();
+        showToast('Đã xóa dòng sản lượng (Demo).', 'info');
+        return;
+      }
+      try {
+        markLocalWrite();
+        const { error } = await state.sb.from('cstn_san_luong_ngay').delete().eq('id', id);
+        if (error) throw error;
+        markLocalWrite();
+        await loadAllData(true);
+        showToast('Đã xóa dòng sản lượng.', 'info');
+      } catch (err) {
+        showToast('Lỗi xóa: ' + err.message, 'error');
+      }
+    }
+
+    async function deleteSanLuongDay(ngay) {
+      if (!canEdit() || !confirm(`Xóa toàn bộ dữ liệu sản lượng của ngày ${fmtDateVN(ngay)}?`)) return;
+      if (state.isDemo) {
+        state.sanLuongs = state.sanLuongs.filter((x) => x.ngay !== ngay);
+        renderActiveTab();
+        showToast(`Đã xóa sản lượng ngày ${fmtDateVN(ngay)} (Demo).`, 'info');
+        return;
+      }
+      try {
+        markLocalWrite();
+        const { error } = await state.sb.rpc('cstn_delete_san_luong_ngay_by_date', { p_ngay: ngay });
+        if (error) throw error;
+        markLocalWrite();
+        await loadAllData(true);
+        showToast(`Đã xóa sản lượng ngày ${fmtDateVN(ngay)}.`, 'info');
+      } catch (err) {
+        showToast('Lỗi xóa ngày: ' + err.message, 'error');
+      }
+    }
+
+    // =========================================================================
+    // FORM 3 BƯỚC: NHẬP ĐO ĐỘ MỦ (DRC %)
+    // =========================================================================
+    let doMuModalState = { id: null, lat: 'Lát A' };
+
+    function openDoMuModal(editId = null) {
+      if (!canEdit()) return;
+      const rec = editId ? state.doMus.find((x) => x.id === editId) : null;
+      const ngay = rec ? rec.ngay : todayISO();
+      const slSameDay = state.sanLuongs.find((r) => r.ngay === ngay);
+      doMuModalState = {
+        id: rec ? rec.id : null,
+        lat: rec ? rec.lat_cao : (slSameDay ? slSameDay.lat_cao : suggestNextLatForDate(ngay))
+      };
+
+      openModal(`
+        <div class="modal-box narrow">
+          <div class="modal-head">
+            <h3>${rec ? 'Sửa phiếu đo độ mủ' : 'Nhập phiếu đo độ mủ (DRC %)'}</h3>
+            <button type="button" class="btn btn-sm" onclick="closeModal()">Đóng</button>
+          </div>
+          <div class="modal-body">
+            <div class="step-block">
+              <div class="step-badge">Bước 1 • Chọn Ngày đo &amp; Lát cạo</div>
+              <div class="field" style="margin-bottom:10px;">
+                <label for="dmDate">Ngày đo độ mủ</label>
+                <input id="dmDate" class="input" type="date" value="${ngay}" onchange="onDoMuDateChange(this.value)" />
+              </div>
+              <div class="field">
+                <label>Lát cạo</label>
+                <div class="lat-selector" id="dmLatGroup">
+                  <button type="button" class="lat-btn" data-lat="Lát A" onclick="setDoMuLat('Lát A')">Lát A</button>
+                  <button type="button" class="lat-btn" data-lat="Lát B" onclick="setDoMuLat('Lát B')">Lát B</button>
+                  <button type="button" class="lat-btn" data-lat="Lát C" onclick="setDoMuLat('Lát C')">Lát C</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="step-block" style="margin-bottom:0;">
+              <div class="step-badge">Bước 2 • Nhập Độ mủ (%) &amp; Ghi chú</div>
+              <div class="field" style="margin-bottom:10px;">
+                <label for="dmValue">Độ mủ đo được (%)</label>
+                <input id="dmValue" class="input" type="number" step="0.1" min="0" max="100" inputmode="decimal" placeholder="Ví dụ: 35.4" value="${rec ? rec.do_mu : ''}" oninput="updateDoMuSummary()" />
+              </div>
+              <div id="dmWarnBox" class="alert-box alert-warn hidden" style="margin-bottom:10px;">
+                Cảnh báo mềm: Độ mủ thường nằm trong khoảng <strong>15% – 55%</strong>. Vui lòng kiểm tra lại kẻo gõ nhầm dấu phẩy!
+              </div>
+              <div class="field">
+                <label for="dmNote">Ghi chú (không bắt buộc)</label>
+                <input id="dmNote" class="input" value="${esc(rec ? rec.ghi_chu : '')}" placeholder="Ví dụ: Đo mẫu mủ bồn buổi trưa..." />
+              </div>
+            </div>
+          </div>
+          <div class="modal-foot">
+            <div id="dmSummaryText" class="summary-pill">Bước 3 • Kiểm tra trước khi lưu</div>
+            <div style="display:flex;gap:8px;">
+              <button type="button" class="btn" onclick="closeModal()">Hủy</button>
+              <button id="btnSaveDoMu" type="button" class="btn btn-amber" onclick="submitDoMu()">Lưu phiếu đo độ mủ (${fmtDateVN(ngay)})</button>
+            </div>
+          </div>
+        </div>
+      `);
+      setActiveLatButtons('dmLatGroup', doMuModalState.lat);
+      updateDoMuSummary();
+    }
+
+    function setDoMuLat(lat) {
+      doMuModalState.lat = lat;
+      setActiveLatButtons('dmLatGroup', lat);
+      updateDoMuSummary();
+    }
+
+    function onDoMuDateChange(ngay) {
+      const sl = state.sanLuongs.find((r) => r.ngay === ngay);
+      if (sl) setDoMuLat(sl.lat_cao);
+      const btn = $('btnSaveDoMu');
+      if (btn) btn.textContent = `Lưu phiếu đo độ mủ (${fmtDateVN(ngay)})`;
+      updateDoMuSummary();
+    }
+
+    function updateDoMuSummary() {
+      const vStr = $('dmValue')?.value;
+      const v = Number(vStr);
+      const warn = $('dmWarnBox');
+      if (warn) {
+        warn.classList.toggle('hidden', !(vStr !== '' && v > 0 && (v < 15 || v > 55)));
+      }
+      const el = $('dmSummaryText');
+      if (el) {
+        el.innerHTML = `Bước 3 • <strong>${esc(doMuModalState.lat)}</strong> • Độ mủ: <strong style="color:var(--amber);">${vStr !== '' ? fmtNum(v, 1) + '%' : 'Chưa nhập'}</strong>`;
+      }
+    }
+
+    async function submitDoMu() {
+      const ngay = $('dmDate').value;
+      const vStr = $('dmValue').value;
+      if (!ngay || vStr === '') {
+        showToast('Vui lòng nhập đầy đủ Ngày và Độ mủ (%).', 'warn');
+        return;
+      }
+      const do_mu = Math.round(Number(vStr) * 100) / 100;
+      if (do_mu < 0 || do_mu > 100) {
+        showToast('Độ mủ phải nằm trong khoảng 0 đến 100%.', 'warn');
+        return;
+      }
+      const payload = {
+        ngay,
+        lat_cao: doMuModalState.lat,
+        do_mu,
+        ghi_chu: $('dmNote').value.trim(),
+        nguoi_nhap_ten: state.profile.ho_ten
+      };
+
+      try {
+        if (state.isDemo) {
+          if (doMuModalState.id) {
+            const idx = state.doMus.findIndex((x) => x.id === doMuModalState.id);
+            if (idx >= 0) state.doMus[idx] = { ...state.doMus[idx], ...payload };
+          } else {
+            const dup = state.doMus.findIndex((x) => x.ngay === ngay && x.lat_cao === payload.lat_cao);
+            if (dup >= 0) state.doMus[dup] = { ...state.doMus[dup], ...payload };
+            else state.doMus.unshift({ id: 'demo-dm-' + Date.now(), ...payload });
+          }
+          state.doMus.sort((a, b) => b.ngay.localeCompare(a.ngay));
+          closeModal();
+          renderActiveTab();
+          showToast(`Đã lưu độ mủ ${fmtNum(do_mu, 1)}% ngày ${fmtDateVN(ngay)} (Demo).`, 'success');
+          return;
+        }
+
+        markLocalWrite();
+        if (doMuModalState.id) {
+          const { error } = await state.sb.from('cstn_do_mu').update({ ...payload, nguoi_nhap_id: state.user?.id || null }).eq('id', doMuModalState.id);
+          if (error) throw error;
+        } else {
+          const { error } = await state.sb.from('cstn_do_mu').upsert({ ...payload, nguoi_nhap_id: state.user?.id || null }, { onConflict: 'ngay,lat_cao' });
+          if (error) throw error;
+        }
+        markLocalWrite();
+        closeModal();
+        await loadAllData(true);
+        showToast(`Đã lưu độ mủ ${fmtNum(do_mu, 1)}% ngày ${fmtDateVN(ngay)}.`, 'success');
+      } catch (err) {
+        showToast('Lỗi lưu độ mủ: ' + err.message, 'error');
+      }
+    }
+
+    async function deleteDoMu(id) {
+      if (!canEdit() || !confirm('Xóa bản ghi đo độ mủ này?')) return;
+      if (state.isDemo) {
+        state.doMus = state.doMus.filter((x) => x.id !== id);
+        renderActiveTab();
+        showToast('Đã xóa độ mủ (Demo).', 'info');
+        return;
+      }
+      try {
+        markLocalWrite();
+        const { error } = await state.sb.from('cstn_do_mu').delete().eq('id', id);
+        if (error) throw error;
+        markLocalWrite();
+        await loadAllData(true);
+        showToast('Đã xóa bản ghi đo độ mủ.', 'info');
+      } catch (err) {
+        showToast('Lỗi xóa: ' + err.message, 'error');
+      }
+    }
+
+    // =========================================================================
+    // BOTTOM SHEET PICKER (TÌM KHÔNG DẤU + GHIM SAO ★)
+    // =========================================================================
+    let activePickerOpts = null;
+
+    function openPhanPicker(opts) {
+      activePickerOpts = opts;
+      renderPhanPickerSheet('');
+    }
+
+    function togglePinPhan(id) {
+      const numId = Number(id);
+      const idx = state.pinnedPhanIds.indexOf(numId);
+      if (idx >= 0) state.pinnedPhanIds.splice(idx, 1);
+      else state.pinnedPhanIds.unshift(numId);
+      localStorage.setItem(APP_SCOPE_KEY + '_pinnedPhan', JSON.stringify(state.pinnedPhanIds));
+      const q = $('sheetSearchInput')?.value || '';
+      renderPhanPickerSheet(q);
+    }
+
+    function renderPhanPickerSheet(query) {
+      const root = $('sheetRoot');
+      const qNorm = removeAccents(query.trim());
+      const list = [...state.phanCaos]
+        .filter((p) => {
+          if (!qNorm) return true;
+          const hay = removeAccents(`${p.id} ${p.ma_phan} ${p.ten_phan} ${p.ten_cong_nhan}`);
+          return hay.includes(qNorm);
+        })
+        .sort((a, b) => {
+          const pa = state.pinnedPhanIds.includes(a.id) ? 0 : 1;
+          const pb = state.pinnedPhanIds.includes(b.id) ? 0 : 1;
+          if (pa !== pb) return pa - pb;
+          return a.id - b.id;
+        });
+
+      const isAlreadyOpen = !!$('sheetSearchInput');
+      if (!isAlreadyOpen) {
+        root.innerHTML = `
+          <div class="sheet-backdrop" onclick="if(event.target===this)closeSheet()">
+            <div class="sheet-box">
+              <div class="sheet-handle"></div>
+              <div class="sheet-head">
+                <div style="display:flex;align-items:center;justify-content:space-between;">
+                  <strong style="font-size:1rem;">Chọn Phần cạo / Công nhân</strong>
+                  <button type="button" class="btn btn-sm" onclick="closeSheet()">Đóng</button>
+                </div>
+                <input id="sheetSearchInput" type="search" class="input" placeholder="Gõ số phần hoặc tên công nhân (không cần dấu)..." oninput="renderPhanPickerSheet(this.value)" />
+              </div>
+              <div id="sheetListContainer" class="sheet-list"></div>
+            </div>
+          </div>
+        `;
+      }
+
+      const listEl = $('sheetListContainer');
+      const sel = activePickerOpts.selectedId;
+      let html = '';
+      if (activePickerOpts.includeAll && !qNorm) {
+        html += `
+          <div class="sheet-row ${sel === 'all' ? 'selected' : ''}">
+            <button type="button" class="sheet-row-main" onclick="selectPhanFromSheet('all')">
+              <strong>Tất cả phần cạo (${state.phanCaos.length} phần)</strong>
+            </button>
+          </div>
+        `;
+      }
+      html += list.map((p) => {
+        const pinned = state.pinnedPhanIds.includes(p.id);
+        const isSel = sel !== 'all' && Number(sel) === Number(p.id);
+        return `
+          <div class="sheet-row ${isSel ? 'selected' : ''}">
+            <button type="button" class="sheet-row-main" onclick="selectPhanFromSheet(${p.id})">
+              <strong style="display:block;">${esc(p.ten_phan)}${p.ten_cong_nhan ? ` — ${esc(p.ten_cong_nhan)}` : ''}</strong>
+              <small style="color:var(--muted);">${esc(p.ma_phan)}${p.so_cay > 0 ? ` • ${fmtNum(p.so_cay, 0)} cây` : ''}</small>
+            </button>
+            <button type="button" class="star-btn ${pinned ? 'pinned' : ''}" title="Ghim lên đầu" onclick="togglePinPhan(${p.id})">${pinned ? '★' : '☆'}</button>
+          </div>
+        `;
+      }).join('');
+
+      if (!list.length) {
+        html = `<div class="empty-state">Không tìm thấy phần cạo hoặc công nhân phù hợp.</div>`;
+      }
+      listEl.innerHTML = html;
+    }
+
+    function selectPhanFromSheet(val) {
+      const cb = activePickerOpts?.onSelect;
+      closeSheet();
+      if (cb) cb(val);
+    }
+
+    function closeSheet() {
+      $('sheetRoot').innerHTML = '';
+      activePickerOpts = null;
+    }
+
+    // =========================================================================
+    // HƯỚNG DẪN NHANH (?) THEO VAI TRÒ & MODAL TÀI KHOẢN
+    // =========================================================================
+    function openHelpModal() {
+      const role = state.profile?.role || 'viewer';
+      let steps = [];
+      if (role === 'admin') {
+        steps = [
+          '<strong>Bước 1 — Thiết lập danh mục:</strong> Vào mục <em>Danh mục &amp; Hệ thống</em> để điền tên công nhân &amp; số cây cho 17 phần cạo và thêm tài khoản nhân viên.',
+          '<strong>Bước 2 — Nhập liệu hằng ngày:</strong> Ngay Trang chủ, bấm nút xanh <em>+ Nhập sản lượng ngày</em> để điền nhanh cả 17 phần cùng lúc (bấm Enter để nhảy dòng) và nút cam <em>+ Nhập độ mủ</em>.',
+          '<strong>Bước 3 — Phân tích biểu đồ:</strong> Vào <em>Báo cáo &amp; Biểu đồ</em>, bấm trực tiếp vào bất kỳ cột Tháng, Lát cạo hay Công nhân nào để lọc chéo toàn bộ số liệu.',
+          '<strong>Bước 4 — Đọc dễ hơn &amp; Xuất báo cáo:</strong> Bấm nút <strong>A+</strong> trên thanh trên cùng nếu muốn phóng to chữ, hoặc vào <em>Báo cáo ngày</em> để tải file Excel.'
+        ];
+      } else if (role === 'editor') {
+        steps = [
+          '<strong>Bước 1 — Nhập sản lượng:</strong> Ngay Trang chủ, bấm nút xanh lớn <em>+ Nhập sản lượng ngày</em>, chọn Ngày &amp; Lát cạo rồi điền Mủ nước, Mủ chén từng phần.',
+          '<strong>Bước 2 — Nhập độ mủ:</strong> Bấm nút cam <em>+ Nhập độ mủ (DRC %)</em>, chọn ngày &amp; gõ độ mủ đo được.',
+          '<strong>Bước 3 — Sửa lại khi gõ nhầm:</strong> Vào mục <em>Sản lượng ngày</em> hoặc <em>Đo độ mủ</em>, bấm <strong>Sửa cả ngày</strong> hoặc <strong>Sửa</strong> từng dòng để điều chỉnh bình thường.',
+          '<strong>Bước 4 — Chữ lớn dễ đọc:</strong> Bấm nút <strong>A+</strong> ở góc trên bên phải nếu cần tăng cỡ chữ trên điện thoại.'
+        ];
+      } else {
+        steps = [
+          '<strong>Bước 1 — Xem nhanh hôm nay:</strong> Trang chủ hiển thị sẵn tổng Mủ nước, Mủ chén, Độ mủ bình quân tháng hiện tại và 7 ngày cạo gần nhất.',
+          '<strong>Bước 2 — Phân tích lọc chéo:</strong> Mở mục <em>Báo cáo &amp; Biểu đồ</em>, chạm vào cột Tháng, Phần cạo hoặc Lát A/B/C để lọc đồng bộ mọi biểu đồ.',
+          '<strong>Bước 3 — Lưu báo cáo:</strong> Bấm <strong>Tải PNG</strong> trên từng biểu đồ hoặc vào <em>Báo cáo ngày</em> bấm <strong>Xuất Excel (.xlsx)</strong>.'
+        ];
+      }
+
+      openModal(`
+        <div class="modal-box narrow">
+          <div class="modal-head">
+            <h3>Hướng dẫn nhanh (${roleLabel(role)})</h3>
+            <button type="button" class="btn btn-sm" onclick="closeModal()">Đóng</button>
+          </div>
+          <div class="modal-body" style="display:flex;flex-direction:column;gap:10px;">
+            ${steps.map((s) => `<div style="padding:10px 12px;border-radius:10px;background:var(--card-soft);font-size:0.9rem;">${s}</div>`).join('')}
+          </div>
+          <div class="modal-foot">
+            <span style="font-size:0.8rem;color:var(--muted);">Phiên bản ${APP_VERSION}</span>
+            <button type="button" class="btn btn-primary" onclick="closeModal()">Đã hiểu</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function openAccountModal() {
+      const p = state.profile || {};
+      openModal(`
+        <div class="modal-box narrow">
+          <div class="modal-head">
+            <h3>Tài khoản của bạn</h3>
+            <button type="button" class="btn btn-sm" onclick="closeModal()">Đóng</button>
+          </div>
+          <div class="modal-body" style="display:flex;flex-direction:column;gap:10px;">
+            <div style="padding:12px;border-radius:11px;background:var(--card-soft);">
+              <div style="font-weight:800;font-size:1.05rem;">${esc(p.ho_ten || 'Người dùng')}</div>
+              <div style="font-size:0.85rem;color:var(--muted);margin-top:2px;">${esc(p.email || '')}</div>
+              <div style="margin-top:8px;"><span class="badge badge-a">${roleLabel(p.role)}</span></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border:1px solid var(--border);border-radius:10px;">
+              <span style="font-size:0.88rem;">Phiên bản ứng dụng: <strong>${APP_VERSION}</strong></span>
+              <button type="button" class="btn btn-sm btn-soft-primary" onclick="forceAppRefresh()">Cập nhật</button>
+            </div>
+            <button type="button" class="btn" onclick="closeModal();switchTab('baocao')">Mở Báo cáo ngày</button>
+          </div>
+          <div class="modal-foot">
+            <button type="button" class="btn" onclick="closeModal()">Đóng</button>
+            <button type="button" class="btn btn-red" onclick="logoutApp()">Đăng xuất</button>
+          </div>
+        </div>
+      `);
+    }
+
+    // =========================================================================
+    // XUẤT & NẠP EXCEL (LAZY-LOAD SHEETJS)
+    // =========================================================================
+    async function exportToExcel() {
+      try {
+        showToast('Đang tải công cụ xuất Excel...', 'info');
+        const XLSX = await loadSheetJS();
+        const wb = XLSX.utils.book_new();
+
+        // Sheet 1: Báo cáo ngày
+        const dailyData = buildDailySummaries().map((d) => ({
+          'Ngày': fmtDateVN(d.ngay),
+          'Lát cạo': d.latsArr.join(', '),
+          'Tổng mủ nước (kg)': Math.round(d.nuoc * 100) / 100,
+          'Tổng mủ chén (kg)': Math.round(d.chen * 100) / 100,
+          'Độ mủ (%)': d.avgDoMu != null ? Math.round(d.avgDoMu * 100) / 100 : '',
+          'Số phần cạo': d.count,
+          'Ghi chú': d.notesArr.join('; ')
+        }));
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(dailyData.length ? dailyData : [{ 'Thông báo': 'Chưa có dữ liệu' }]), 'Bao_Cao_Ngay');
+
+        // Sheet 2: Sản lượng chi tiết
+        const slData = state.sanLuongs.map((r) => ({
+          'Ngày': r.ngay,
+          'Lát cạo': r.lat_cao,
+          'Mã phần': r.phan_cao_id,
+          'Phần cạo / Công nhân': getPhanDisplay(r.phan_cao_id),
+          'Mủ nước (kg)': Number(r.mu_nuoc || 0),
+          'Mủ chén (kg)': Number(r.mu_chen || 0),
+          'Ghi chú': r.ghi_chu || '',
+          'Người nhập': r.nguoi_nhap_ten || ''
+        }));
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(slData.length ? slData : [{ 'Thông báo': 'Chưa có dữ liệu' }]), 'Du_Lieu_Hang_Ngay');
+
+        // Sheet 3: Độ mủ
+        const dmData = state.doMus.map((d) => ({
+          'Ngày': d.ngay,
+          'Lát cạo': d.lat_cao,
+          'Độ mủ (%)': Number(d.do_mu || 0),
+          'Ghi chú': d.ghi_chu || '',
+          'Người nhập': d.nguoi_nhap_ten || ''
+        }));
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(dmData.length ? dmData : [{ 'Thông báo': 'Chưa có dữ liệu' }]), 'Do_Mu');
+
+        // Sheet 4: Danh mục phần cạo
+        const pcData = state.phanCaos.map((p) => ({
+          'ID': p.id,
+          'Mã phần': p.ma_phan,
+          'Tên phần': p.ten_phan,
+          'Tên công nhân': p.ten_cong_nhan,
+          'Số cây': p.so_cay,
+          'Ghi chú': p.ghi_chu
+        }));
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(pcData), 'Danh_Muc_Phan_Cao');
+
+        XLSX.writeFile(wb, `BaoCao_CaoSuTN_${todayISO()}.xlsx`);
+        showToast('Đã xuất file Excel thành công!', 'success');
+      } catch (err) {
+        showToast('Lỗi xuất Excel: ' + err.message, 'error');
+      }
+    }
+
+    function parseExcelDate(val) {
+      if (!val) return null;
+      if (val instanceof Date && !isNaN(val)) {
+        return new Date(val.getTime() - val.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+      }
+      if (typeof val === 'number') {
+        const d = new Date(Math.round((val - 25569) * 86400 * 1000));
+        return isNaN(d) ? null : d.toISOString().slice(0, 10);
+      }
+      const s = String(val).trim();
+      if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+      const m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+      if (m) return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+      return null;
+    }
+
+    async function handleImportExcel(e) {
+      const file = e.target.files?.[0];
+      e.target.value = '';
+      if (!file || !isAdmin()) return;
+
+      try {
+        showToast('Đang đọc và làm sạch file Excel...', 'info');
+        const XLSX = await loadSheetJS();
+        const buf = await file.arrayBuffer();
+        const wb = XLSX.read(buf, { type: 'array', cellDates: true });
+
+        const slSheet = wb.Sheets['Du_Lieu_Hang_Ngay'];
+        const dmSheet = wb.Sheets['Do_Mu'];
+        if (!slSheet && !dmSheet) {
+          showToast('File Excel không có sheet Du_Lieu_Hang_Ngay hoặc Do_Mu.', 'warn');
+          return;
+        }
+
+        // Khử trùng tự động theo (ngay, phan_cao_id)
+        const slDedup = new Map();
+        if (slSheet) {
+          const raw = XLSX.utils.sheet_to_json(slSheet, { defval: '' });
+          raw.forEach((r) => {
+            const ngay = parseExcelDate(r.ngay_nhap || r['Ngày']);
+            const phanId = parseInt(r.phan_cao || r['Mã phần'], 10);
+            const lat = String(r.lat_cao || r['Lát cạo'] || '').trim();
+            if (!ngay || !phanId || !['Lát A', 'Lát B', 'Lát C'].includes(lat)) return;
+            slDedup.set(`${ngay}__${phanId}`, {
+              ngay,
+              lat_cao: lat,
+              phan_cao_id: phanId,
+              mu_nuoc: Math.max(0, Number(r.N ?? r['Mủ nước (kg)'] ?? 0) || 0),
+              mu_chen: Math.max(0, Number(r.C ?? r['Mủ chén (kg)'] ?? 0) || 0),
+              ghi_chu: String(r.ghi_chu || r['Ghi chú'] || '').trim(),
+              nguoi_nhap_ten: String(r.nguoi_nhap || r['Người nhập'] || '').trim()
+            });
+          });
+        }
+
+        const dmDedup = new Map();
+        if (dmSheet) {
+          const raw = XLSX.utils.sheet_to_json(dmSheet, { defval: '' });
+          raw.forEach((r) => {
+            const ngay = parseExcelDate(r.ngay_nhap || r['Ngày']);
+            const lat = String(r.lat_cao || r['Lát cạo'] || '').trim();
+            const val = Number(r.do_mu ?? r['Độ mủ (%)']);
+            if (!ngay || !['Lát A', 'Lát B', 'Lát C'].includes(lat) || !Number.isFinite(val)) return;
+            dmDedup.set(`${ngay}__${lat}`, {
+              ngay,
+              lat_cao: lat,
+              do_mu: Math.max(0, Math.min(100, val)),
+              ghi_chu: String(r.ghi_chu || r['Ghi chú'] || '').trim(),
+              nguoi_nhap_ten: String(r.nguoi_nhap || r['Người nhập'] || '').trim()
+            });
+          });
+        }
+
+        const slRows = Array.from(slDedup.values());
+        const dmRows = Array.from(dmDedup.values());
+        if (!confirm(`Tìm thấy ${slRows.length} dòng sản lượng sạch (đã tự khử trùng) và ${dmRows.length} dòng độ mủ. Tiến hành nạp lên hệ thống?`)) return;
+
+        if (state.isDemo) {
+          state.sanLuongs = slRows.map((x, i) => ({ id: 'imp-sl-' + i, ...x })).sort((a, b) => b.ngay.localeCompare(a.ngay));
+          state.doMus = dmRows.map((x, i) => ({ id: 'imp-dm-' + i, ...x })).sort((a, b) => b.ngay.localeCompare(a.ngay));
+          renderActiveTab();
+          showToast(`Đã nạp ${slRows.length} sản lượng & ${dmRows.length} độ mủ (Demo).`, 'success');
+          return;
+        }
+
+        markLocalWrite();
+        for (let i = 0; i < slRows.length; i += 300) {
+          const chunk = slRows.slice(i, i + 300);
+          const { error } = await state.sb.from('cstn_san_luong_ngay').upsert(chunk, { onConflict: 'ngay,phan_cao_id' });
+          if (error) throw error;
+        }
+        for (let i = 0; i < dmRows.length; i += 300) {
+          const chunk = dmRows.slice(i, i + 300);
+          const { error } = await state.sb.from('cstn_do_mu').upsert(chunk, { onConflict: 'ngay,lat_cao' });
+          if (error) throw error;
+        }
+        markLocalWrite();
+        await loadAllData(true);
+        showToast(`Nạp thành công ${slRows.length} dòng sản lượng & ${dmRows.length} dòng độ mủ!`, 'success');
+      } catch (err) {
+        showToast('Lỗi nạp Excel: ' + err.message, 'error');
+      }
+    }
+
+    // =========================================================================
+    // TIỆN ÍCH VIEW MODE & MODAL
+    // =========================================================================
+    function setViewMode(key, mode) {
+      state['viewMode' + key] = mode;
+      localStorage.setItem(APP_SCOPE_KEY + '_view' + key, mode);
+      renderActiveTab();
+    }
+
+    function toggleMobileFilter(key) {
+      const f = key === 'sl' ? state.slFilter : state.dmFilter;
+      f.expandedMobile = !f.expandedMobile;
+      renderActiveTab();
+    }
+
+    function openModal(innerHTML) {
+      $('modalRoot').innerHTML = `
+        <div class="modal-backdrop" onclick="if(event.target===this)closeModal()">
+          ${innerHTML}
+        </div>
+      `;
+    }
+
+    function closeModal() {
+      $('modalRoot').innerHTML = '';
+    }
+
+    // =========================================================================
+    // KHỞI ĐỘNG ỨNG DỤNG
+    // =========================================================================
+    async function bootstrap() {
+      initAppearance();
+      $('loginForm').addEventListener('submit', handleLogin);
+      $('btnDemoMode').addEventListener('click', startDemoMode);
+      $('btnOpenCfgLogin').addEventListener('click', openConfigModal);
+
+      if (initSupabaseClient()) {
+        const { data } = await state.sb.auth.getSession();
+        if (data?.session?.user) {
+          await enterAuthenticatedApp(data.session.user);
+        }
+      }
+    }
+
+    bootstrap();
+  </script>
+</body>
+</html>
