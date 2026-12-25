@@ -1744,6 +1744,141 @@
 
     .star-btn.pinned { color: #d97706; background: #fef3c7; border-color: #f59e0b; }
 
+    /* ===== USER PERMISSION CARDS & ADD MEMBER MODAL (STYLE QUẢN LÝ XƯỞNG) ===== */
+    .user-perm-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .user-perm-card {
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 14px 15px;
+      background: var(--card);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      border-left: 4px solid var(--primary);
+    }
+
+    .user-perm-card.role-admin  { border-left-color: var(--amber); }
+    .user-perm-card.role-editor { border-left-color: var(--green); }
+    .user-perm-card.role-viewer { border-left-color: var(--blue); }
+    .user-perm-card.is-locked   { opacity: 0.72; border-left-color: var(--red); }
+
+    .user-perm-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .user-perm-title {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .user-perm-email {
+      font-weight: 500;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .user-perm-btns {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .user-perm-fields {
+      display: grid;
+      grid-template-columns: minmax(180px, 1.2fr) minmax(180px, 1fr) auto;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .perm-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .perm-group-label {
+      font-size: 0.79rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .chk-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 14px;
+    }
+
+    .chk-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .chk-item input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      margin: 0;
+    }
+
+    .preset-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .preset-chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card-soft);
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 700;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+
+    .preset-chip:hover {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .preset-chip.active-preset {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .modal-box.member-modal {
+      max-width: 720px;
+    }
+
     /* ===== TOAST & ALERTS ===== */
     .toast-wrap {
       position: fixed;
@@ -1840,7 +1975,9 @@
       /* Thanh công cụ & lọc trên mobile */
       .toolbar { gap: 8px; }
       .toolbar > div { width: 100%; justify-content: space-between; }
-      .form-grid-2, .form-grid-3 { grid-template-columns: 1fr; }
+      .form-grid-2, .form-grid-3, .user-perm-fields { grid-template-columns: 1fr; }
+      .user-perm-btns { width: 100%; }
+      .user-perm-btns .btn { flex: 1; }
       .filter-toggle-mobile { display: inline-flex; }
       .filter-panel.collapsed-mobile { display: none; }
       .filter-panel { grid-template-columns: 1fr; }
@@ -1926,7 +2063,7 @@
       </div>
 
       <div style="margin-top:14px;display:flex;justify-content:space-between;align-items:center;font-size:0.78rem;color:var(--muted);">
-        <span>Phiên bản <strong id="loginVersion">v1.5</strong> • /caosutn/</span>
+        <span>Phiên bản <strong id="loginVersion">v1.6</strong> • /caosutn/</span>
         <button type="button" class="btn btn-sm" onclick="forceAppRefresh()">Cập nhật</button>
       </div>
     </div>
@@ -1998,7 +2135,7 @@
       <footer class="app-footer">
         <span>Quản lý Vườn Cây Cao Su TN • <strong id="footerUserInfo">Nguyễn Văn Duy Nhất</strong></span>
         <div style="display:flex;align-items:center;gap:10px;">
-          <span>Phiên bản <strong id="sidebarVersion">v1.5</strong> • /caosutn/</span>
+          <span>Phiên bản <strong id="sidebarVersion">v1.6</strong> • /caosutn/</span>
           <button type="button" class="btn btn-sm" onclick="forceAppRefresh()">Cập nhật</button>
         </div>
       </footer>
@@ -2016,7 +2153,7 @@
     // =========================================================================
     // CẤU HÌNH CỐ ĐỊNH — ĐIỀN URL & ANON/PUBLISHABLE KEY SUPABASE TẠI ĐÂY
     // =========================================================================
-    const APP_VERSION = 'v1.5';
+    const APP_VERSION = 'v1.6';
     const APP_SCOPE_KEY = 'caosutn_v1';
     const DEFAULT_SUPABASE_URL = ''; // Ví dụ: 'https://xxxxxx.supabase.co'
     const DEFAULT_SUPABASE_KEY = ''; // Ví dụ: 'eyJhbGci...' hoặc 'sb_publishable_...'
@@ -2223,12 +2360,55 @@
       return 'Người xem';
     }
 
-    function canEdit() {
-      return state.profile && (state.profile.role === 'admin' || state.profile.role === 'editor');
-    }
-
     function isAdmin() {
       return state.profile && state.profile.role === 'admin';
+    }
+
+    function canEdit() {
+      if (!state.profile) return false;
+      if (state.profile.role === 'admin') return true;
+      return state.profile.role === 'editor' && state.profile.can_edit !== false;
+    }
+
+    function canDelete() {
+      if (!state.profile) return false;
+      if (state.profile.role === 'admin') return true;
+      return state.profile.role === 'editor' && state.profile.can_delete !== false;
+    }
+
+    function canExport() {
+      if (!state.profile) return false;
+      if (state.profile.role === 'admin') return true;
+      return state.profile.can_export !== false;
+    }
+
+    function getAllowedTabs() {
+      if (!state.profile) return ['home'];
+      if (state.profile.role === 'admin') return ['home', 'sanluong', 'domu', 'baocao', 'bieudo', 'hethong'];
+      const arr = Array.isArray(state.profile.allowed_tabs) && state.profile.allowed_tabs.length
+        ? state.profile.allowed_tabs
+        : (state.profile.role === 'editor' ? ['home', 'sanluong', 'domu', 'baocao', 'bieudo'] : ['home', 'baocao', 'bieudo']);
+      return arr;
+    }
+
+    function isTabAllowed(tabId) {
+      return getAllowedTabs().includes(tabId);
+    }
+
+    function getFirstAllowedTab() {
+      const tabs = getAllowedTabs();
+      return tabs[0] || 'home';
+    }
+
+    function getAllowedLats() {
+      const allLats = ['Lát A', 'Lát B', 'Lát C'];
+      if (!state.profile || state.profile.role === 'admin') return allLats;
+      const arr = Array.isArray(state.profile.allowed_lats) && state.profile.allowed_lats.length
+        ? state.profile.allowed_lats
+        : ['all'];
+      if (arr.includes('all')) return allLats;
+      const filtered = allLats.filter((l) => arr.includes(l));
+      return filtered.length ? filtered : allLats;
     }
 
     function getPhanMap() {
@@ -2454,7 +2634,7 @@
       buildNavigation();
       await loadAllData();
       setupRealtime();
-      switchTab('home');
+      switchTab(getFirstAllowedTab());
     }
 
     async function logoutApp() {
@@ -2514,10 +2694,10 @@
       ];
 
       state.usersList = [
-        { id: 'u1', email: 'quanlycongviecbm@gmail.com', ho_ten: 'Nguyễn Văn Duy Nhất', role: 'admin', is_active: true, ghi_chu: 'Quản trị viên' },
-        { id: 'u2', email: 'thuyle@caosutn.vn', ho_ten: 'Hoàng Thùy Lê', role: 'editor', is_active: true, ghi_chu: 'Nhập liệu sản lượng' },
-        { id: 'u3', email: 'haidang@caosutn.vn', ho_ten: 'Nguyễn Hải Đăng', role: 'editor', is_active: true, ghi_chu: 'Nhập liệu sản lượng' },
-        { id: 'u4', email: 'giamdoc@caosutn.vn', ho_ten: 'Ban Quản Lý Vườn', role: 'viewer', is_active: true, ghi_chu: 'Chỉ xem báo cáo & biểu đồ' }
+        { id: 'u1', email: 'quanlycongviecbm@gmail.com', ho_ten: 'Nguyễn Văn Duy Nhất', role: 'admin', is_active: true, allowed_tabs: ['home','sanluong','domu','baocao','bieudo','hethong'], allowed_lats: ['all'], can_edit: true, can_delete: true, can_export: true, ghi_chu: 'Quản trị viên' },
+        { id: 'u2', email: 'thuyle@caosutn.vn', ho_ten: 'Hoàng Thùy Lê', role: 'editor', is_active: true, allowed_tabs: ['home','sanluong','domu','baocao','bieudo'], allowed_lats: ['all'], can_edit: true, can_delete: true, can_export: true, ghi_chu: 'Cộng tác viên nhập liệu' },
+        { id: 'u3', email: 'haidang@caosutn.vn', ho_ten: 'Nguyễn Hải Đăng', role: 'editor', is_active: true, allowed_tabs: ['home','sanluong','domu'], allowed_lats: ['Lát A','Lát B'], can_edit: true, can_delete: false, can_export: false, ghi_chu: 'Cộng tác viên (không xóa)' },
+        { id: 'u4', email: 'giamdoc@caosutn.vn', ho_ten: 'Ban Quản Lý Vườn', role: 'viewer', is_active: true, allowed_tabs: ['home','baocao','bieudo'], allowed_lats: ['all'], can_edit: false, can_delete: false, can_export: true, ghi_chu: 'Người xem báo cáo & biểu đồ' }
       ];
 
       // Tạo 45 ngày dữ liệu mẫu (3 tháng gần nhất)
@@ -2645,7 +2825,9 @@
     ];
 
     function buildNavigation() {
-      const desktopHTML = NAV_ITEMS.map((item) => `
+      const allowed = getAllowedTabs();
+      const visibleNav = NAV_ITEMS.filter((item) => allowed.includes(item.id));
+      const desktopHTML = visibleNav.map((item) => `
         <button type="button" class="tnav-btn ${state.activeTab === item.id ? 'active' : ''}" data-tab="${item.id}" onclick="switchTab('${item.id}')">
           ${item.icon}<span>${item.label}</span>
         </button>
@@ -2664,9 +2846,11 @@
         fUser.textContent = `${state.profile.ho_ten} (${roleLabel(state.profile.role)})`;
       }
 
-      // Bottom Nav 5 mục chính trên điện thoại
-      const mobileTabs = ['home', 'sanluong', 'domu', 'bieudo', 'hethong'];
+      // Bottom Nav tối đa 5 mục được cấp quyền trên điện thoại
+      const prefMobile = ['home', 'sanluong', 'domu', 'bieudo', 'hethong', 'baocao'];
+      const mobileTabs = prefMobile.filter((id) => allowed.includes(id)).slice(0, 5);
       const bNav = $('bottomNav');
+      bNav.style.gridTemplateColumns = `repeat(${Math.max(1, mobileTabs.length)}, 1fr)`;
       bNav.innerHTML = mobileTabs.map((id) => {
         const item = NAV_ITEMS.find((x) => x.id === id);
         return `
@@ -2678,6 +2862,9 @@
     }
 
     function switchTab(tabId) {
+      if (!isTabAllowed(tabId)) {
+        tabId = getFirstAllowedTab();
+      }
       state.activeTab = tabId;
       document.querySelectorAll('.view-section').forEach((s) => s.classList.add('hidden'));
       const target = $('view-' + tabId);
@@ -3030,7 +3217,7 @@
                 <button type="button" class="seg-btn ${state.viewModeSL === 'card' ? 'active' : ''}" onclick="setViewMode('SL','card')">Thẻ</button>
                 <button type="button" class="seg-btn ${state.viewModeSL === 'table' ? 'active' : ''}" onclick="setViewMode('SL','table')">Bảng</button>
               </div>
-              <button type="button" class="btn btn-sm btn-soft-primary" onclick="exportToExcel()">Xuất Excel</button>
+              ${canExport() ? `<button type="button" class="btn btn-sm btn-soft-primary" onclick="exportToExcel()">Xuất Excel</button>` : ''}
             </div>
           </div>
 
@@ -3106,7 +3293,7 @@
                     <span>Mủ chén: <strong style="color:var(--amber);">${fmtNum(dChen, 1)} kg</strong></span>
                     ${canEdit() ? `
                       <button type="button" class="btn btn-sm btn-soft-primary" onclick="openSanLuongModal('${ngay}')">Sửa cả ngày</button>
-                      <button type="button" class="btn btn-sm btn-soft-red" onclick="deleteSanLuongDay('${ngay}')">Xóa ngày</button>
+                      ${canDelete() ? `<button type="button" class="btn btn-sm btn-soft-red" onclick="deleteSanLuongDay('${ngay}')">Xóa ngày</button>` : ''}
                     ` : ''}
                   </div>
                 </div>
@@ -3139,7 +3326,7 @@
                             ${canEdit() ? `
                               <div style="display:flex;gap:5px;flex-shrink:0;">
                                 <button type="button" class="btn btn-sm" onclick="openSingleSanLuongModal('${r.id}')">Sửa</button>
-                                <button type="button" class="btn btn-sm btn-soft-red" onclick="deleteSingleSanLuong('${r.id}')">Xóa</button>
+                                ${canDelete() ? `<button type="button" class="btn btn-sm btn-soft-red" onclick="deleteSingleSanLuong('${r.id}')">Xóa</button>` : ''}
                               </div>
                             ` : ''}
                           </div>
@@ -3278,7 +3465,7 @@
                       ${canEdit() ? `
                         <div style="display:flex;justify-content:flex-end;gap:6px;">
                           <button type="button" class="btn btn-sm" onclick="openDoMuModal('${r.id}')">Sửa</button>
-                          <button type="button" class="btn btn-sm btn-soft-red" onclick="deleteDoMu('${r.id}')">Xóa</button>
+                          ${canDelete() ? `<button type="button" class="btn btn-sm btn-soft-red" onclick="deleteDoMu('${r.id}')">Xóa</button>` : ''}
                         </div>
                       ` : ''}
                     </div>
@@ -3312,7 +3499,7 @@
                           ${canEdit() ? `
                             <td class="num">
                               <button type="button" class="btn btn-sm" onclick="openDoMuModal('${r.id}')">Sửa</button>
-                              <button type="button" class="btn btn-sm btn-soft-red" onclick="deleteDoMu('${r.id}')">Xóa</button>
+                              ${canDelete() ? `<button type="button" class="btn btn-sm btn-soft-red" onclick="deleteDoMu('${r.id}')">Xóa</button>` : ''}
                             </td>
                           ` : ''}
                         </tr>
@@ -3364,7 +3551,7 @@
                 <button type="button" class="seg-btn ${state.viewModeBC === 'card' ? 'active' : ''}" onclick="setViewMode('BC','card')">Thẻ</button>
                 <button type="button" class="seg-btn ${state.viewModeBC === 'table' ? 'active' : ''}" onclick="setViewMode('BC','table')">Bảng</button>
               </div>
-              <button type="button" class="btn btn-primary btn-sm" onclick="exportToExcel()">Xuất Excel (.xlsx)</button>
+              ${canExport() ? `<button type="button" class="btn btn-primary btn-sm" onclick="exportToExcel()">Xuất Excel (.xlsx)</button>` : ''}
             </div>
           </div>
 
@@ -3805,7 +3992,7 @@
               <h3 class="section-title">Bảng điều khiển Phân tích &amp; Biểu đồ</h3>
               <div class="chart-sub-hint">Chạm vào bất kỳ cột, lát cạo, vòng tròn hoặc tên phần cạo để lọc chéo đồng bộ toàn bộ biểu đồ</div>
             </div>
-            <button type="button" class="btn btn-sm btn-primary" onclick="exportToExcel()">Xuất Excel (.xlsx)</button>
+            ${canExport() ? `<button type="button" class="btn btn-sm btn-primary" onclick="exportToExcel()">Xuất Excel (.xlsx)</button>` : ''}
           </div>
 
           <div class="filter-panel" style="margin-bottom:10px;">
@@ -4910,70 +5097,233 @@
       }
     }
 
+    // =========================================================================
+    // QUẢN LÝ NGƯỜI DÙNG & PHÂN QUYỀN (STYLE QUẢN LÝ XƯỞNG — CHỈNH TRỰC TIẾP + MODAL THÊM THÀNH VIÊN)
+    // =========================================================================
+    const PERM_TABS_META = [
+      { id: 'home', label: 'Trang chủ' },
+      { id: 'sanluong', label: 'Sản lượng ngày' },
+      { id: 'domu', label: 'Đo độ mủ' },
+      { id: 'baocao', label: 'Báo cáo ngày' },
+      { id: 'bieudo', label: 'Báo cáo & Biểu đồ' },
+      { id: 'hethong', label: 'Danh mục & Hệ thống' }
+    ];
+
+    const PERM_PRESETS = [
+      {
+        id: 'ctv_full',
+        label: 'Mẫu: Cộng tác viên (Nhập & Sửa)',
+        role: 'editor',
+        tabs: ['home', 'sanluong', 'domu', 'baocao', 'bieudo'],
+        lats: ['all'],
+        can_edit: true,
+        can_delete: true,
+        can_export: true
+      },
+      {
+        id: 'ctv_nodel',
+        label: 'Mẫu: Cộng tác viên (Không xóa)',
+        role: 'editor',
+        tabs: ['home', 'sanluong', 'domu', 'baocao', 'bieudo'],
+        lats: ['all'],
+        can_edit: true,
+        can_delete: false,
+        can_export: true
+      },
+      {
+        id: 'viewer_full',
+        label: 'Mẫu: Người xem (Đầy đủ)',
+        role: 'viewer',
+        tabs: ['home', 'sanluong', 'domu', 'baocao', 'bieudo'],
+        lats: ['all'],
+        can_edit: false,
+        can_delete: false,
+        can_export: true
+      },
+      {
+        id: 'viewer_bi',
+        label: 'Mẫu: Chỉ xem Biểu đồ',
+        role: 'viewer',
+        tabs: ['home', 'bieudo'],
+        lats: ['all'],
+        can_edit: false,
+        can_delete: false,
+        can_export: false
+      },
+      {
+        id: 'admin',
+        label: 'Mẫu: Admin',
+        role: 'admin',
+        tabs: ['home', 'sanluong', 'domu', 'baocao', 'bieudo', 'hethong'],
+        lats: ['all'],
+        can_edit: true,
+        can_delete: true,
+        can_export: true
+      }
+    ];
+
+    function normalizeUserPermRow(u) {
+      const role = u.role || 'viewer';
+      const defaultTabs = role === 'admin'
+        ? ['home', 'sanluong', 'domu', 'baocao', 'bieudo', 'hethong']
+        : (role === 'editor' ? ['home', 'sanluong', 'domu', 'baocao', 'bieudo'] : ['home', 'baocao', 'bieudo']);
+      return {
+        ...u,
+        allowed_tabs: Array.isArray(u.allowed_tabs) && u.allowed_tabs.length ? u.allowed_tabs : defaultTabs,
+        allowed_lats: Array.isArray(u.allowed_lats) && u.allowed_lats.length ? u.allowed_lats : ['all'],
+        can_edit: role === 'admin' ? true : (typeof u.can_edit === 'boolean' ? u.can_edit : role === 'editor'),
+        can_delete: role === 'admin' ? true : (typeof u.can_delete === 'boolean' ? u.can_delete : role === 'editor'),
+        can_export: role === 'admin' ? true : (typeof u.can_export === 'boolean' ? u.can_export : true)
+      };
+    }
+
+    function copyAppLink() {
+      const url = window.location.origin + '/caosutn/';
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(() => {
+          showToast('Đã copy link ứng dụng: ' + url, 'success');
+        }).catch(() => prompt('Copy link ứng dụng:', url));
+      } else {
+        prompt('Copy link ứng dụng:', url);
+      }
+    }
+
+    function syncLatCheckboxes(containerEl, clickedVal) {
+      const allBox = containerEl.querySelector('input[data-lat="all"]');
+      const itemBoxes = Array.from(containerEl.querySelectorAll('input[data-lat]:not([data-lat="all"])'));
+      if (clickedVal === 'all') {
+        if (allBox.checked) {
+          itemBoxes.forEach((b) => { b.checked = false; });
+        } else if (!itemBoxes.some((b) => b.checked)) {
+          allBox.checked = true;
+        }
+      } else {
+        const checkedItems = itemBoxes.filter((b) => b.checked);
+        if (checkedItems.length === 0 || checkedItems.length === itemBoxes.length) {
+          allBox.checked = true;
+          itemBoxes.forEach((b) => { b.checked = false; });
+        } else {
+          allBox.checked = false;
+        }
+      }
+    }
+
+    function readLatCheckboxes(containerEl) {
+      const allBox = containerEl.querySelector('input[data-lat="all"]');
+      if (allBox && allBox.checked) return ['all'];
+      const picked = Array.from(containerEl.querySelectorAll('input[data-lat]:not([data-lat="all"]):checked')).map((b) => b.dataset.lat);
+      return picked.length ? picked : ['all'];
+    }
+
+    function readTabCheckboxes(containerEl) {
+      const picked = Array.from(containerEl.querySelectorAll('input[data-perm-tab]:checked')).map((b) => b.dataset.permTab);
+      return picked.length ? picked : ['home'];
+    }
+
     function renderUsersManager() {
       const box = $('sysBody');
       const myEmail = (state.profile?.email || '').toLowerCase();
+      const users = state.usersList.map(normalizeUserPermRow);
+
       box.innerHTML = `
         <div class="card">
           <div class="section-head">
             <div>
-              <h3 class="section-title">Quản lý Người dùng &amp; Phân quyền <span class="count-pill">${state.usersList.length}</span></h3>
-              <div style="font-size:0.82rem;color:var(--muted);margin-top:3px;">Tạo trực tiếp tài khoản Email + Mật khẩu cho <strong>Cộng tác viên</strong> và <strong>Người xem</strong> ngay trên app mà không làm đăng xuất Quản trị viên.</div>
+              <h3 class="section-title">Quản lý Người dùng &amp; Phân quyền (Admin) <span class="count-pill">${users.length}</span></h3>
+              <div style="font-size:0.82rem;color:var(--muted);margin-top:3px;line-height:1.45;">
+                Mỗi tài khoản có thể giới hạn theo <strong>Vai trò</strong> (Quản trị viên / Cộng tác viên / Người xem), <strong>Lát cạo</strong> (Lát A / B / C), <strong>Các mục hiển thị trên App</strong> và quyền <strong>Tạo-Sửa / Xóa / Xuất Excel</strong> — bảo mật chặt ở cả giao diện lẫn máy chủ Supabase (RLS).
+              </div>
             </div>
-            <button type="button" class="btn btn-green btn-sm" onclick="openUserModal()">+ Tạo tài khoản mới</button>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary btn-sm" onclick="openAddMemberModal()">+ Thêm thành viên mới</button>
+              <button type="button" class="btn btn-sm" onclick="copyAppLink()">🔗 Copy link ứng dụng</button>
+              <button type="button" class="btn btn-sm" onclick="loadAllData(false)">Tải lại danh sách</button>
+            </div>
           </div>
 
-          <div class="table-wrap desktop-only-table">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th class="sticky-col">Họ và tên</th>
-                  <th>Email</th>
-                  <th>Vai trò</th>
-                  <th>Trạng thái</th>
-                  <th>Ghi chú</th>
-                  <th class="num">Thao tác</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${state.usersList.map((u) => {
-                  const isSelf = (u.email || '').toLowerCase() === myEmail;
-                  return `
-                    <tr>
-                      <td class="sticky-col"><strong>${esc(u.ho_ten)}</strong>${isSelf ? ' <span class="badge badge-muted">Bạn</span>' : ''}</td>
-                      <td>${esc(u.email)}</td>
-                      <td><span class="badge ${u.role === 'admin' ? 'badge-c' : (u.role === 'editor' ? 'badge-a' : 'badge-b')}">${roleLabel(u.role)}</span></td>
-                      <td><span class="badge ${u.is_active ? 'badge-a' : 'badge-warn'}">${u.is_active ? 'Hoạt động' : 'Đã khóa'}</span></td>
-                      <td>${esc(u.ghi_chu || '—')}</td>
-                      <td class="num">
-                        <button type="button" class="btn btn-sm" onclick="openUserModal('${u.id}')">Sửa</button>
-                        ${!isSelf ? `<button type="button" class="btn btn-sm btn-soft-red" onclick="deleteUserPermission('${u.id}')">Thu hồi</button>` : ''}
-                      </td>
-                    </tr>
-                  `;
-                }).join('')}
-              </tbody>
-            </table>
-          </div>
-
-          <div class="mobile-only-cards">
-            ${state.usersList.map((u) => {
+          <div class="user-perm-list">
+            ${users.map((u) => {
               const isSelf = (u.email || '').toLowerCase() === myEmail;
+              const isAllLats = u.allowed_lats.includes('all');
+              const cardCls = `user-perm-card role-${u.role}${u.is_active ? '' : ' is-locked'}`;
               return `
-                <div class="item-card" style="border-left:4px solid ${u.role === 'admin' ? 'var(--amber)' : (u.role === 'editor' ? 'var(--green)' : 'var(--blue)')};">
-                  <div class="item-card-top">
-                    <div style="min-width:0;">
-                      <strong style="display:block;">${esc(u.ho_ten)}${isSelf ? ' (Bạn)' : ''}</strong>
-                      <small style="color:var(--muted);display:block;word-break:break-all;">${esc(u.email)}</small>
-                      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">
-                        <span class="badge ${u.role === 'admin' ? 'badge-c' : (u.role === 'editor' ? 'badge-a' : 'badge-b')}">${roleLabel(u.role)}</span>
-                        <span class="badge ${u.is_active ? 'badge-a' : 'badge-warn'}">${u.is_active ? 'Hoạt động' : 'Đã khóa'}</span>
-                      </div>
-                      ${u.ghi_chu ? `<div style="font-size:0.78rem;color:var(--muted);margin-top:4px;">📝 ${esc(u.ghi_chu)}</div>` : ''}
+                <div class="${cardCls}" id="ucard-${esc(u.id)}">
+                  <div class="user-perm-head">
+                    <div class="user-perm-title">
+                      <span>${esc(u.ho_ten)}</span>
+                      <span class="user-perm-email">(${esc(u.email)})</span>
+                      <span class="badge ${u.role === 'admin' ? 'badge-c' : (u.role === 'editor' ? 'badge-a' : 'badge-b')}">${roleLabel(u.role)}</span>
+                      ${isSelf ? '<span class="badge badge-muted">Bạn</span>' : ''}
+                      ${!u.is_active ? '<span class="badge badge-warn">Đã khóa</span>' : ''}
                     </div>
-                    <div style="display:flex;flex-direction:column;gap:5px;flex-shrink:0;">
-                      <button type="button" class="btn btn-sm btn-soft-primary" onclick="openUserModal('${u.id}')">Sửa</button>
-                      ${!isSelf ? `<button type="button" class="btn btn-sm btn-soft-red" onclick="deleteUserPermission('${u.id}')">Thu hồi</button>` : ''}
+                    <div class="user-perm-btns">
+                      <button type="button" class="btn btn-sm btn-primary" onclick="saveInlineUserCard('${esc(u.id)}')">Lưu quyền</button>
+                      <button type="button" class="btn btn-sm btn-soft-blue" onclick="openChangePasswordModal('${esc(u.email)}', '${esc(u.ho_ten)}')">Đổi MK</button>
+                      ${!isSelf ? `<button type="button" class="btn btn-sm btn-red" onclick="deleteUserPermission('${esc(u.id)}')">Xóa</button>` : ''}
+                    </div>
+                  </div>
+
+                  <div class="user-perm-fields">
+                    <div class="field">
+                      <label>Tên hiển thị</label>
+                      <input type="text" class="input" data-u-name value="${esc(u.ho_ten)}" placeholder="Tên hiển thị..." />
+                    </div>
+                    <div class="field">
+                      <label>Vai trò</label>
+                      <select class="select" data-u-role ${isSelf ? 'disabled' : ''} onchange="onInlineRoleChange('${esc(u.id)}', this.value)">
+                        <option value="editor" ${u.role === 'editor' ? 'selected' : ''}>Cộng tác viên (Nhập liệu)</option>
+                        <option value="viewer" ${u.role === 'viewer' ? 'selected' : ''}>Người xem (Chỉ xem &amp; Phân tích)</option>
+                        <option value="admin" ${u.role === 'admin' ? 'selected' : ''}>Quản trị viên (Toàn quyền)</option>
+                      </select>
+                    </div>
+                    <label class="chk-item" style="padding-top:18px;">
+                      <input type="checkbox" data-u-active ${u.is_active ? 'checked' : ''} ${isSelf ? 'disabled' : ''} />
+                      <span>Đang hoạt động</span>
+                    </label>
+                  </div>
+
+                  <div class="perm-group" data-lat-group>
+                    <div class="perm-group-label">Lát cạo được phép xem / thao tác:</div>
+                    <div class="chk-row">
+                      <label class="chk-item">
+                        <input type="checkbox" data-lat="all" ${isAllLats ? 'checked' : ''} ${u.role === 'admin' ? 'disabled' : ''} onchange="syncLatCheckboxes(this.closest('[data-lat-group]'), 'all')" />
+                        <span>Tất cả lát</span>
+                      </label>
+                      ${['Lát A', 'Lát B', 'Lát C'].map((l) => `
+                        <label class="chk-item">
+                          <input type="checkbox" data-lat="${l}" ${!isAllLats && u.allowed_lats.includes(l) ? 'checked' : ''} ${u.role === 'admin' ? 'disabled' : ''} onchange="syncLatCheckboxes(this.closest('[data-lat-group]'), '${l}')" />
+                          <span>${l}</span>
+                        </label>
+                      `).join('')}
+                    </div>
+                  </div>
+
+                  <div class="perm-group">
+                    <div class="perm-group-label">Các mục hiển thị trên App:</div>
+                    <div class="chk-row">
+                      ${PERM_TABS_META.map((t) => `
+                        <label class="chk-item">
+                          <input type="checkbox" data-perm-tab="${t.id}" ${u.allowed_tabs.includes(t.id) ? 'checked' : ''} ${u.role === 'admin' ? 'disabled' : ''} />
+                          <span>${t.label}</span>
+                        </label>
+                      `).join('')}
+                    </div>
+                  </div>
+
+                  <div class="perm-group" style="padding-top:6px;border-top:1px dashed var(--border);">
+                    <div class="chk-row">
+                      <label class="chk-item">
+                        <input type="checkbox" data-u-edit ${u.can_edit ? 'checked' : ''} ${u.role !== 'editor' ? 'disabled' : ''} />
+                        <span>Cho tạo / sửa sản lượng &amp; độ mủ</span>
+                      </label>
+                      <label class="chk-item">
+                        <input type="checkbox" data-u-delete ${u.can_delete ? 'checked' : ''} ${u.role !== 'editor' ? 'disabled' : ''} />
+                        <span>Cho xóa dữ liệu</span>
+                      </label>
+                      <label class="chk-item">
+                        <input type="checkbox" data-u-export ${u.can_export ? 'checked' : ''} ${u.role === 'admin' ? 'disabled' : ''} />
+                        <span>Cho xuất Excel</span>
+                      </label>
                     </div>
                   </div>
                 </div>
@@ -4984,106 +5334,293 @@
       `;
     }
 
-    function genRandomPass() {
-      const chars = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-      let s = 'Cs@';
-      for (let i = 0; i < 6; i++) s += chars[Math.floor(Math.random() * chars.length)];
-      const inp = $('uPass');
-      if (inp) {
-        inp.type = 'text';
-        inp.value = s;
+    function onInlineRoleChange(uid, newRole) {
+      const card = $('ucard-' + uid);
+      if (!card) return;
+      const preset = newRole === 'admin'
+        ? PERM_PRESETS.find((p) => p.id === 'admin')
+        : (newRole === 'editor' ? PERM_PRESETS.find((p) => p.id === 'ctv_full') : PERM_PRESETS.find((p) => p.id === 'viewer_full'));
+      if (!preset) return;
+
+      const isAdm = newRole === 'admin';
+      const isEd = newRole === 'editor';
+      card.querySelectorAll('input[data-lat]').forEach((b) => {
+        b.disabled = isAdm;
+        b.checked = b.dataset.lat === 'all';
+      });
+      card.querySelectorAll('input[data-perm-tab]').forEach((b) => {
+        b.disabled = isAdm;
+        b.checked = preset.tabs.includes(b.dataset.permTab);
+      });
+      const edBox = card.querySelector('input[data-u-edit]');
+      const delBox = card.querySelector('input[data-u-delete]');
+      const expBox = card.querySelector('input[data-u-export]');
+      if (edBox) { edBox.checked = preset.can_edit; edBox.disabled = !isEd; }
+      if (delBox) { delBox.checked = preset.can_delete; delBox.disabled = !isEd; }
+      if (expBox) { expBox.checked = preset.can_export; expBox.disabled = isAdm; }
+    }
+
+    async function saveInlineUserCard(uid) {
+      const card = $('ucard-' + uid);
+      const u = state.usersList.find((x) => x.id === uid);
+      if (!card || !u) return;
+
+      const ho_ten = card.querySelector('[data-u-name]').value.trim();
+      const role = card.querySelector('[data-u-role]').value;
+      const is_active = card.querySelector('[data-u-active]').checked;
+      const allowed_lats = role === 'admin' ? ['all'] : readLatCheckboxes(card);
+      const allowed_tabs = role === 'admin' ? PERM_TABS_META.map((t) => t.id) : readTabCheckboxes(card);
+      const can_edit = role === 'admin' ? true : (role === 'editor' && card.querySelector('[data-u-edit]').checked);
+      const can_delete = role === 'admin' ? true : (role === 'editor' && card.querySelector('[data-u-delete]').checked);
+      const can_export = role === 'admin' ? true : card.querySelector('[data-u-export]').checked;
+
+      if (!ho_ten) {
+        showToast('Tên hiển thị không được để trống.', 'warn');
+        return;
+      }
+
+      const payload = { ho_ten, role, is_active, allowed_tabs, allowed_lats, can_edit, can_delete, can_export };
+
+      if (state.isDemo) {
+        const idx = state.usersList.findIndex((x) => x.id === uid);
+        if (idx >= 0) state.usersList[idx] = { ...state.usersList[idx], ...payload };
+        renderUsersManager();
+        showToast(`Đã lưu quyền cho ${ho_ten} (Demo).`, 'success');
+        return;
+      }
+
+      try {
+        const { error } = await state.sb.from('cstn_user_permissions').update(payload).eq('id', uid);
+        if (error) {
+          if (String(error.message || '').includes('column') && String(error.message || '').includes('does not exist')) {
+            throw new Error('Cần chạy file SQL nâng cấp (upgrade_phan_quyen_v1.6.sql) trong Supabase SQL Editor trước để lưu phân quyền chi tiết.');
+          }
+          throw error;
+        }
+        await loadAllData(true);
+        showToast(`Đã lưu phân quyền cho ${ho_ten}.`, 'success');
+      } catch (err) {
+        showToast('Lỗi lưu quyền: ' + err.message, 'error');
       }
     }
 
-    function toggleUserPassVis() {
-      const inp = $('uPass');
-      if (!inp) return;
-      inp.type = inp.type === 'password' ? 'text' : 'password';
-    }
-
-    function toggleCreateAuthBox() {
-      const checked = $('uCreateAuth')?.checked;
-      const box = $('uPassWrap');
-      if (box) box.classList.toggle('hidden', !checked);
-    }
-
-    function openUserModal(editId = null) {
-      const u = editId ? state.usersList.find((x) => x.id === editId) : null;
-      const isSelf = u && (u.email || '').toLowerCase() === (state.profile?.email || '').toLowerCase();
+    // ===== MODAL "+ THÊM THÀNH VIÊN MỚI" (ĐÚNG GIAO DIỆN QUẢN LÝ XƯỞNG) =====
+    function openAddMemberModal() {
       openModal(`
-        <div class="modal-box narrow">
+        <div class="modal-box member-modal">
           <div class="modal-head">
-            <h3>${u ? 'Chỉnh sửa phân quyền' : 'Tạo tài khoản &amp; Cấp quyền mới'}</h3>
+            <h3>+ Thêm thành viên mới</h3>
             <button type="button" class="btn btn-sm" onclick="closeModal()">Đóng</button>
           </div>
-          <div class="modal-body" style="display:flex;flex-direction:column;gap:12px;">
-            <div class="field">
-              <label for="uEmail">Email đăng nhập</label>
-              <input id="uEmail" class="input" type="email" value="${esc(u ? u.email : '')}" ${u ? 'disabled' : ''} placeholder="congtacvien@gmail.com" />
+          <div class="modal-body" id="addMemberBody" style="display:flex;flex-direction:column;gap:14px;">
+            <!-- Các nút Mẫu phân quyền 1 chạm -->
+            <div class="preset-chips" id="addPresetRow">
+              ${PERM_PRESETS.map((p, idx) => `
+                <button type="button" class="preset-chip ${idx === 0 ? 'active-preset' : ''}" data-preset="${p.id}" onclick="applyAddMemberPreset('${p.id}')">${p.label}</button>
+              `).join('')}
             </div>
-            <div class="field">
-              <label for="uName">Họ và tên hiển thị</label>
-              <input id="uName" class="input" value="${esc(u ? u.ho_ten : '')}" placeholder="Nguyễn Văn A" />
-            </div>
-            ${!u ? `
-              <div style="padding:10px 12px;border-radius:10px;background:var(--card-soft);border:1px solid var(--border);display:flex;flex-direction:column;gap:9px;">
-                <label style="display:flex;align-items:center;gap:8px;font-weight:700;font-size:0.88rem;cursor:pointer;">
-                  <input id="uCreateAuth" type="checkbox" checked onchange="toggleCreateAuthBox()" />
-                  Tạo luôn tài khoản đăng nhập mới trên app
-                </label>
-                <div id="uPassWrap" class="field">
-                  <label for="uPass">Mật khẩu khởi tạo (tối thiểu 6 ký tự)</label>
-                  <div style="display:flex;gap:6px;">
-                    <input id="uPass" class="input" type="text" autocomplete="new-password" placeholder="Nhập mật khẩu cho người dùng..." />
-                    <button type="button" class="btn btn-sm" title="Ẩn/hiện mật khẩu" onclick="toggleUserPassVis()">👁️</button>
-                    <button type="button" class="btn btn-sm btn-soft-primary" onclick="genRandomPass()">Tạo nhanh</button>
-                  </div>
-                  <small style="color:var(--muted);font-size:0.76rem;">Nếu email này đã tạo sẵn từ app khác (vd: DATA_VUON_CAY), bỏ tích ô trên để cấp quyền luôn bằng mật khẩu cũ.</small>
+
+            <!-- Hàng 3 cột: Email * | Mật khẩu * | Tên hiển thị -->
+            <div class="form-grid-3">
+              <div class="field">
+                <label for="mEmail">Email đăng nhập *</label>
+                <input id="mEmail" class="input" type="email" autocomplete="off" placeholder="VD: ctv1@caosutn.vn" />
+              </div>
+              <div class="field">
+                <label for="mPass">Mật khẩu * (≥ 6 ký tự)</label>
+                <div style="display:flex;gap:5px;">
+                  <input id="mPass" class="input" type="text" autocomplete="new-password" placeholder="VD: 123456" />
+                  <button type="button" class="btn btn-sm" title="Tạo mật khẩu ngẫu nhiên" onclick="genMemberPass()">🎲</button>
                 </div>
               </div>
-            ` : `
-              <div style="padding:9px 12px;border-radius:10px;background:var(--card-soft);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-                <span style="font-size:0.82rem;color:var(--text-2);">Người dùng quên mật khẩu?</span>
-                <button type="button" class="btn btn-sm btn-soft-primary" onclick="sendUserResetPassword('${esc(u.email)}')">Gửi email đổi mật khẩu</button>
+              <div class="field">
+                <label for="mName">Tên hiển thị</label>
+                <input id="mName" class="input" type="text" placeholder="VD: Hoàng Thùy Lê" />
               </div>
-            `}
-            <div class="field">
-              <label for="uRole">Vai trò</label>
-              <select id="uRole" class="select" ${isSelf ? 'disabled' : ''}>
-                <option value="editor" ${!u || u.role === 'editor' ? 'selected' : ''}>Cộng tác viên (nhập, sửa, xóa sản lượng &amp; độ mủ)</option>
-                <option value="viewer" ${u && u.role === 'viewer' ? 'selected' : ''}>Người xem (chỉ xem báo cáo, biểu đồ &amp; xuất Excel)</option>
-                <option value="admin" ${u && u.role === 'admin' ? 'selected' : ''}>Quản trị viên (toàn quyền hệ thống)</option>
+            </div>
+
+            <!-- Vai trò -->
+            <div class="field" style="max-width:340px;">
+              <label for="mRole">Vai trò</label>
+              <select id="mRole" class="select" onchange="onAddMemberRoleSelect(this.value)">
+                <option value="editor" selected>Cộng tác viên — nhập, sửa sản lượng &amp; độ mủ</option>
+                <option value="viewer">Người xem — chỉ xem báo cáo &amp; biểu đồ</option>
+                <option value="admin">Quản trị viên — toàn quyền hệ thống</option>
               </select>
             </div>
-            <div class="field">
-              <label for="uNote">Ghi chú</label>
-              <input id="uNote" class="input" value="${esc(u ? u.ghi_chu : '')}" placeholder="Ví dụ: Tổ trưởng nhập liệu / Chủ vườn..." />
+
+            <!-- Lát cạo được phép truy cập -->
+            <div class="perm-group" data-lat-group>
+              <div class="perm-group-label">Lát cạo được phép truy cập:</div>
+              <div class="chk-row">
+                <label class="chk-item">
+                  <input type="checkbox" data-lat="all" checked onchange="syncLatCheckboxes(this.closest('[data-lat-group]'), 'all')" />
+                  <span>Tất cả lát</span>
+                </label>
+                ${['Lát A', 'Lát B', 'Lát C'].map((l) => `
+                  <label class="chk-item">
+                    <input type="checkbox" data-lat="${l}" onchange="syncLatCheckboxes(this.closest('[data-lat-group]'), '${l}')" />
+                    <span>${l}</span>
+                  </label>
+                `).join('')}
+              </div>
             </div>
-            <label style="display:flex;align-items:center;gap:8px;font-weight:600;">
-              <input id="uActive" type="checkbox" ${!u || u.is_active ? 'checked' : ''} ${isSelf ? 'disabled' : ''} /> Cho phép đăng nhập
-            </label>
+
+            <!-- Các mục được phép hiển thị -->
+            <div class="perm-group">
+              <div class="perm-group-label">Các mục được phép hiển thị:</div>
+              <div class="chk-row">
+                ${PERM_TABS_META.map((t) => `
+                  <label class="chk-item">
+                    <input type="checkbox" data-perm-tab="${t.id}" ${t.id !== 'hethong' ? 'checked' : ''} />
+                    <span>${t.label}</span>
+                  </label>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Quyền thao tác -->
+            <div class="perm-group" style="padding-top:8px;border-top:1px solid var(--border);">
+              <div class="chk-row">
+                <label class="chk-item">
+                  <input id="mCanEdit" type="checkbox" checked />
+                  <span>Cho tạo / sửa sản lượng &amp; độ mủ</span>
+                </label>
+                <label class="chk-item">
+                  <input id="mCanDelete" type="checkbox" checked />
+                  <span>Cho xóa dữ liệu</span>
+                </label>
+                <label class="chk-item">
+                  <input id="mCanExport" type="checkbox" checked />
+                  <span>Cho xuất Excel</span>
+                </label>
+              </div>
+            </div>
           </div>
-          <div class="modal-foot">
-            <button type="button" class="btn" onclick="closeModal()">Hủy</button>
-            <button id="btnSaveUserPerm" type="button" class="btn btn-green" onclick="saveUserPermission('${u ? u.id : ''}')">${u ? 'Lưu thay đổi' : 'Tạo tài khoản &amp; Cấp quyền'}</button>
+
+          <div class="modal-foot" style="justify-content:flex-end;">
+            <div style="display:flex;gap:8px;">
+              <button type="button" class="btn" onclick="closeModal()">Hủy</button>
+              <button id="btnCreateMemberSubmit" type="button" class="btn btn-primary" onclick="submitCreateMember()">Tạo tài khoản ngay</button>
+            </div>
           </div>
         </div>
       `);
     }
 
-    async function sendUserResetPassword(email) {
-      if (state.isDemo) {
-        showToast('Chế độ Demo: không gửi email thật.', 'info');
+    function genMemberPass() {
+      const chars = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let s = 'Cs@';
+      for (let i = 0; i < 6; i++) s += chars[Math.floor(Math.random() * chars.length)];
+      const inp = $('mPass');
+      if (inp) inp.value = s;
+    }
+
+    function applyAddMemberPreset(presetId) {
+      const preset = PERM_PRESETS.find((p) => p.id === presetId);
+      const body = $('addMemberBody');
+      if (!preset || !body) return;
+
+      body.querySelectorAll('.preset-chip').forEach((b) => {
+        b.classList.toggle('active-preset', b.dataset.preset === presetId);
+      });
+      $('mRole').value = preset.role;
+
+      const isAdm = preset.role === 'admin';
+      const isEd = preset.role === 'editor';
+      body.querySelectorAll('input[data-lat]').forEach((b) => {
+        b.disabled = isAdm;
+        b.checked = b.dataset.lat === 'all';
+      });
+      body.querySelectorAll('input[data-perm-tab]').forEach((b) => {
+        b.disabled = isAdm;
+        b.checked = preset.tabs.includes(b.dataset.permTab);
+      });
+      $('mCanEdit').checked = preset.can_edit;
+      $('mCanEdit').disabled = !isEd;
+      $('mCanDelete').checked = preset.can_delete;
+      $('mCanDelete').disabled = !isEd;
+      $('mCanExport').checked = preset.can_export;
+      $('mCanExport').disabled = isAdm;
+    }
+
+    function onAddMemberRoleSelect(role) {
+      if (role === 'admin') applyAddMemberPreset('admin');
+      else if (role === 'editor') applyAddMemberPreset('ctv_full');
+      else applyAddMemberPreset('viewer_full');
+    }
+
+    async function submitCreateMember() {
+      const body = $('addMemberBody');
+      const email = $('mEmail').value.trim().toLowerCase();
+      const password = $('mPass').value;
+      const ho_ten = $('mName').value.trim() || email.split('@')[0];
+      const role = $('mRole').value;
+      const allowed_lats = role === 'admin' ? ['all'] : readLatCheckboxes(body);
+      const allowed_tabs = role === 'admin' ? PERM_TABS_META.map((t) => t.id) : readTabCheckboxes(body);
+      const can_edit = role === 'admin' ? true : (role === 'editor' && $('mCanEdit').checked);
+      const can_delete = role === 'admin' ? true : (role === 'editor' && $('mCanDelete').checked);
+      const can_export = role === 'admin' ? true : $('mCanExport').checked;
+
+      if (!email || !email.includes('@')) {
+        showToast('Vui lòng nhập Email đăng nhập hợp lệ.', 'warn');
         return;
       }
-      try {
-        const { error } = await state.sb.auth.resetPasswordForEmail(email, {
-          redirectTo: window.location.origin + '/caosutn/'
+      if (password.length < 6) {
+        showToast('Mật khẩu phải có ít nhất 6 ký tự.', 'warn');
+        return;
+      }
+
+      if (state.isDemo) {
+        if (state.usersList.some((x) => (x.email || '').toLowerCase() === email)) {
+          showToast('Email này đã tồn tại trong danh sách.', 'warn');
+          return;
+        }
+        state.usersList.push({
+          id: 'u-' + Date.now(),
+          email, ho_ten, role, is_active: true,
+          allowed_tabs, allowed_lats, can_edit, can_delete, can_export, ghi_chu: ''
         });
-        if (error) throw error;
-        showToast(`Đã gửi email hướng dẫn đặt lại mật khẩu tới ${email}.`, 'success');
+        renderUsersManager();
+        openAccountCreatedModal({ email, ho_ten, role, password, existedBefore: false });
+        return;
+      }
+
+      const btn = $('btnCreateMemberSubmit');
+      btn.disabled = true;
+      btn.textContent = 'Đang tạo tài khoản...';
+
+      try {
+        const { data, error } = await state.sb.rpc('cstn_admin_create_user', {
+          p_email: email,
+          p_password: password,
+          p_ho_ten: ho_ten,
+          p_role: role,
+          p_allowed_tabs: allowed_tabs,
+          p_allowed_lats: allowed_lats,
+          p_can_edit: can_edit,
+          p_can_delete: can_delete,
+          p_can_export: can_export,
+          p_ghi_chu: ''
+        });
+        if (error) {
+          if (String(error.message || '').includes('cstn_admin_create_user')) {
+            throw new Error('Chưa chạy file upgrade_phan_quyen_v1.6.sql trong Supabase SQL Editor. Hãy chạy 1 lần rồi bấm tạo lại.');
+          }
+          throw error;
+        }
+        await loadAllData(true);
+        openAccountCreatedModal({
+          email,
+          ho_ten,
+          role,
+          password: data?.existed_in_auth ? '' : password,
+          existedBefore: !!data?.existed_in_auth
+        });
       } catch (err) {
-        showToast('Không gửi được email đặt lại mật khẩu: ' + err.message, 'error');
+        showToast('Lỗi tạo tài khoản: ' + (err.message || err), 'error');
+        btn.disabled = false;
+        btn.textContent = 'Tạo tài khoản ngay';
       }
     }
 
@@ -5091,40 +5628,32 @@
       const appUrl = window.location.origin + '/caosutn/';
       const shareLines = [
         'TÀI KHOẢN APP QUẢN LÝ VƯỜN CÂY CAO SU TN',
-        `- Đường dẫn: ${appUrl}`,
+        `- Link đăng nhập: ${appUrl}`,
         `- Họ tên: ${info.ho_ten}`,
         `- Vai trò: ${roleLabel(info.role)}`,
-        `- Email đăng nhập: ${info.email}`,
-        info.password ? `- Mật khẩu: ${info.password}` : '- Mật khẩu: Dùng mật khẩu tài khoản hiện có của bạn'
+        `- Email: ${info.email}`,
+        info.password ? `- Mật khẩu: ${info.password}` : '- Mật khẩu: Dùng mật khẩu tài khoản hiện có trên hệ thống'
       ];
       window.__lastCreatedShareText = shareLines.join('\n');
 
       openModal(`
         <div class="modal-box narrow">
           <div class="modal-head">
-            <h3>✅ Tạo tài khoản thành công</h3>
+            <h3>✅ Đã tạo tài khoản thành công</h3>
             <button type="button" class="btn btn-sm" onclick="closeModal()">Đóng</button>
           </div>
           <div class="modal-body" style="display:flex;flex-direction:column;gap:11px;">
-            <div style="padding:12px 14px;border-radius:11px;background:var(--green-tint);border:1px solid var(--green-border);font-size:0.88rem;line-height:1.6;">
+            <div style="padding:12px 14px;border-radius:11px;background:var(--green-tint);border:1px solid var(--green-border);font-size:0.88rem;line-height:1.65;">
               <div><strong>Họ tên:</strong> ${esc(info.ho_ten)} (${roleLabel(info.role)})</div>
               <div><strong>Email:</strong> <code>${esc(info.email)}</code></div>
-              ${info.password ? `<div><strong>Mật khẩu:</strong> <code>${esc(info.password)}</code></div>` : `<div><strong>Mật khẩu:</strong> Dùng mật khẩu cũ đã có trên hệ thống</div>`}
+              ${info.password ? `<div><strong>Mật khẩu:</strong> <code>${esc(info.password)}</code></div>` : `<div><strong>Mật khẩu:</strong> Giữ nguyên mật khẩu cũ đã có trên Supabase</div>`}
               <div><strong>Link app:</strong> <code>${esc(appUrl)}</code></div>
             </div>
-            ${info.existedBefore ? `
-              <div class="alert-box alert-info" style="margin:0;">
-                Email này đã có tài khoản đăng nhập từ trước trên Supabase — hệ thống đã tự động giữ nguyên mật khẩu cũ và cấp quyền <strong>${roleLabel(info.role)}</strong> vào Cao Su TN.
-              </div>
-            ` : (info.needsEmailConfirm ? `
-              <div class="alert-box alert-warn" style="margin:0;">
-                <strong>Lưu ý xác nhận Email:</strong> Dự án Supabase hiện đang bật chế độ <em>Confirm email</em>. Người dùng cần mở hộp thư <strong>${esc(info.email)}</strong> bấm link xác nhận 1 lần trước khi đăng nhập (hoặc bạn vào Supabase → Authentication → Sign In / Providers → Email tắt <em>Confirm email</em> để lần sau tạo là vào được ngay).
-              </div>
-            ` : `
-              <div class="alert-box alert-info" style="margin:0;">
-                Tài khoản đã kích hoạt sẵn sàng — gửi thông tin trên cho <strong>${esc(info.ho_ten)}</strong> để đăng nhập ngay!
-              </div>
-            `)}
+            <div class="alert-box alert-info" style="margin:0;">
+              ${info.existedBefore
+                ? 'Email này đã có tài khoản từ trước — hệ thống đã tự động giữ mật khẩu cũ và kích hoạt ngay quyền mới cho app Cao Su TN.'
+                : 'Tài khoản đã được xác thực sẵn sàng — người dùng có thể <strong>đăng nhập ngay lập tức</strong> mà không cần mở email xác nhận!'}
+            </div>
           </div>
           <div class="modal-foot">
             <button type="button" class="btn" onclick="closeModal()">Đóng</button>
@@ -5140,126 +5669,71 @@
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(txt).then(() => {
           showToast('Đã sao chép thông tin tài khoản! Dán vào Zalo để gửi.', 'success');
-        }).catch(() => {
-          prompt('Sao chép nội dung bên dưới:', txt);
-        });
+        }).catch(() => prompt('Sao chép nội dung bên dưới:', txt));
       } else {
         prompt('Sao chép nội dung bên dưới:', txt);
       }
     }
 
-    async function saveUserPermission(editId) {
-      const email = $('uEmail').value.trim().toLowerCase();
-      const ho_ten = $('uName').value.trim();
-      const role = $('uRole').value;
-      const ghi_chu = $('uNote').value.trim();
-      const is_active = $('uActive').checked;
-      const createAuth = !editId && !!$('uCreateAuth')?.checked;
-      const password = !editId ? ($('uPass')?.value || '') : '';
+    // ===== MODAL "ĐỔI MẬT KHẨU" TRỰC TIẾP =====
+    function openChangePasswordModal(email, hoTen) {
+      openModal(`
+        <div class="modal-box narrow">
+          <div class="modal-head">
+            <h3>Đổi mật khẩu tài khoản</h3>
+            <button type="button" class="btn btn-sm" onclick="closeModal()">Đóng</button>
+          </div>
+          <div class="modal-body" style="display:flex;flex-direction:column;gap:12px;">
+            <div style="padding:10px 12px;border-radius:10px;background:var(--card-soft);font-size:0.88rem;">
+              <strong>${esc(hoTen)}</strong> • <code>${esc(email)}</code>
+            </div>
+            <div class="field">
+              <label for="newPwdInput">Mật khẩu mới (tối thiểu 6 ký tự)</label>
+              <div style="display:flex;gap:6px;">
+                <input id="newPwdInput" class="input" type="text" autocomplete="new-password" placeholder="Nhập mật khẩu mới..." />
+                <button type="button" class="btn btn-sm btn-soft-primary" onclick="(function(){const c='abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='Cs@';for(let i=0;i<6;i++)s+=c[Math.floor(Math.random()*c.length)];$('newPwdInput').value=s;})()">Tạo nhanh</button>
+              </div>
+            </div>
+          </div>
+          <div class="modal-foot">
+            <button type="button" class="btn" onclick="closeModal()">Hủy</button>
+            <button id="btnDoResetPwd" type="button" class="btn btn-primary" onclick="submitAdminResetPassword('${esc(email)}')">Cập nhật mật khẩu</button>
+          </div>
+        </div>
+      `);
+    }
 
-      if (!email || !ho_ten) {
-        showToast('Vui lòng nhập đầy đủ Email và Họ tên.', 'warn');
+    async function submitAdminResetPassword(email) {
+      const pwd = $('newPwdInput')?.value || '';
+      if (pwd.length < 6) {
+        showToast('Mật khẩu mới phải có ít nhất 6 ký tự.', 'warn');
         return;
       }
-      if (!editId && state.usersList.some((x) => (x.email || '').toLowerCase() === email)) {
-        showToast('Email này đã có trong danh sách phân quyền Cao Su TN.', 'warn');
-        return;
-      }
-      if (createAuth && password.length < 6) {
-        showToast('Mật khẩu khởi tạo phải có ít nhất 6 ký tự.', 'warn');
-        return;
-      }
-
       if (state.isDemo) {
-        if (editId) {
-          const idx = state.usersList.findIndex((x) => x.id === editId);
-          if (idx >= 0) state.usersList[idx] = { ...state.usersList[idx], ho_ten, role, ghi_chu, is_active };
-          closeModal();
-          renderHeThong();
-          showToast('Đã lưu phân quyền (Demo).', 'success');
-        } else {
-          state.usersList.push({ id: 'u-' + Date.now(), email, ho_ten, role, ghi_chu, is_active });
-          renderHeThong();
-          openAccountCreatedModal({ email, ho_ten, role, password: createAuth ? password : '', existedBefore: !createAuth, needsEmailConfirm: false });
-        }
+        closeModal();
+        showToast(`Đã đổi mật khẩu cho ${email} (Demo).`, 'success');
         return;
       }
-
-      const btn = $('btnSaveUserPerm');
-      if (btn) { btn.disabled = true; btn.textContent = 'Đang xử lý...'; }
-
+      const btn = $('btnDoResetPwd');
+      btn.disabled = true;
+      btn.textContent = 'Đang cập nhật...';
       try {
-        if (editId) {
-          const { error } = await state.sb
-            .from('cstn_user_permissions')
-            .update({ ho_ten, role, ghi_chu, is_active })
-            .eq('id', editId);
-          if (error) throw error;
-          closeModal();
-          await loadAllData(true);
-          showToast('Đã cập nhật quyền người dùng.', 'success');
-          return;
-        }
-
-        // Tạo mới: Nếu bật tạo tài khoản Auth -> dùng client phụ cô lập (persistSession: false) để Admin không bị đăng xuất
-        let createdUserId = null;
-        let existedBefore = !createAuth;
-        let needsEmailConfirm = false;
-
-        if (createAuth) {
-          const { url, key } = getSupabaseConfig();
-          const tempSb = window.supabase.createClient(url, key, {
-            auth: {
-              persistSession: false,
-              autoRefreshToken: false,
-              detectSessionInUrl: false,
-              storageKey: 'caosutn_temp_signup_' + Date.now()
-            }
-          });
-          const { data: suData, error: suErr } = await tempSb.auth.signUp({
-            email,
-            password,
-            options: { data: { ho_ten } }
-          });
-
-          if (suErr) {
-            const msg = String(suErr.message || '').toLowerCase();
-            if (msg.includes('already registered') || msg.includes('already exists')) {
-              existedBefore = true;
-            } else {
-              throw new Error('Không tạo được tài khoản Auth: ' + suErr.message);
-            }
-          } else if (suData?.user) {
-            if (Array.isArray(suData.user.identities) && suData.user.identities.length === 0) {
-              existedBefore = true;
-            } else {
-              createdUserId = suData.user.id || null;
-              needsEmailConfirm = !suData.session;
-            }
-          }
-        }
-
-        const insertPayload = { email, ho_ten, role, ghi_chu, is_active };
-        if (createdUserId) insertPayload.user_id = createdUserId;
-
-        const { error: insErr } = await state.sb.from('cstn_user_permissions').insert(insertPayload);
-        if (insErr) throw insErr;
-
-        await loadAllData(true);
-        openAccountCreatedModal({
-          email,
-          ho_ten,
-          role,
-          password: existedBefore ? '' : password,
-          existedBefore,
-          needsEmailConfirm
+        const { error } = await state.sb.rpc('cstn_admin_reset_password', {
+          p_email: email,
+          p_new_password: pwd
         });
-      } catch (err) {
-        showToast('Lỗi: ' + (err.message || err), 'error');
-        if (btn) {
-          btn.disabled = false;
-          btn.textContent = editId ? 'Lưu thay đổi' : 'Tạo tài khoản & Cấp quyền';
+        if (error) {
+          if (String(error.message || '').includes('cstn_admin_reset_password')) {
+            throw new Error('Chưa chạy file upgrade_phan_quyen_v1.6.sql trong Supabase SQL Editor.');
+          }
+          throw error;
         }
+        closeModal();
+        showToast(`Đã đổi mật khẩu mới cho ${email} thành công!`, 'success');
+      } catch (err) {
+        showToast('Lỗi đổi mật khẩu: ' + err.message, 'error');
+        btn.disabled = false;
+        btn.textContent = 'Cập nhật mật khẩu';
       }
     }
 
@@ -5267,24 +5741,24 @@
       const u = state.usersList.find((x) => x.id === id);
       if (!u) return;
       if ((u.email || '').toLowerCase() === (state.profile?.email || '').toLowerCase()) {
-        showToast('Không thể thu hồi quyền của chính tài khoản Quản trị viên đang đăng nhập.', 'warn');
+        showToast('Không thể xóa tài khoản Quản trị viên đang đăng nhập.', 'warn');
         return;
       }
-      if (!confirm(`Thu hồi quyền truy cập app Cao Su TN của "${u.ho_ten}" (${u.email})?`)) return;
+      if (!confirm(`Xóa quyền truy cập app Cao Su TN của "${u.ho_ten}" (${u.email})?`)) return;
 
       if (state.isDemo) {
         state.usersList = state.usersList.filter((x) => x.id !== id);
-        renderHeThong();
-        showToast('Đã thu hồi quyền người dùng (Demo).', 'info');
+        renderUsersManager();
+        showToast('Đã xóa thành viên (Demo).', 'info');
         return;
       }
       try {
         const { error } = await state.sb.from('cstn_user_permissions').delete().eq('id', id);
         if (error) throw error;
         await loadAllData(true);
-        showToast(`Đã thu hồi quyền của ${u.ho_ten}.`, 'info');
+        showToast(`Đã xóa quyền truy cập của ${u.ho_ten}.`, 'info');
       } catch (err) {
-        showToast('Lỗi thu hồi quyền: ' + err.message, 'error');
+        showToast('Lỗi xóa thành viên: ' + err.message, 'error');
       }
     }
 
@@ -5298,7 +5772,7 @@
             Thư viện Excel chỉ được tải khi bạn bấm nút (giúp ứng dụng mở siêu nhanh trên điện thoại).
           </p>
           <div style="display:flex;flex-wrap:wrap;gap:10px;">
-            <button type="button" class="btn btn-primary" onclick="exportToExcel()">Xuất toàn bộ báo cáo ra Excel (.xlsx)</button>
+            ${canExport() ? `<button type="button" class="btn btn-primary" onclick="exportToExcel()">Xuất toàn bộ báo cáo ra Excel (.xlsx)</button>` : '<span style="color:var(--muted);font-size:0.86rem;">Tài khoản không có quyền xuất Excel.</span>'}
             ${isAdmin() ? `
               <label class="btn" style="cursor:pointer;">
                 Nạp file Excel mẫu cũ (.xlsx)
@@ -5699,7 +6173,7 @@
     }
 
     async function deleteSingleSanLuong(id) {
-      if (!canEdit() || !confirm('Bạn chắc chắn muốn xóa dòng sản lượng này?')) return;
+      if (!canDelete() || !confirm('Bạn chắc chắn muốn xóa dòng sản lượng này?')) return;
       if (state.isDemo) {
         state.sanLuongs = state.sanLuongs.filter((x) => x.id !== id);
         renderActiveTab();
@@ -5719,7 +6193,7 @@
     }
 
     async function deleteSanLuongDay(ngay) {
-      if (!canEdit() || !confirm(`Xóa toàn bộ dữ liệu sản lượng của ngày ${fmtDateVN(ngay)}?`)) return;
+      if (!canDelete() || !confirm(`Xóa toàn bộ dữ liệu sản lượng của ngày ${fmtDateVN(ngay)}?`)) return;
       if (state.isDemo) {
         state.sanLuongs = state.sanLuongs.filter((x) => x.ngay !== ngay);
         renderActiveTab();
@@ -5886,7 +6360,7 @@
     }
 
     async function deleteDoMu(id) {
-      if (!canEdit() || !confirm('Xóa bản ghi đo độ mủ này?')) return;
+      if (!canDelete() || !confirm('Xóa bản ghi đo độ mủ này?')) return;
       if (state.isDemo) {
         state.doMus = state.doMus.filter((x) => x.id !== id);
         renderActiveTab();
