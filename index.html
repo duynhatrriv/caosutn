@@ -1645,7 +1645,7 @@
 
     .batch-row {
       display: grid;
-      grid-template-columns: minmax(120px, 1.3fr) 78px minmax(88px, 1fr) minmax(88px, 1fr);
+      grid-template-columns: minmax(150px, 1.5fr) minmax(105px, 1fr) minmax(105px, 1fr);
       align-items: center;
       gap: 8px;
       padding: 8px 10px;
@@ -2008,18 +2008,21 @@
       /* Chống zoom tự động trên iPhone khi bấm vào ô nhập số */
       .input, .select, .textarea, .batch-input { font-size: 16px; }
 
-      /* Form nhập 17 phần trên mobile */
+      /* Form nhập 17 phần trên mobile (gọn gàng, không hiện cột Lát thừa) */
       .batch-header-desktop { display: none !important; }
-      .batch-row { grid-template-columns: 1fr 82px; gap: 6px; padding: 9px; }
-      .batch-row-inputs { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+      .batch-row { grid-template-columns: 1fr; gap: 7px; padding: 9px 10px; }
+      .batch-row-name { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+      .batch-row-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
       /* Modal vuốt từ dưới lên chuẩn di động */
       .modal-backdrop { padding: 0; align-items: flex-end; }
       .modal-box { max-height: 94dvh; border-radius: 18px 18px 0 0; }
+      .modal-head { flex-wrap: wrap; gap: 8px; padding: 12px 14px; }
       .modal-body { padding: 13px; }
       .modal-foot { flex-direction: column; align-items: stretch; gap: 8px; }
-      .modal-foot > div { width: 100%; display: flex; gap: 8px; }
-      .modal-foot > div .btn { flex: 1; }
+      .modal-foot .summary-pill { display: block; line-height: 1.45; }
+      .modal-foot > div:not(.summary-pill) { width: 100%; display: flex; gap: 8px; }
+      .modal-foot > div:not(.summary-pill) .btn { flex: 1; }
       .chart-canvas-box { height: 240px; }
       .chart-canvas-box.tall { height: 290px; }
       .insights-grid { grid-template-columns: 1fr; gap: 8px; }
@@ -2069,7 +2072,7 @@
       </div>
 
       <div style="margin-top:14px;display:flex;justify-content:space-between;align-items:center;font-size:0.78rem;color:var(--muted);">
-        <span>Phiên bản <strong id="loginVersion">v1.7</strong> • /caosutn/</span>
+        <span>Phiên bản <strong id="loginVersion">v1.8</strong> • /caosutn/</span>
         <button type="button" class="btn btn-sm" onclick="forceAppRefresh()">Cập nhật</button>
       </div>
     </div>
@@ -2141,7 +2144,7 @@
       <footer class="app-footer">
         <span>Quản lý Vườn Cây Cao Su TN • <strong id="footerUserInfo">Nguyễn Văn Duy Nhất</strong></span>
         <div style="display:flex;align-items:center;gap:10px;">
-          <span>Phiên bản <strong id="sidebarVersion">v1.7</strong> • /caosutn/</span>
+          <span>Phiên bản <strong id="sidebarVersion">v1.8</strong> • /caosutn/</span>
           <button type="button" class="btn btn-sm" onclick="forceAppRefresh()">Cập nhật</button>
         </div>
       </footer>
@@ -2159,7 +2162,7 @@
     // =========================================================================
     // CẤU HÌNH CỐ ĐỊNH — ĐIỀN URL & ANON/PUBLISHABLE KEY SUPABASE TẠI ĐÂY
     // =========================================================================
-    const APP_VERSION = 'v1.7';
+    const APP_VERSION = 'v1.8';
     const APP_SCOPE_KEY = 'caosutn_v1';
     const DEFAULT_SUPABASE_URL = 'https://cnhxtehzqqcdcidsaqwa.supabase.co';
     const DEFAULT_SUPABASE_KEY = 'sb_publishable_op4N9eirASameh1nCFEULw_M7mVE0wf';
@@ -5818,10 +5821,13 @@
     // =========================================================================
     // FORM 3 BƯỚC: NHẬP SẢN LƯỢNG NGÀY (CẢ 17 PHẦN ATOMIC RPC HOẶC 1 PHẦN LẺ)
     // =========================================================================
+    let batchSelectedLat = 'Lát A';
+
     function openSanLuongModal(initDate = null) {
       if (!canEdit()) return;
       const ngay = initDate || todayISO();
       const activePhans = state.phanCaos.filter((p) => p.is_active);
+      const allowedLats = getAllowedLats();
 
       openModal(`
         <div class="modal-box wide">
@@ -5842,11 +5848,12 @@
                   <input id="slDate" class="input" type="date" value="${ngay}" onchange="populateBatchRowsForDate(this.value)" />
                 </div>
                 <div class="field">
-                  <label>Lát cạo mặc định cho cả ngày</label>
+                  <label>Lát cạo áp dụng cho cả ngày</label>
                   <div class="lat-selector" id="batchLatGroup">
-                    <button type="button" class="lat-btn" data-lat="Lát A" onclick="applyBatchDefaultLat('Lát A')">Lát A</button>
-                    <button type="button" class="lat-btn" data-lat="Lát B" onclick="applyBatchDefaultLat('Lát B')">Lát B</button>
-                    <button type="button" class="lat-btn" data-lat="Lát C" onclick="applyBatchDefaultLat('Lát C')">Lát C</button>
+                    ${['Lát A', 'Lát B', 'Lát C'].map((l) => {
+                      const ok = allowedLats.includes(l);
+                      return `<button type="button" class="lat-btn" data-lat="${l}" ${ok ? `onclick="applyBatchDefaultLat('${l}')"` : 'disabled style="opacity:0.4;cursor:not-allowed;"'}>${l}</button>`;
+                    }).join('')}
                   </div>
                 </div>
               </div>
@@ -5860,15 +5867,17 @@
               </div>
             </div>
 
-            <!-- BƯỚC 2 -->
+            <!-- BƯỚC 2 (ẨN CỘT LÁT Ở TỪNG DÒNG — TỰ ÁP DỤNG CỐ ĐỊNH THEO LÁT ĐÃ CHỌN Ở BƯỚC 1) -->
             <div class="step-block" style="margin-bottom:0;">
               <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
-                <div class="step-badge" style="margin-bottom:0;">Bước 2 • Nhập Mủ nước (kg) &amp; Mủ chén (kg) từng phần</div>
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                  <div class="step-badge" style="margin-bottom:0;">Bước 2 • Nhập Mủ nước (kg) &amp; Mủ chén (kg)</div>
+                  <span id="batchLatStepBadge" class="badge badge-a">Lát A</span>
+                </div>
                 <button type="button" class="btn btn-sm" onclick="fillZeroAllBatch()">Đặt 0 tất cả (Nghỉ mưa)</button>
               </div>
-              <div style="display:grid;grid-template-columns:minmax(120px,1.3fr) 74px minmax(88px,1fr) minmax(88px,1fr);gap:8px;padding:0 10px 6px;font-size:0.78rem;font-weight:700;color:var(--muted);" class="batch-header-desktop">
+              <div style="display:grid;grid-template-columns:minmax(150px,1.5fr) minmax(105px,1fr) minmax(105px,1fr);gap:8px;padding:0 10px 6px;font-size:0.78rem;font-weight:700;color:var(--muted);" class="batch-header-desktop">
                 <span>Phần cạo / Công nhân</span>
-                <span style="text-align:center;">Lát</span>
                 <span style="text-align:right;">Mủ nước (kg)</span>
                 <span style="text-align:right;">Mủ chén (kg)</span>
               </div>
@@ -5879,11 +5888,6 @@
                       <strong>${esc(p.ten_phan)}</strong>
                       <small>${esc(p.ten_cong_nhan || p.ma_phan)}</small>
                     </div>
-                    <select class="batch-lat-select" data-field="lat">
-                      <option value="Lát A">Lát A</option>
-                      <option value="Lát B">Lát B</option>
-                      <option value="Lát C">Lát C</option>
-                    </select>
                     <div class="batch-row-inputs">
                       <input class="batch-input" data-field="nuoc" data-idx="${idx}" type="number" step="0.1" min="0" inputmode="decimal" placeholder="Mủ nước (kg)" oninput="updateBatchSummary()" onkeydown="handleBatchKey(event, ${idx}, 'nuoc')" />
                       <input class="batch-input" data-field="chen" data-idx="${idx}" type="number" step="0.1" min="0" inputmode="decimal" placeholder="Mủ chén (kg)" oninput="updateBatchSummary()" onkeydown="handleBatchKey(event, ${idx}, 'chen')" />
@@ -5934,29 +5938,38 @@
     }
 
     function applyBatchDefaultLat(lat) {
-      setActiveLatButtons('batchLatGroup', lat);
-      document.querySelectorAll('#batchRowsContainer .batch-lat-select').forEach((sel) => {
-        sel.value = lat;
-      });
+      const allowed = getAllowedLats();
+      batchSelectedLat = allowed.includes(lat) ? lat : allowed[0];
+      setActiveLatButtons('batchLatGroup', batchSelectedLat);
+      const badge = $('batchLatStepBadge');
+      if (badge) {
+        badge.className = `badge ${latBadgeClass(batchSelectedLat)}`;
+        badge.textContent = `${batchSelectedLat} (cố định cả ngày)`;
+      }
+      updateBatchSummary();
     }
 
     function suggestNextLatForDate(ngay) {
+      const allowed = getAllowedLats();
       // Nếu ngày này đã có độ mủ, lấy lát của độ mủ
       const dm = state.doMus.find((d) => d.ngay === ngay);
-      if (dm && dm.lat_cao) return dm.lat_cao;
+      if (dm && dm.lat_cao && allowed.includes(dm.lat_cao)) return dm.lat_cao;
       // Nếu có ngày cạo trước đó gần nhất, tự xoay vòng A -> B -> C
       const prev = state.sanLuongs.find((r) => r.ngay < ngay);
-      if (!prev) return 'Lát A';
-      if (prev.lat_cao === 'Lát A') return 'Lát B';
-      if (prev.lat_cao === 'Lát B') return 'Lát C';
-      return 'Lát A';
+      let nextLat = 'Lát A';
+      if (prev) {
+        if (prev.lat_cao === 'Lát A') nextLat = 'Lát B';
+        else if (prev.lat_cao === 'Lát B') nextLat = 'Lát C';
+        else nextLat = 'Lát A';
+      }
+      return allowed.includes(nextLat) ? nextLat : allowed[0];
     }
 
     function populateBatchRowsForDate(ngay) {
       const existing = state.sanLuongs.filter((r) => r.ngay === ngay);
       const byPhan = new Map(existing.map((r) => [Number(r.phan_cao_id), r]));
       const defaultLat = existing.length ? existing[0].lat_cao : suggestNextLatForDate(ngay);
-      setActiveLatButtons('batchLatGroup', defaultLat);
+      applyBatchDefaultLat(defaultLat);
 
       const firstNote = existing.find((r) => r.ghi_chu)?.ghi_chu || '';
       if ($('slGlobalNote')) $('slGlobalNote').value = firstNote;
@@ -5964,7 +5977,6 @@
       document.querySelectorAll('#batchRowsContainer .batch-row').forEach((row) => {
         const pid = Number(row.dataset.phanId);
         const rec = byPhan.get(pid);
-        row.querySelector('[data-field="lat"]').value = rec ? rec.lat_cao : defaultLat;
         row.querySelector('[data-field="nuoc"]').value = rec ? rec.mu_nuoc : '';
         row.querySelector('[data-field="chen"]').value = rec ? rec.mu_chen : '';
       });
@@ -6013,7 +6025,7 @@
       });
       const el = $('batchSummaryText');
       if (el) {
-        el.innerHTML = `Bước 3 • Đã nhập <strong>${filled}</strong> phần • Mủ nước: <strong style="color:var(--green);">${fmtNum(sumN, 1)} kg</strong> • Mủ chén: <strong style="color:var(--amber);">${fmtNum(sumC, 1)} kg</strong>`;
+        el.innerHTML = `Bước 3 • <strong>${esc(batchSelectedLat)}</strong> • Đã nhập <strong>${filled}</strong> phần • Mủ nước: <strong style="color:var(--green);">${fmtNum(sumN, 1)} kg</strong> • Mủ chén: <strong style="color:var(--amber);">${fmtNum(sumC, 1)} kg</strong>`;
       }
     }
 
@@ -6028,7 +6040,7 @@
         if (vn !== '' || vc !== '') {
           rows.push({
             phan_cao_id: Number(row.dataset.phanId),
-            lat_cao: row.querySelector('[data-field="lat"]').value,
+            lat_cao: batchSelectedLat,
             mu_nuoc: Math.max(0, Number(vn || 0)),
             mu_chen: Math.max(0, Number(vc || 0)),
             ghi_chu: note
@@ -6059,7 +6071,7 @@
           state.sanLuongs.sort((a, b) => b.ngay.localeCompare(a.ngay) || a.phan_cao_id - b.phan_cao_id);
           closeModal();
           renderActiveTab();
-          showToast(`Đã lưu ${rows.length} phần cạo ngày ${fmtDateVN(ngay)} (Demo).`, 'success');
+          showToast(`Đã lưu ${rows.length} phần cạo (${batchSelectedLat}) ngày ${fmtDateVN(ngay)} (Demo).`, 'success');
           return;
         }
 
@@ -6074,7 +6086,7 @@
         markLocalWrite();
         closeModal();
         await loadAllData(true);
-        showToast(`Đã lưu trọn gói ${rows.length} phần cạo ngày ${fmtDateVN(ngay)}.`, 'success');
+        showToast(`Đã lưu trọn gói ${rows.length} phần cạo (${batchSelectedLat}) ngày ${fmtDateVN(ngay)}.`, 'success');
       } catch (err) {
         showToast('Lỗi lưu sản lượng: ' + err.message, 'error');
         btn.disabled = false;
