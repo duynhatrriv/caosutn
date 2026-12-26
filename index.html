@@ -1640,6 +1640,37 @@
     .lat-btn.active-b { border-color: var(--blue); background: var(--blue-soft); color: var(--blue); }
     .lat-btn.active-c { border-color: var(--amber); background: var(--amber-soft); color: var(--amber); }
 
+    .lat-locked-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 11px 13px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border);
+      background: var(--card-soft);
+    }
+
+    .lat-locked-box.lat-a { border-color: var(--green-border); background: var(--green-tint); color: var(--green); }
+    .lat-locked-box.lat-b { border-color: var(--blue-border); background: var(--blue-tint); color: var(--blue); }
+    .lat-locked-box.lat-c { border-color: var(--amber-border); background: var(--amber-tint); color: var(--amber); }
+    .lat-locked-box.lat-missing { border-color: var(--red-border); background: var(--red-tint); color: var(--red); flex-direction: column; align-items: stretch; }
+
+    .lat-locked-main {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .lat-locked-sub {
+      font-size: 0.78rem;
+      color: var(--text-2);
+      font-weight: 500;
+    }
+
     /* Batch 17-part grid */
     .batch-list { display: flex; flex-direction: column; gap: 8px; }
 
@@ -2072,7 +2103,7 @@
       </div>
 
       <div style="margin-top:14px;display:flex;justify-content:space-between;align-items:center;font-size:0.78rem;color:var(--muted);">
-        <span>Phiên bản <strong id="loginVersion">v1.8</strong> • /caosutn/</span>
+        <span>Phiên bản <strong id="loginVersion">v1.9</strong> • /caosutn/</span>
         <button type="button" class="btn btn-sm" onclick="forceAppRefresh()">Cập nhật</button>
       </div>
     </div>
@@ -2144,7 +2175,7 @@
       <footer class="app-footer">
         <span>Quản lý Vườn Cây Cao Su TN • <strong id="footerUserInfo">Nguyễn Văn Duy Nhất</strong></span>
         <div style="display:flex;align-items:center;gap:10px;">
-          <span>Phiên bản <strong id="sidebarVersion">v1.8</strong> • /caosutn/</span>
+          <span>Phiên bản <strong id="sidebarVersion">v1.9</strong> • /caosutn/</span>
           <button type="button" class="btn btn-sm" onclick="forceAppRefresh()">Cập nhật</button>
         </div>
       </footer>
@@ -2162,7 +2193,7 @@
     // =========================================================================
     // CẤU HÌNH CỐ ĐỊNH — ĐIỀN URL & ANON/PUBLISHABLE KEY SUPABASE TẠI ĐÂY
     // =========================================================================
-    const APP_VERSION = 'v1.8';
+    const APP_VERSION = 'v1.9';
     const APP_SCOPE_KEY = 'caosutn_v1';
     const DEFAULT_SUPABASE_URL = 'https://cnhxtehzqqcdcidsaqwa.supabase.co';
     const DEFAULT_SUPABASE_KEY = 'sb_publishable_op4N9eirASameh1nCFEULw_M7mVE0wf';
@@ -6068,6 +6099,10 @@
             if (idx >= 0) state.sanLuongs[idx] = rec;
             else state.sanLuongs.unshift(rec);
           });
+          // Đồng bộ luôn Lát cạo cho bản ghi Độ mủ cùng ngày (nếu có)
+          state.doMus.forEach((d) => {
+            if (d.ngay === ngay) d.lat_cao = batchSelectedLat;
+          });
           state.sanLuongs.sort((a, b) => b.ngay.localeCompare(a.ngay) || a.phan_cao_id - b.phan_cao_id);
           closeModal();
           renderActiveTab();
@@ -6083,6 +6118,11 @@
           p_replace_day: false
         });
         if (error) throw error;
+        // Nếu ngày này đã có bản ghi Độ mủ khác lát cạo -> tự đồng bộ lát cạo cho khớp 100%
+        const mismatchedDm = state.doMus.filter((d) => d.ngay === ngay && d.lat_cao !== batchSelectedLat);
+        for (const dmRec of mismatchedDm) {
+          await state.sb.from('cstn_do_mu').update({ lat_cao: batchSelectedLat }).eq('id', dmRec.id).catch(() => {});
+        }
         markLocalWrite();
         closeModal();
         await loadAllData(true);
@@ -6242,18 +6282,19 @@
     }
 
     // =========================================================================
-    // FORM 3 BƯỚC: NHẬP ĐO ĐỘ MỦ (DRC %)
+    // FORM 3 BƯỚC: NHẬP ĐO ĐỘ MỦ (DRC %) — LÁT CẠO KHÓA CỐ ĐỊNH THEO NGÀY NHẬP MỦ
     // =========================================================================
-    let doMuModalState = { id: null, lat: 'Lát A' };
+    let doMuModalState = { id: null, lat: '', lockedFromTapping: false, legacyLat: '' };
 
     function openDoMuModal(editId = null) {
       if (!canEdit()) return;
       const rec = editId ? state.doMus.find((x) => x.id === editId) : null;
       const ngay = rec ? rec.ngay : todayISO();
-      const slSameDay = state.sanLuongs.find((r) => r.ngay === ngay);
       doMuModalState = {
         id: rec ? rec.id : null,
-        lat: rec ? rec.lat_cao : (slSameDay ? slSameDay.lat_cao : suggestNextLatForDate(ngay))
+        lat: rec ? rec.lat_cao : '',
+        lockedFromTapping: false,
+        legacyLat: rec ? rec.lat_cao : ''
       };
 
       openModal(`
@@ -6264,18 +6305,14 @@
           </div>
           <div class="modal-body">
             <div class="step-block">
-              <div class="step-badge">Bước 1 • Chọn Ngày đo &amp; Lát cạo</div>
+              <div class="step-badge">Bước 1 • Chọn Ngày đo (Lát cạo tự động khóa theo ngày cạo)</div>
               <div class="field" style="margin-bottom:10px;">
                 <label for="dmDate">Ngày đo độ mủ</label>
-                <input id="dmDate" class="input" type="date" value="${ngay}" onchange="onDoMuDateChange(this.value)" />
+                <input id="dmDate" class="input" type="date" value="${ngay}" ${rec ? 'disabled' : ''} onchange="onDoMuDateChange(this.value)" />
               </div>
               <div class="field">
-                <label>Lát cạo</label>
-                <div class="lat-selector" id="dmLatGroup">
-                  <button type="button" class="lat-btn" data-lat="Lát A" onclick="setDoMuLat('Lát A')">Lát A</button>
-                  <button type="button" class="lat-btn" data-lat="Lát B" onclick="setDoMuLat('Lát B')">Lát B</button>
-                  <button type="button" class="lat-btn" data-lat="Lát C" onclick="setDoMuLat('Lát C')">Lát C</button>
-                </div>
+                <label>Lát cạo tương ứng (chỉ hiển thị, không thể thay đổi)</label>
+                <div id="dmLatDisplayArea"></div>
               </div>
             </div>
 
@@ -6303,22 +6340,124 @@
           </div>
         </div>
       `);
-      setActiveLatButtons('dmLatGroup', doMuModalState.lat);
-      updateDoMuSummary();
+
+      syncDoMuLatForDate(ngay);
     }
 
-    function setDoMuLat(lat) {
-      doMuModalState.lat = lat;
-      setActiveLatButtons('dmLatGroup', lat);
+    function pickDoMuQuickDate(ngay) {
+      const inp = $('dmDate');
+      if (inp) {
+        inp.value = ngay;
+        onDoMuDateChange(ngay);
+      }
+    }
+
+    function syncDoMuLatForDate(ngay) {
+      const area = $('dmLatDisplayArea');
+      const saveBtn = $('btnSaveDoMu');
+      const slRows = state.sanLuongs.filter((r) => r.ngay === ngay);
+
+      if (slRows.length > 0) {
+        const lat = slRows[0].lat_cao;
+        const totNuoc = slRows.reduce((s, r) => s + Number(r.mu_nuoc || 0), 0);
+        doMuModalState.lat = lat;
+        doMuModalState.lockedFromTapping = true;
+
+        const cls = lat === 'Lát A' ? 'lat-a' : (lat === 'Lát B' ? 'lat-b' : 'lat-c');
+        if (area) {
+          area.innerHTML = `
+            <div class="lat-locked-box ${cls}">
+              <div class="lat-locked-main">
+                <span>🔒 ${esc(lat)}</span>
+                <span class="badge ${latBadgeClass(lat)}">Cố định</span>
+              </div>
+              <div class="lat-locked-sub">
+                Đồng bộ từ phiếu sản lượng ngày <strong>${fmtDateVN(ngay)}</strong> (${slRows.length} phần • ${fmtNum(totNuoc, 1)} kg mủ nước)
+              </div>
+            </div>
+          `;
+        }
+        if (saveBtn) {
+          saveBtn.disabled = false;
+          saveBtn.textContent = `Lưu phiếu đo độ mủ (${fmtDateVN(ngay)})`;
+        }
+      } else if (doMuModalState.id && doMuModalState.legacyLat) {
+        // Trường hợp sửa lại 1 phiếu đo độ mủ cũ mà ngày đó chưa có sản lượng
+        const lat = doMuModalState.legacyLat;
+        doMuModalState.lat = lat;
+        doMuModalState.lockedFromTapping = true;
+        const cls = lat === 'Lát A' ? 'lat-a' : (lat === 'Lát B' ? 'lat-b' : 'lat-c');
+        if (area) {
+          area.innerHTML = `
+            <div class="lat-locked-box ${cls}">
+              <div class="lat-locked-main"><span>🔒 ${esc(lat)}</span></div>
+              <div class="lat-locked-sub">Giữ nguyên lát cạo của phiếu đo cũ (ngày ${fmtDateVN(ngay)} chưa có sản lượng mủ)</div>
+            </div>
+          `;
+        }
+        if (saveBtn) {
+          saveBtn.disabled = false;
+          saveBtn.textContent = `Lưu phiếu đo độ mủ (${fmtDateVN(ngay)})`;
+        }
+      } else {
+        // Ngày chọn chưa có phiếu sản lượng mủ -> không cho tự chọn lát bừa, gợi ý chọn ngày đã cạo hoặc nhập sản lượng trước
+        doMuModalState.lat = '';
+        doMuModalState.lockedFromTapping = false;
+
+        // Lấy tối đa 4 ngày đã nhập sản lượng gần nhất (ưu tiên ngày chưa có độ mủ) để bấm chọn nhanh 1 chạm
+        const dmDatesSet = new Set(state.doMus.filter((d) => Number(d.do_mu) > 0).map((d) => d.ngay));
+        const tappingDateMap = new Map();
+        state.sanLuongs.forEach((r) => {
+          if (r.ngay && !tappingDateMap.has(r.ngay)) tappingDateMap.set(r.ngay, r.lat_cao);
+        });
+        const allTapDates = Array.from(tappingDateMap.entries()).sort((a, b) => b[0].localeCompare(a[0]));
+        const missingDmDates = allTapDates.filter(([d]) => !dmDatesSet.has(d)).slice(0, 4);
+        const quickDates = missingDmDates.length ? missingDmDates : allTapDates.slice(0, 4);
+
+        if (area) {
+          area.innerHTML = `
+            <div class="lat-locked-box lat-missing">
+              <div class="lat-locked-main" style="font-size:0.9rem;">
+                <span>⚠️ Ngày ${fmtDateVN(ngay)} chưa có phiếu sản lượng mủ</span>
+              </div>
+              <div class="lat-locked-sub">
+                Vui lòng nhập sản lượng ngày này trước để hệ thống tự khóa đúng lát cạo, hoặc chọn nhanh một ngày đã nhập mủ:
+              </div>
+              ${quickDates.length ? `
+                <div class="chips-row" style="margin-top:4px;">
+                  ${quickDates.map(([d, l]) => `
+                    <button type="button" class="chip" onclick="pickDoMuQuickDate('${d}')">${fmtDateVN(d).slice(0, 5)} (${esc(l)})</button>
+                  `).join('')}
+                </div>
+              ` : ''}
+              <div style="margin-top:4px;">
+                <button type="button" class="btn btn-sm btn-green" onclick="closeModal();openSanLuongModal('${ngay}')">
+                  + Nhập sản lượng ngày ${fmtDateVN(ngay)} trước
+                </button>
+              </div>
+            </div>
+          `;
+        }
+        if (saveBtn) {
+          saveBtn.disabled = true;
+          saveBtn.textContent = `Cần có sản lượng ngày ${fmtDateVN(ngay)}`;
+        }
+      }
+
+      // Nếu đang thêm mới mà ngày vừa chọn đã có bản ghi độ mủ -> tự điền giá trị sẵn để tiện cập nhật
+      if (!doMuModalState.id && doMuModalState.lat) {
+        const existingDm = state.doMus.find((x) => x.ngay === ngay && x.lat_cao === doMuModalState.lat);
+        if (existingDm) {
+          if ($('dmValue') && $('dmValue').value === '') $('dmValue').value = existingDm.do_mu;
+          if ($('dmNote') && $('dmNote').value === '' && existingDm.ghi_chu) $('dmNote').value = existingDm.ghi_chu;
+        }
+      }
       updateDoMuSummary();
     }
 
     function onDoMuDateChange(ngay) {
-      const sl = state.sanLuongs.find((r) => r.ngay === ngay);
-      if (sl) setDoMuLat(sl.lat_cao);
-      const btn = $('btnSaveDoMu');
-      if (btn) btn.textContent = `Lưu phiếu đo độ mủ (${fmtDateVN(ngay)})`;
-      updateDoMuSummary();
+      if (!ngay) return;
+      syncDoMuLatForDate(ngay);
     }
 
     function updateDoMuSummary() {
@@ -6330,15 +6469,23 @@
       }
       const el = $('dmSummaryText');
       if (el) {
-        el.innerHTML = `Bước 3 • <strong>${esc(doMuModalState.lat)}</strong> • Độ mủ: <strong style="color:var(--amber);">${vStr !== '' ? fmtNum(v, 1) + '%' : 'Chưa nhập'}</strong>`;
+        if (!doMuModalState.lat) {
+          el.innerHTML = `Bước 3 • <strong style="color:var(--red);">Chưa có lát cạo (chọn ngày đã nhập mủ)</strong>`;
+        } else {
+          el.innerHTML = `Bước 3 • <strong>🔒 ${esc(doMuModalState.lat)}</strong> • Độ mủ: <strong style="color:var(--amber);">${vStr !== '' ? fmtNum(v, 1) + '%' : 'Chưa nhập'}</strong>`;
+        }
       }
     }
 
     async function submitDoMu() {
       const ngay = $('dmDate').value;
       const vStr = $('dmValue').value;
-      if (!ngay || vStr === '') {
-        showToast('Vui lòng nhập đầy đủ Ngày và Độ mủ (%).', 'warn');
+      if (!ngay || !doMuModalState.lat) {
+        showToast('Ngày này chưa có phiếu sản lượng mủ nên chưa xác định được Lát cạo.', 'warn');
+        return;
+      }
+      if (vStr === '') {
+        showToast('Vui lòng nhập Độ mủ (%).', 'warn');
         return;
       }
       const do_mu = Math.round(Number(vStr) * 100) / 100;
@@ -6367,7 +6514,7 @@
           state.doMus.sort((a, b) => b.ngay.localeCompare(a.ngay));
           closeModal();
           renderActiveTab();
-          showToast(`Đã lưu độ mủ ${fmtNum(do_mu, 1)}% ngày ${fmtDateVN(ngay)} (Demo).`, 'success');
+          showToast(`Đã lưu độ mủ ${fmtNum(do_mu, 1)}% (${payload.lat_cao}) ngày ${fmtDateVN(ngay)} (Demo).`, 'success');
           return;
         }
 
@@ -6382,7 +6529,7 @@
         markLocalWrite();
         closeModal();
         await loadAllData(true);
-        showToast(`Đã lưu độ mủ ${fmtNum(do_mu, 1)}% ngày ${fmtDateVN(ngay)}.`, 'success');
+        showToast(`Đã lưu độ mủ ${fmtNum(do_mu, 1)}% (${payload.lat_cao}) ngày ${fmtDateVN(ngay)}.`, 'success');
       } catch (err) {
         showToast('Lỗi lưu độ mủ: ' + err.message, 'error');
       }
