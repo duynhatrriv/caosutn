@@ -364,9 +364,83 @@
       white-space: nowrap;
     }
 
+    .sync-pill {
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: filter 0.15s, transform 0.08s;
+    }
+    .sync-pill:hover { filter: brightness(0.96); }
+    .sync-pill:active { transform: scale(0.97); }
     .sync-pill.demo {
       background: var(--amber-soft);
       color: var(--amber);
+    }
+    .sync-pill.offline {
+      background: var(--red-soft);
+      color: var(--red);
+      border-color: var(--red-border);
+    }
+    .sync-pill.pending {
+      background: var(--amber-soft);
+      color: var(--amber);
+      border-color: var(--amber-border);
+    }
+    .sync-pill.syncing {
+      background: var(--blue-soft);
+      color: var(--blue);
+      border-color: var(--blue-border);
+    }
+
+    /* Thanh thông báo Trạng thái Mạng & Hàng đợi đồng bộ (hiện rõ trên cả PC & Mobile) */
+    .net-status-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 12px;
+      padding: 10px 13px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+    }
+    .net-status-bar.is-offline {
+      background: var(--amber-tint);
+      border-color: var(--amber-border);
+      color: var(--amber);
+    }
+    .net-status-bar.is-pending {
+      background: var(--blue-tint);
+      border-color: var(--blue-border);
+      color: var(--blue);
+    }
+    .net-status-bar.is-syncing {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .net-bar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .queue-item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--card-soft);
+      font-size: 0.85rem;
+    }
+    .queue-item.has-err {
+      border-color: var(--red-border);
+      background: var(--red-tint);
     }
 
     .sync-dot {
@@ -2094,6 +2168,9 @@
       </form>
 
       <div style="display:flex;flex-direction:column;gap:8px;margin-top:14px;padding-top:14px;border-top:1px solid var(--border);">
+        <button id="btnOfflineResume" type="button" class="btn btn-amber hidden" style="width:100%;" onclick="enterOfflineSavedSession()">
+          📡 Mở dữ liệu đã lưu trên máy (Chế độ Ngoại tuyến)
+        </button>
         <button id="btnDemoMode" type="button" class="btn btn-soft-green" style="width:100%;">
           Xem thử Demo (không cần đăng nhập)
         </button>
@@ -2103,7 +2180,7 @@
       </div>
 
       <div style="margin-top:14px;display:flex;justify-content:space-between;align-items:center;font-size:0.78rem;color:var(--muted);">
-        <span>Phiên bản <strong id="loginVersion">v1.9</strong> • /caosutn/</span>
+        <span>Phiên bản <strong id="loginVersion">v2.0</strong> • /caosutn/</span>
         <button type="button" class="btn btn-sm" onclick="forceAppRefresh()">Cập nhật</button>
       </div>
     </div>
@@ -2126,7 +2203,7 @@
         </div>
 
         <div class="topbar-actions">
-          <span id="syncStatusPill" class="sync-pill"><span class="sync-dot"></span><span class="sync-pill-text">Đã đồng bộ</span></span>
+          <button type="button" id="syncStatusPill" class="sync-pill" onclick="onSyncPillClick()" title="Xem trạng thái mạng &amp; đồng bộ"><span class="sync-dot"></span><span class="sync-pill-text">Đã đồng bộ</span></button>
           <button id="btnLargeText" type="button" class="icon-btn" title="Bật/tắt Chữ lớn dễ đọc" onclick="toggleLargeText()">A+</button>
           <button id="btnQuickHelp" type="button" class="icon-btn" title="Hướng dẫn nhanh" onclick="openHelpModal()">?</button>
           <button id="btnTheme" type="button" class="icon-btn" title="Đổi giao diện Sáng / Tối" onclick="toggleTheme()">🌙</button>
@@ -2148,6 +2225,8 @@
     <!-- Main Area -->
     <div class="main-area">
       <main class="content-wrap">
+        <div id="netStatusBanner" class="net-status-bar hidden"></div>
+
         <div id="demoBanner" class="alert-box alert-info hidden" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
           <span>Đang chạy <strong>Chế độ Xem thử (Demo)</strong> — dữ liệu chỉ lưu tạm trên máy này.</span>
           <button type="button" class="btn btn-sm btn-primary" onclick="exitDemoMode()">Thoát Demo &amp; Đăng nhập thật</button>
@@ -2175,7 +2254,7 @@
       <footer class="app-footer">
         <span>Quản lý Vườn Cây Cao Su TN • <strong id="footerUserInfo">Nguyễn Văn Duy Nhất</strong></span>
         <div style="display:flex;align-items:center;gap:10px;">
-          <span>Phiên bản <strong id="sidebarVersion">v1.9</strong> • /caosutn/</span>
+          <span>Phiên bản <strong id="sidebarVersion">v2.0</strong> • /caosutn/</span>
           <button type="button" class="btn btn-sm" onclick="forceAppRefresh()">Cập nhật</button>
         </div>
       </footer>
@@ -2193,33 +2272,23 @@
     // =========================================================================
     // CẤU HÌNH CỐ ĐỊNH — ĐIỀN URL & ANON/PUBLISHABLE KEY SUPABASE TẠI ĐÂY
     // =========================================================================
-    const APP_VERSION = 'v1.9';
+    const APP_VERSION = 'v2.0';
     const APP_SCOPE_KEY = 'caosutn_v1';
     const DEFAULT_SUPABASE_URL = 'https://cnhxtehzqqcdcidsaqwa.supabase.co';
     const DEFAULT_SUPABASE_KEY = 'sb_publishable_op4N9eirASameh1nCFEULw_M7mVE0wf';
 
     // =========================================================================
-    // TỰ HỦY SERVICE WORKER CŨ TRÊN REPO /caosutn/ (APP CHẠY ONLINE HOÀN TOÀN)
+    // ĐĂNG KÝ SERVICE WORKER CÔ LẬP CHO /caosutn/ (CHẠY ĐƯỢC CẢ ONLINE & OFFLINE)
     // =========================================================================
-    (function cleanupStaleServiceWorkers() {
-      if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.getRegistrations().then((regs) => {
-          regs.forEach((reg) => {
-            if (reg.scope && reg.scope.includes('/caosutn')) {
-              reg.unregister().catch(() => {});
-            }
-          });
-        }).catch(() => {});
-      }
-      if ('caches' in window) {
-        caches.keys().then((keys) => {
-          keys.forEach((k) => {
-            if (k.toLowerCase().includes('caosutn')) {
-              caches.delete(k).catch(() => {});
-            }
-          });
-        }).catch(() => {});
-      }
+    (function registerOfflineSW() {
+      if (!('serviceWorker' in navigator)) return;
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js', { scope: './' })
+          .then((reg) => {
+            if (reg.waiting) reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+          })
+          .catch(() => {});
+      });
     })();
 
     // =========================================================================
@@ -2244,6 +2313,11 @@
       realtimeChannel: null,
       reloadTimer: null,
       charts: {},
+      // Offline & Sync Engine
+      isOnline: navigator.onLine !== false,
+      isSyncing: false,
+      offlineQueue: [],
+      lastSyncAt: localStorage.getItem(APP_SCOPE_KEY + '_lastSyncAt') || '',
       // Data tables
       phanCaos: [],   // danh_muc_phan_cao
       sanLuongs: [],  // san_luong_ngay
@@ -2490,10 +2564,478 @@
       }, 3200);
     }
 
-    function forceAppRefresh() {
+    async function forceAppRefresh() {
+      if (!navigator.onLine) {
+        showToast('Đang ngoại tuyến (không có mạng). Hãy đợi có mạng rồi bấm Cập nhật.', 'warn');
+        return;
+      }
+      try {
+        if ('caches' in window) {
+          const keys = await caches.keys();
+          await Promise.all(keys.filter((k) => k.startsWith('caosutn-')).map((k) => caches.delete(k)));
+        }
+        if ('serviceWorker' in navigator) {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          for (const reg of regs) {
+            if (reg.scope && reg.scope.includes('/caosutn')) {
+              await reg.update().catch(() => {});
+            }
+          }
+        }
+      } catch (_) {}
       const url = new URL(window.location.href);
       url.searchParams.set('v', Date.now().toString());
       window.location.replace(url.toString());
+    }
+
+    // =========================================================================
+    // BỘ LƯU TRỮ NGOẠI TUYẾN (INDEXEDDB) & HÀNG ĐỢI ĐỒNG BỘ TỰ ĐỘNG
+    // =========================================================================
+    const OFFLINE_DB_NAME = 'caosutn_offline_db_v1';
+    const OFFLINE_STORE = 'kv';
+    let __idbPromise = null;
+
+    function openOfflineDB() {
+      if (__idbPromise) return __idbPromise;
+      __idbPromise = new Promise((resolve) => {
+        if (!('indexedDB' in window)) { resolve(null); return; }
+        try {
+          const req = indexedDB.open(OFFLINE_DB_NAME, 1);
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains(OFFLINE_STORE)) {
+              db.createObjectStore(OFFLINE_STORE);
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => resolve(null);
+        } catch (_) {
+          resolve(null);
+        }
+      });
+      return __idbPromise;
+    }
+
+    async function offlineGet(key) {
+      const db = await openOfflineDB();
+      if (db) {
+        return new Promise((resolve) => {
+          try {
+            const tx = db.transaction(OFFLINE_STORE, 'readonly');
+            const req = tx.objectStore(OFFLINE_STORE).get(key);
+            req.onsuccess = () => resolve(req.result ?? null);
+            req.onerror = () => resolve(null);
+          } catch (_) { resolve(null); }
+        });
+      }
+      try {
+        const raw = localStorage.getItem(APP_SCOPE_KEY + '_idb_' + key);
+        return raw ? JSON.parse(raw) : null;
+      } catch (_) { return null; }
+    }
+
+    async function offlineSet(key, val) {
+      const db = await openOfflineDB();
+      if (db) {
+        return new Promise((resolve) => {
+          try {
+            const tx = db.transaction(OFFLINE_STORE, 'readwrite');
+            tx.objectStore(OFFLINE_STORE).put(val, key);
+            tx.oncomplete = () => resolve(true);
+            tx.onerror = () => resolve(false);
+          } catch (_) { resolve(false); }
+        });
+      }
+      try {
+        localStorage.setItem(APP_SCOPE_KEY + '_idb_' + key, JSON.stringify(val));
+        return true;
+      } catch (_) { return false; }
+    }
+
+    function getCachedProfile() {
+      try {
+        const raw = localStorage.getItem(APP_SCOPE_KEY + '_cached_profile');
+        return raw ? JSON.parse(raw) : null;
+      } catch (_) { return null; }
+    }
+
+    function saveCachedProfile(prof) {
+      try {
+        if (prof) localStorage.setItem(APP_SCOPE_KEY + '_cached_profile', JSON.stringify(prof));
+        else localStorage.removeItem(APP_SCOPE_KEY + '_cached_profile');
+      } catch (_) {}
+    }
+
+    function isNetworkError(err) {
+      if (!navigator.onLine) return true;
+      const msg = String(err?.message || err || '').toLowerCase();
+      return (
+        msg.includes('failed to fetch') ||
+        msg.includes('networkerror') ||
+        msg.includes('network request failed') ||
+        msg.includes('load failed') ||
+        msg.includes('fetch') && msg.includes('error') ||
+        msg.includes('err_internet_disconnected') ||
+        msg.includes('offline')
+      );
+    }
+
+    function fmtTimeShortVN(isoStr) {
+      if (!isoStr) return 'Chưa có';
+      try {
+        const d = new Date(isoStr);
+        if (isNaN(d)) return isoStr;
+        return d.toLocaleString('vi-VN', {
+          hour: '2-digit', minute: '2-digit',
+          day: '2-digit', month: '2-digit', year: 'numeric'
+        });
+      } catch (_) { return isoStr; }
+    }
+
+    async function persistOfflineSnapshot() {
+      if (state.isDemo) return;
+      await offlineSet('snapshot', {
+        phanCaos: state.phanCaos,
+        sanLuongs: state.sanLuongs,
+        doMus: state.doMus,
+        ghiChuMaus: state.ghiChuMaus,
+        usersList: state.usersList,
+        savedAt: new Date().toISOString()
+      });
+    }
+
+    async function restoreOfflineSnapshot() {
+      const snap = await offlineGet('snapshot');
+      if (!snap) return false;
+      state.phanCaos = Array.isArray(snap.phanCaos) ? snap.phanCaos : [];
+      state.sanLuongs = Array.isArray(snap.sanLuongs) ? snap.sanLuongs : [];
+      state.doMus = Array.isArray(snap.doMus) ? snap.doMus : [];
+      state.ghiChuMaus = Array.isArray(snap.ghiChuMaus) ? snap.ghiChuMaus : [];
+      state.usersList = Array.isArray(snap.usersList) ? snap.usersList : [];
+      return true;
+    }
+
+    async function loadOfflineQueue() {
+      const q = await offlineGet('queue');
+      state.offlineQueue = Array.isArray(q) ? q : [];
+      updateNetworkUI();
+      return state.offlineQueue;
+    }
+
+    async function saveOfflineQueue() {
+      await offlineSet('queue', state.offlineQueue);
+      updateNetworkUI();
+    }
+
+    async function enqueueOfflineAction(action) {
+      const item = {
+        id: 'q_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+        createdAt: new Date().toISOString(),
+        lastError: '',
+        ...action
+      };
+      state.offlineQueue.push(item);
+      await saveOfflineQueue();
+      await persistOfflineSnapshot();
+      return item;
+    }
+
+    function updateNetworkUI() {
+      state.isOnline = navigator.onLine !== false;
+      const pending = state.offlineQueue.length;
+      const pill = $('syncStatusPill');
+      const banner = $('netStatusBanner');
+
+      if (pill) {
+        if (state.isDemo) {
+          pill.className = 'sync-pill demo';
+          pill.innerHTML = `<span class="sync-dot"></span><span class="sync-pill-text">Chế độ Demo</span>`;
+        } else if (state.isSyncing) {
+          pill.className = 'sync-pill syncing';
+          pill.innerHTML = `<span class="sync-dot"></span><span class="sync-pill-text">Đang đồng bộ...</span>`;
+        } else if (!state.isOnline) {
+          pill.className = 'sync-pill offline';
+          pill.innerHTML = `<span class="sync-dot"></span><span class="sync-pill-text">${pending ? `Ngoại tuyến (${pending} chờ)` : 'Ngoại tuyến'}</span>`;
+        } else if (pending > 0) {
+          pill.className = 'sync-pill pending';
+          pill.innerHTML = `<span class="sync-dot"></span><span class="sync-pill-text">Chờ đồng bộ (${pending})</span>`;
+        } else {
+          pill.className = 'sync-pill';
+          pill.innerHTML = `<span class="sync-dot"></span><span class="sync-pill-text">Đã đồng bộ</span>`;
+        }
+      }
+
+      if (banner) {
+        if (state.isDemo) {
+          banner.classList.add('hidden');
+        } else if (state.isSyncing) {
+          banner.className = 'net-status-bar is-syncing';
+          banner.innerHTML = `
+            <span>🔄 Đang đồng bộ <strong>${pending}</strong> thay đổi ngoại tuyến lên máy chủ Supabase...</span>
+          `;
+        } else if (!state.isOnline) {
+          banner.className = 'net-status-bar is-offline';
+          banner.innerHTML = `
+            <span>📡 <strong>Đang ngoại tuyến (Không có mạng)</strong> — Vẫn xem &amp; nhập liệu bình thường.${pending ? ` Có <strong>${pending} phiếu</strong> đang chờ mạng để đồng bộ.` : ''}</span>
+            <div class="net-bar-actions">
+              ${pending ? `<button type="button" class="btn btn-sm" onclick="openSyncQueueModal()">Xem hàng đợi (${pending})</button>` : ''}
+            </div>
+          `;
+        } else if (pending > 0) {
+          banner.className = 'net-status-bar is-pending';
+          banner.innerHTML = `
+            <span>☁️ Đã có mạng trở lại! Có <strong>${pending} thay đổi</strong> lưu tạm ngoại tuyến chờ đẩy lên máy chủ.</span>
+            <div class="net-bar-actions">
+              <button type="button" class="btn btn-sm btn-primary" onclick="syncOfflineQueue(false)">Đồng bộ ngay</button>
+              <button type="button" class="btn btn-sm" onclick="openSyncQueueModal()">Chi tiết (${pending})</button>
+            </div>
+          `;
+        } else {
+          banner.classList.add('hidden');
+        }
+      }
+
+      // Cập nhật nút mở ngoại tuyến trên màn hình đăng nhập nếu có sẵn dữ liệu cũ
+      const offBtn = $('btnOfflineResume');
+      if (offBtn) {
+        const hasCached = !!getCachedProfile();
+        offBtn.classList.toggle('hidden', state.isOnline || !hasCached);
+      }
+    }
+
+    function onSyncPillClick() {
+      if (state.isDemo) {
+        showToast('Đang ở chế độ Demo (dữ liệu tạm trên máy này).', 'info');
+        return;
+      }
+      if (state.offlineQueue.length > 0) {
+        openSyncQueueModal();
+      } else if (state.isOnline) {
+        loadAllData(false);
+      } else {
+        showToast('Đang ngoại tuyến. Bạn vẫn có thể xem số liệu và nhập phiếu bình thường.', 'warn');
+      }
+    }
+
+    async function replayOneQueuedAction(item) {
+      if (item.type === 'save_sl_batch') {
+        const { error } = await state.sb.rpc('cstn_save_san_luong_ngay_batch', {
+          p_ngay: item.ngay,
+          p_rows: item.rows,
+          p_replace_day: false
+        });
+        if (error) throw error;
+        if (item.syncLat) {
+          await state.sb.from('cstn_do_mu').update({ lat_cao: item.syncLat }).eq('ngay', item.ngay).neq('lat_cao', item.syncLat).catch(() => {});
+        }
+        return;
+      }
+      if (item.type === 'delete_sl_row') {
+        const { error } = await state.sb
+          .from('cstn_san_luong_ngay')
+          .delete()
+          .eq('ngay', item.ngay)
+          .eq('phan_cao_id', Number(item.phan_cao_id));
+        if (error) throw error;
+        return;
+      }
+      if (item.type === 'delete_sl_day') {
+        const { error } = await state.sb.rpc('cstn_delete_san_luong_ngay_by_date', { p_ngay: item.ngay });
+        if (error) throw error;
+        return;
+      }
+      if (item.type === 'save_dm') {
+        const { error } = await state.sb
+          .from('cstn_do_mu')
+          .upsert({ ...item.payload, nguoi_nhap_id: state.user?.id || null }, { onConflict: 'ngay,lat_cao' });
+        if (error) throw error;
+        return;
+      }
+      if (item.type === 'delete_dm') {
+        const { error } = await state.sb
+          .from('cstn_do_mu')
+          .delete()
+          .eq('ngay', item.ngay)
+          .eq('lat_cao', item.lat_cao);
+        if (error) throw error;
+        return;
+      }
+      if (item.type === 'save_phancao') {
+        const { error } = await state.sb
+          .from('cstn_danh_muc_phan_cao')
+          .upsert(item.payload, { onConflict: 'id' });
+        if (error) throw error;
+        return;
+      }
+    }
+
+    async function syncOfflineQueue(silent = false) {
+      if (state.isDemo || state.isSyncing || !state.sb) return 0;
+      if (!navigator.onLine) {
+        updateNetworkUI();
+        if (!silent) showToast('Chưa có kết nối mạng. Khi có mạng app sẽ tự đồng bộ.', 'warn');
+        return 0;
+      }
+      if (!state.offlineQueue.length) {
+        updateNetworkUI();
+        return 0;
+      }
+
+      state.isSyncing = true;
+      updateNetworkUI();
+      let syncedCount = 0;
+      let stoppedByNetwork = false;
+      let hasLogicErr = false;
+
+      try {
+        // Kiểm tra phiên đăng nhập Supabase trước khi đẩy dữ liệu
+        const { data: sessData } = await state.sb.auth.getSession();
+        if (!sessData?.session?.user) {
+          if (!silent) showToast('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại khi có mạng (dữ liệu chờ vẫn giữ nguyên).', 'warn');
+          state.isSyncing = false;
+          updateNetworkUI();
+          return 0;
+        }
+        state.user = sessData.session.user;
+
+        const remaining = [];
+        for (let i = 0; i < state.offlineQueue.length; i++) {
+          const item = state.offlineQueue[i];
+          if (stoppedByNetwork) {
+            remaining.push(item);
+            continue;
+          }
+          try {
+            markLocalWrite();
+            await replayOneQueuedAction(item);
+            syncedCount++;
+          } catch (err) {
+            if (isNetworkError(err)) {
+              stoppedByNetwork = true;
+              remaining.push(item);
+            } else {
+              hasLogicErr = true;
+              remaining.push({ ...item, lastError: err.message || String(err) });
+            }
+          }
+        }
+
+        state.offlineQueue = remaining;
+        await saveOfflineQueue();
+
+        if (syncedCount > 0) {
+          state.lastSyncAt = new Date().toISOString();
+          localStorage.setItem(APP_SCOPE_KEY + '_lastSyncAt', state.lastSyncAt);
+          await loadAllData(true);
+          showToast(`☁️ Đã đồng bộ thành công ${syncedCount} thay đổi lên máy chủ!`, 'success');
+        } else if (hasLogicErr && !silent) {
+          showToast('Có mục chưa đồng bộ được do lỗi dữ liệu/phân quyền. Bấm "Chi tiết" để kiểm tra.', 'warn');
+        }
+      } catch (err) {
+        if (!silent) showToast('Lỗi đồng bộ: ' + (err.message || err), 'error');
+      } finally {
+        state.isSyncing = false;
+        updateNetworkUI();
+        if (state.activeTab === 'hethong' && state.sysSubTab === 'dulieu') {
+          renderDataAndSystemTab();
+        }
+      }
+      return syncedCount;
+    }
+
+    async function discardQueuedItem(qid) {
+      if (!confirm('Xóa mục này khỏi hàng đợi đồng bộ? (Thay đổi này sẽ không được gửi lên máy chủ).')) return;
+      state.offlineQueue = state.offlineQueue.filter((x) => x.id !== qid);
+      await saveOfflineQueue();
+      if ($('syncQueueModalBody')) openSyncQueueModal();
+      showToast('Đã bỏ mục khỏi hàng đợi đồng bộ.', 'info');
+    }
+
+    function openSyncQueueModal() {
+      const q = state.offlineQueue;
+      openModal(`
+        <div class="modal-box narrow">
+          <div class="modal-head">
+            <h3>Hàng đợi đồng bộ (${q.length})</h3>
+            <button type="button" class="btn btn-sm" onclick="closeModal()">Đóng</button>
+          </div>
+          <div class="modal-body" id="syncQueueModalBody" style="display:flex;flex-direction:column;gap:10px;">
+            <div style="padding:10px 12px;border-radius:10px;background:var(--card-soft);font-size:0.84rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;">
+              <span>Trạng thái mạng: <strong style="color:${state.isOnline ? 'var(--green)' : 'var(--red)'};">${state.isOnline ? '🟢 Đang có mạng' : '🔴 Đang ngoại tuyến'}</strong></span>
+              <span>Đồng bộ gần nhất: <strong>${fmtTimeShortVN(state.lastSyncAt)}</strong></span>
+            </div>
+            ${!q.length ? `
+              <div class="empty-state" style="padding:18px 10px;">
+                ✅ Tất cả dữ liệu đã được đồng bộ đầy đủ lên máy chủ Supabase.
+              </div>
+            ` : q.map((item) => `
+              <div class="queue-item ${item.lastError ? 'has-err' : ''}">
+                <div style="min-width:0;flex:1;">
+                  <strong style="display:block;">${esc(item.summary || item.type)}</strong>
+                  <small style="color:var(--muted);">Lưu tạm lúc ${fmtTimeShortVN(item.createdAt)}</small>
+                  ${item.lastError ? `<div style="font-size:0.78rem;color:var(--red);margin-top:4px;">⚠️ Lỗi: ${esc(item.lastError)}</div>` : ''}
+                </div>
+                <button type="button" class="btn btn-sm btn-soft-red" onclick="discardQueuedItem('${esc(item.id)}')">Bỏ</button>
+              </div>
+            `).join('')}
+          </div>
+          <div class="modal-foot">
+            <button type="button" class="btn" onclick="closeModal()">Đóng</button>
+            <div style="display:flex;gap:8px;">
+              ${q.length ? `<button type="button" class="btn btn-primary" ${!state.isOnline || state.isSyncing ? 'disabled' : ''} onclick="closeModal();syncOfflineQueue(false)">☁️ Đồng bộ ngay</button>` : `<button type="button" class="btn btn-primary" ${!state.isOnline ? 'disabled' : ''} onclick="closeModal();loadAllData(false)">Tải mới từ máy chủ</button>`}
+            </div>
+          </div>
+        </div>
+      `);
+    }
+
+    function applyLocalBatchSL(ngay, rows, syncLat) {
+      rows.forEach((item) => {
+        const idx = state.sanLuongs.findIndex((x) => x.ngay === ngay && Number(x.phan_cao_id) === Number(item.phan_cao_id));
+        const rec = {
+          id: idx >= 0 ? state.sanLuongs[idx].id : `offline-sl-${ngay}-${item.phan_cao_id}`,
+          ngay,
+          ...item,
+          nguoi_nhap_ten: state.profile?.ho_ten || ''
+        };
+        if (idx >= 0) state.sanLuongs[idx] = rec;
+        else state.sanLuongs.unshift(rec);
+      });
+      if (syncLat) {
+        state.doMus.forEach((d) => { if (d.ngay === ngay) d.lat_cao = syncLat; });
+      }
+      state.sanLuongs.sort((a, b) => b.ngay.localeCompare(a.ngay) || a.phan_cao_id - b.phan_cao_id);
+    }
+
+    function applyLocalDoMu(ngay, payload, editId = null) {
+      if (editId) {
+        const idx = state.doMus.findIndex((x) => x.id === editId);
+        if (idx >= 0) state.doMus[idx] = { ...state.doMus[idx], ...payload };
+      } else {
+        const dup = state.doMus.findIndex((x) => x.ngay === ngay && x.lat_cao === payload.lat_cao);
+        if (dup >= 0) state.doMus[dup] = { ...state.doMus[dup], ...payload };
+        else state.doMus.unshift({ id: `offline-dm-${ngay}-${Date.now()}`, ...payload });
+      }
+      state.doMus.sort((a, b) => b.ngay.localeCompare(a.ngay));
+    }
+
+    async function enterOfflineSavedSession() {
+      const cachedProf = getCachedProfile();
+      if (!cachedProf) {
+        showToast('Máy này chưa từng đăng nhập trực tuyến nên chưa có dữ liệu ngoại tuyến.', 'warn');
+        return;
+      }
+      state.isDemo = false;
+      state.profile = cachedProf;
+      await loadOfflineQueue();
+      await restoreOfflineSnapshot();
+      $('authScreen').classList.add('hidden');
+      $('appShell').classList.remove('hidden');
+      $('demoBanner').classList.add('hidden');
+      buildNavigation();
+      updateNetworkUI();
+      switchTab(getFirstAllowedTab());
+      showToast('Đã mở dữ liệu đã lưu trên máy (Chế độ Ngoại tuyến).', 'info');
     }
 
     // Lazy-load SheetJS chỉ khi bấm Xuất / Nạp Excel
@@ -2667,28 +3209,81 @@
     async function enterAuthenticatedApp(user) {
       state.isDemo = false;
       state.user = user;
-      const { data: prof, error } = await state.sb.rpc('cstn_get_my_profile');
-      if (error) {
-        showToast('Lỗi kiểm tra phân quyền: ' + error.message, 'error');
-        await state.sb.auth.signOut();
-        return;
+      await loadOfflineQueue();
+
+      let prof = null;
+      let offlineFallback = false;
+
+      if (navigator.onLine) {
+        try {
+          const { data, error } = await state.sb.rpc('cstn_get_my_profile');
+          if (error) {
+            if (isNetworkError(error)) offlineFallback = true;
+            else {
+              showToast('Lỗi kiểm tra phân quyền: ' + error.message, 'error');
+              await state.sb.auth.signOut();
+              return;
+            }
+          } else {
+            prof = data;
+          }
+        } catch (err) {
+          if (isNetworkError(err)) offlineFallback = true;
+          else {
+            showToast('Lỗi kiểm tra phân quyền: ' + (err.message || err), 'error');
+            return;
+          }
+        }
+      } else {
+        offlineFallback = true;
       }
-      if (!prof || !prof.is_active) {
-        showToast('Tài khoản của bạn chưa được cấp quyền hoặc đã bị tạm khóa. Liên hệ Quản trị viên.', 'error');
-        await state.sb.auth.signOut();
-        return;
+
+      if (offlineFallback) {
+        prof = getCachedProfile();
+        if (!prof || !prof.is_active) {
+          showToast('Đang không có mạng và chưa có thông tin đăng nhập lưu sẵn trên máy.', 'warn');
+          return;
+        }
+      } else {
+        if (!prof || !prof.is_active) {
+          saveCachedProfile(null);
+          showToast('Tài khoản của bạn chưa được cấp quyền hoặc đã bị tạm khóa. Liên hệ Quản trị viên.', 'error');
+          await state.sb.auth.signOut();
+          return;
+        }
+        saveCachedProfile(prof);
       }
+
       state.profile = prof;
       $('authScreen').classList.add('hidden');
       $('appShell').classList.remove('hidden');
       $('demoBanner').classList.add('hidden');
       buildNavigation();
-      await loadAllData();
-      setupRealtime();
+
+      // Nạp ngay bản sao dữ liệu lưu trên máy để hiển thị tức thì (kể cả khi mạng yếu/mất mạng)
+      await restoreOfflineSnapshot();
       switchTab(getFirstAllowedTab());
+      updateNetworkUI();
+
+      if (!offlineFallback && navigator.onLine) {
+        // Nếu có dữ liệu nhập lúc ngoại tuyến -> ưu tiên đẩy lên trước rồi mới kéo dữ liệu mới nhất!
+        if (state.offlineQueue.length > 0) {
+          await syncOfflineQueue(false);
+        } else {
+          await loadAllData(true);
+        }
+        setupRealtime();
+      } else {
+        showToast('Đang chạy ở Chế độ Ngoại tuyến — dữ liệu lưu tạm trên máy sẽ tự đồng bộ khi có mạng.', 'info');
+      }
     }
 
     async function logoutApp() {
+      if (!state.isDemo && state.offlineQueue.length > 0) {
+        if (!confirm(`Đang có ${state.offlineQueue.length} phiếu ngoại tuyến chưa đồng bộ lên máy chủ. Nếu đăng xuất bây giờ bạn cần đăng nhập lại để đồng bộ. Tiếp tục đăng xuất?`)) {
+          return;
+        }
+      }
       if (state.realtimeChannel && state.sb) {
         state.sb.removeChannel(state.realtimeChannel);
         state.realtimeChannel = null;
@@ -2696,6 +3291,7 @@
       if (!state.isDemo && state.sb) {
         await state.sb.auth.signOut().catch(() => {});
       }
+      if (!state.isDemo) saveCachedProfile(null);
       state.isDemo = false;
       state.user = null;
       state.profile = null;
@@ -2703,6 +3299,7 @@
       $('appShell').classList.add('hidden');
       $('authScreen').classList.remove('hidden');
       closeModal();
+      updateNetworkUI();
       showToast('Đã đăng xuất.', 'info');
     }
 
@@ -2810,7 +3407,19 @@
     // =========================================================================
     async function loadAllData(silent = false) {
       if (state.isDemo || !state.sb) return;
+      if (!navigator.onLine) {
+        await restoreOfflineSnapshot();
+        renderActiveTab();
+        updateNetworkUI();
+        if (!silent) showToast('Đang ngoại tuyến — hiển thị dữ liệu đã lưu gần nhất trên máy.', 'warn');
+        return;
+      }
       try {
+        // Nếu vẫn còn hàng đợi chưa đẩy, tránh kéo dữ liệu cũ đè lên số liệu vừa nhập offline
+        if (state.offlineQueue.length > 0 && !state.isSyncing) {
+          await syncOfflineQueue(true);
+          if (state.offlineQueue.length > 0) return;
+        }
         const queries = [
           state.sb.from('cstn_danh_muc_phan_cao').select('*').order('id', { ascending: true }),
           state.sb.from('cstn_san_luong_ngay').select('*').order('ngay', { ascending: false }).order('phan_cao_id', { ascending: true }).limit(10000),
@@ -2830,10 +3439,21 @@
         if (isAdmin() && results[4]) {
           state.usersList = results[4].data || [];
         }
+        state.lastSyncAt = new Date().toISOString();
+        localStorage.setItem(APP_SCOPE_KEY + '_lastSyncAt', state.lastSyncAt);
+        await persistOfflineSnapshot();
         renderActiveTab();
+        updateNetworkUI();
         if (!silent) showToast('Đã đồng bộ dữ liệu mới nhất.', 'success');
       } catch (err) {
-        showToast('Lỗi tải dữ liệu: ' + (err.message || err), 'error');
+        if (isNetworkError(err)) {
+          await restoreOfflineSnapshot();
+          renderActiveTab();
+          updateNetworkUI();
+          if (!silent) showToast('Mất kết nối mạng — đang dùng bản dữ liệu lưu tạm trên máy.', 'warn');
+        } else {
+          showToast('Lỗi tải dữ liệu: ' + (err.message || err), 'error');
+        }
       }
     }
 
@@ -2887,11 +3507,7 @@
       if (deskNav) deskNav.innerHTML = desktopHTML;
 
       // Cập nhật trạng thái đồng bộ & chân trang
-      const pill = $('syncStatusPill');
-      if (pill) {
-        pill.className = 'sync-pill' + (state.isDemo ? ' demo' : '');
-        pill.innerHTML = `<span class="sync-dot"></span><span class="sync-pill-text">${state.isDemo ? 'Chế độ Demo' : 'Đã đồng bộ'}</span>`;
-      }
+      updateNetworkUI();
       const fUser = $('footerUserInfo');
       if (fUser && state.profile) {
         fUser.textContent = `${state.profile.ho_ten} (${roleLabel(state.profile.role)})`;
@@ -5136,6 +5752,22 @@
         showToast('Đã lưu danh mục phần cạo (Demo).', 'success');
         return;
       }
+      const applyOfflinePC = async () => {
+        const idx = state.phanCaos.findIndex((x) => Number(x.id) === Number(payload.id));
+        if (idx >= 0) state.phanCaos[idx] = { ...state.phanCaos[idx], ...payload };
+        else state.phanCaos.push(payload);
+        state.phanCaos.sort((a, b) => a.id - b.id);
+        await enqueueOfflineAction({
+          type: 'save_phancao',
+          payload,
+          summary: `Cập nhật ${payload.ten_phan}${payload.ten_cong_nhan ? ' (' + payload.ten_cong_nhan + ')' : ''}`
+        });
+        closeModal();
+        renderHeThong();
+        showToast('Đã lưu tạm phần cạo (Ngoại tuyến). Tự đồng bộ khi có mạng.', 'warn');
+      };
+
+      if (!navigator.onLine) { await applyOfflinePC(); return; }
       try {
         markLocalWrite();
         const { error } = await state.sb.from('cstn_danh_muc_phan_cao').upsert(payload, { onConflict: 'id' });
@@ -5144,6 +5776,7 @@
         await loadAllData(true);
         showToast('Đã cập nhật phần cạo.', 'success');
       } catch (err) {
+        if (isNetworkError(err)) { await applyOfflinePC(); return; }
         showToast('Lỗi lưu phần cạo: ' + err.message, 'error');
       }
     }
@@ -5834,16 +6467,19 @@
         </div>
 
         <div class="card">
-          <h3 class="section-title" style="margin-bottom:10px;">Thông tin hệ thống &amp; Đồng bộ</h3>
+          <h3 class="section-title" style="margin-bottom:10px;">Trạng thái Ngoại tuyến (Offline) &amp; Đồng bộ</h3>
           <div style="display:flex;flex-direction:column;gap:8px;font-size:0.88rem;color:var(--text-2);">
-            <div>Phiên bản ứng dụng: <strong>${APP_VERSION}</strong> (Đường dẫn cô lập: <code>/caosutn/</code>)</div>
-            <div>Chế độ mạng: <strong>Trực tuyến Realtime</strong> (không lưu cache Service Worker cũ)</div>
+            <div>Phiên bản ứng dụng: <strong>${APP_VERSION}</strong> (Cô lập PWA &amp; SW riêng tại <code>/caosutn/</code>)</div>
+            <div>Kết nối hiện tại: <strong style="color:${state.isOnline ? 'var(--green)' : 'var(--red)'};">${state.isOnline ? '🟢 Đang có mạng (Trực tuyến + Realtime)' : '🔴 Đang ngoại tuyến (Lưu tạm trên máy)'}</strong></div>
+            <div>Hàng đợi chờ đồng bộ: <strong style="color:${state.offlineQueue.length ? 'var(--amber)' : 'var(--green)'};">${state.offlineQueue.length} phiếu / thay đổi</strong> • Đồng bộ gần nhất: <strong>${fmtTimeShortVN(state.lastSyncAt)}</strong></div>
             <div>Máy chủ Supabase: <code>${esc(state.isDemo ? 'Chế độ Demo cục bộ' : (url || 'Chưa cấu hình'))}</code></div>
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;">
-            <button type="button" class="btn" onclick="loadAllData(false)">Đồng bộ lại dữ liệu</button>
+            ${state.offlineQueue.length ? `<button type="button" class="btn btn-primary" onclick="syncOfflineQueue(false)">☁️ Đồng bộ ngay (${state.offlineQueue.length})</button>` : ''}
+            <button type="button" class="btn" onclick="openSyncQueueModal()">Xem hàng đợi đồng bộ</button>
+            <button type="button" class="btn" onclick="loadAllData(false)">Tải mới dữ liệu</button>
             <button type="button" class="btn" onclick="openConfigModal()">Đổi kết nối Supabase</button>
-            <button type="button" class="btn btn-soft-primary" onclick="forceAppRefresh()">Cập nhật ứng dụng (Xóa cache 1 chạm)</button>
+            <button type="button" class="btn btn-soft-primary" onclick="forceAppRefresh()">Cập nhật phiên bản</button>
           </div>
         </div>
       `;
@@ -6110,6 +6746,26 @@
           return;
         }
 
+        const saveOfflineBatch = async () => {
+          applyLocalBatchSL(ngay, rows, batchSelectedLat);
+          const totN = rows.reduce((s, r) => s + Number(r.mu_nuoc || 0), 0);
+          await enqueueOfflineAction({
+            type: 'save_sl_batch',
+            ngay,
+            rows,
+            syncLat: batchSelectedLat,
+            summary: `Sản lượng ${fmtDateVN(ngay)} (${batchSelectedLat} • ${rows.length} phần • ${fmtNum(totN, 1)} kg)`
+          });
+          closeModal();
+          renderActiveTab();
+          showToast(`📡 Đã lưu tạm ${rows.length} phần cạo ngày ${fmtDateVN(ngay)} (Ngoại tuyến). Tự đồng bộ khi có mạng!`, 'warn');
+        };
+
+        if (!navigator.onLine) {
+          await saveOfflineBatch();
+          return;
+        }
+
         markLocalWrite();
         // Gọi Atomic RPC trong 1 transaction duy nhất trên Supabase
         const { error } = await state.sb.rpc('cstn_save_san_luong_ngay_batch', {
@@ -6128,6 +6784,21 @@
         await loadAllData(true);
         showToast(`Đã lưu trọn gói ${rows.length} phần cạo (${batchSelectedLat}) ngày ${fmtDateVN(ngay)}.`, 'success');
       } catch (err) {
+        if (isNetworkError(err)) {
+          applyLocalBatchSL(ngay, rows, batchSelectedLat);
+          const totN = rows.reduce((s, r) => s + Number(r.mu_nuoc || 0), 0);
+          await enqueueOfflineAction({
+            type: 'save_sl_batch',
+            ngay,
+            rows,
+            syncLat: batchSelectedLat,
+            summary: `Sản lượng ${fmtDateVN(ngay)} (${batchSelectedLat} • ${rows.length} phần • ${fmtNum(totN, 1)} kg)`
+          });
+          closeModal();
+          renderActiveTab();
+          showToast(`📡 Mất mạng đột ngột — đã lưu tạm ${rows.length} phần cạo vào máy, sẽ tự đồng bộ khi có mạng!`, 'warn');
+          return;
+        }
         showToast('Lỗi lưu sản lượng: ' + err.message, 'error');
         btn.disabled = false;
         btn.textContent = `Lưu phiếu sản lượng (${fmtDateVN(ngay)})`;
@@ -6225,6 +6896,21 @@
           showToast('Đã lưu sản lượng phần cạo (Demo).', 'success');
           return;
         }
+        const saveOfflineOne = async () => {
+          applyLocalBatchSL(ngay, [row], null);
+          await enqueueOfflineAction({
+            type: 'save_sl_batch',
+            ngay,
+            rows: [row],
+            syncLat: null,
+            summary: `Sản lượng lẻ ${getPhanShort(row.phan_cao_id)} • ${fmtDateVN(ngay)} (${fmtNum(row.mu_nuoc, 1)} kg)`
+          });
+          closeModal();
+          renderActiveTab();
+          showToast('📡 Đã lưu tạm phần cạo lẻ (Ngoại tuyến). Tự đồng bộ khi có mạng!', 'warn');
+        };
+        if (!navigator.onLine) { await saveOfflineOne(); return; }
+
         markLocalWrite();
         const { error } = await state.sb.rpc('cstn_save_san_luong_ngay_batch', {
           p_ngay: ngay,
@@ -6237,18 +6923,47 @@
         await loadAllData(true);
         showToast('Đã lưu sản lượng phần cạo.', 'success');
       } catch (err) {
+        if (isNetworkError(err)) {
+          applyLocalBatchSL(ngay, [row], null);
+          await enqueueOfflineAction({
+            type: 'save_sl_batch',
+            ngay,
+            rows: [row],
+            syncLat: null,
+            summary: `Sản lượng lẻ ${getPhanShort(row.phan_cao_id)} • ${fmtDateVN(ngay)} (${fmtNum(row.mu_nuoc, 1)} kg)`
+          });
+          closeModal();
+          renderActiveTab();
+          showToast('📡 Mất mạng — đã lưu tạm phần cạo lẻ vào máy để đồng bộ sau.', 'warn');
+          return;
+        }
         showToast('Lỗi lưu: ' + err.message, 'error');
       }
     }
 
     async function deleteSingleSanLuong(id) {
       if (!canDelete() || !confirm('Bạn chắc chắn muốn xóa dòng sản lượng này?')) return;
+      const target = state.sanLuongs.find((x) => x.id === id);
       if (state.isDemo) {
         state.sanLuongs = state.sanLuongs.filter((x) => x.id !== id);
         renderActiveTab();
         showToast('Đã xóa dòng sản lượng (Demo).', 'info');
         return;
       }
+      const delOfflineOne = async () => {
+        state.sanLuongs = state.sanLuongs.filter((x) => x.id !== id);
+        if (target) {
+          await enqueueOfflineAction({
+            type: 'delete_sl_row',
+            ngay: target.ngay,
+            phan_cao_id: Number(target.phan_cao_id),
+            summary: `Xóa ${getPhanShort(target.phan_cao_id)} ngày ${fmtDateVN(target.ngay)}`
+          });
+        }
+        renderActiveTab();
+        showToast('📡 Đã xóa tạm trên máy (Ngoại tuyến). Tự đồng bộ khi có mạng!', 'warn');
+      };
+      if (!navigator.onLine || String(id).startsWith('offline-')) { await delOfflineOne(); return; }
       try {
         markLocalWrite();
         const { error } = await state.sb.from('cstn_san_luong_ngay').delete().eq('id', id);
@@ -6257,6 +6972,7 @@
         await loadAllData(true);
         showToast('Đã xóa dòng sản lượng.', 'info');
       } catch (err) {
+        if (isNetworkError(err)) { await delOfflineOne(); return; }
         showToast('Lỗi xóa: ' + err.message, 'error');
       }
     }
@@ -6269,6 +6985,17 @@
         showToast(`Đã xóa sản lượng ngày ${fmtDateVN(ngay)} (Demo).`, 'info');
         return;
       }
+      const delOfflineDay = async () => {
+        state.sanLuongs = state.sanLuongs.filter((x) => x.ngay !== ngay);
+        await enqueueOfflineAction({
+          type: 'delete_sl_day',
+          ngay,
+          summary: `Xóa sản lượng cả ngày ${fmtDateVN(ngay)}`
+        });
+        renderActiveTab();
+        showToast(`📡 Đã xóa tạm ngày ${fmtDateVN(ngay)} (Ngoại tuyến). Tự đồng bộ khi có mạng!`, 'warn');
+      };
+      if (!navigator.onLine) { await delOfflineDay(); return; }
       try {
         markLocalWrite();
         const { error } = await state.sb.rpc('cstn_delete_san_luong_ngay_by_date', { p_ngay: ngay });
@@ -6277,6 +7004,7 @@
         await loadAllData(true);
         showToast(`Đã xóa sản lượng ngày ${fmtDateVN(ngay)}.`, 'info');
       } catch (err) {
+        if (isNetworkError(err)) { await delOfflineDay(); return; }
         showToast('Lỗi xóa ngày: ' + err.message, 'error');
       }
     }
@@ -6518,6 +7246,22 @@
           return;
         }
 
+        const saveOfflineDM = async () => {
+          applyLocalDoMu(ngay, payload, doMuModalState.id);
+          await enqueueOfflineAction({
+            type: 'save_dm',
+            payload,
+            summary: `Độ mủ ${fmtNum(do_mu, 1)}% (${payload.lat_cao}) ngày ${fmtDateVN(ngay)}`
+          });
+          closeModal();
+          renderActiveTab();
+          showToast(`📡 Đã lưu tạm độ mủ ${fmtNum(do_mu, 1)}% ngày ${fmtDateVN(ngay)} (Ngoại tuyến). Tự đồng bộ khi có mạng!`, 'warn');
+        };
+        if (!navigator.onLine || String(doMuModalState.id || '').startsWith('offline-')) {
+          await saveOfflineDM();
+          return;
+        }
+
         markLocalWrite();
         if (doMuModalState.id) {
           const { error } = await state.sb.from('cstn_do_mu').update({ ...payload, nguoi_nhap_id: state.user?.id || null }).eq('id', doMuModalState.id);
@@ -6531,18 +7275,45 @@
         await loadAllData(true);
         showToast(`Đã lưu độ mủ ${fmtNum(do_mu, 1)}% (${payload.lat_cao}) ngày ${fmtDateVN(ngay)}.`, 'success');
       } catch (err) {
+        if (isNetworkError(err)) {
+          applyLocalDoMu(ngay, payload, doMuModalState.id);
+          await enqueueOfflineAction({
+            type: 'save_dm',
+            payload,
+            summary: `Độ mủ ${fmtNum(do_mu, 1)}% (${payload.lat_cao}) ngày ${fmtDateVN(ngay)}`
+          });
+          closeModal();
+          renderActiveTab();
+          showToast(`📡 Mất mạng — đã lưu tạm độ mủ ${fmtNum(do_mu, 1)}% vào máy để đồng bộ sau!`, 'warn');
+          return;
+        }
         showToast('Lỗi lưu độ mủ: ' + err.message, 'error');
       }
     }
 
     async function deleteDoMu(id) {
       if (!canDelete() || !confirm('Xóa bản ghi đo độ mủ này?')) return;
+      const target = state.doMus.find((x) => x.id === id);
       if (state.isDemo) {
         state.doMus = state.doMus.filter((x) => x.id !== id);
         renderActiveTab();
         showToast('Đã xóa độ mủ (Demo).', 'info');
         return;
       }
+      const delOfflineDM = async () => {
+        state.doMus = state.doMus.filter((x) => x.id !== id);
+        if (target) {
+          await enqueueOfflineAction({
+            type: 'delete_dm',
+            ngay: target.ngay,
+            lat_cao: target.lat_cao,
+            summary: `Xóa độ mủ (${target.lat_cao}) ngày ${fmtDateVN(target.ngay)}`
+          });
+        }
+        renderActiveTab();
+        showToast('📡 Đã xóa tạm bản ghi độ mủ (Ngoại tuyến). Tự đồng bộ khi có mạng!', 'warn');
+      };
+      if (!navigator.onLine || String(id).startsWith('offline-')) { await delOfflineDM(); return; }
       try {
         markLocalWrite();
         const { error } = await state.sb.from('cstn_do_mu').delete().eq('id', id);
@@ -6551,6 +7322,7 @@
         await loadAllData(true);
         showToast('Đã xóa bản ghi đo độ mủ.', 'info');
       } catch (err) {
+        if (isNetworkError(err)) { await delOfflineDM(); return; }
         showToast('Lỗi xóa: ' + err.message, 'error');
       }
     }
@@ -6716,6 +7488,7 @@
               <span style="font-size:0.88rem;">Phiên bản ứng dụng: <strong>${APP_VERSION}</strong></span>
               <button type="button" class="btn btn-sm btn-soft-primary" onclick="forceAppRefresh()">Cập nhật</button>
             </div>
+            <button type="button" class="btn" onclick="closeModal();openSyncQueueModal()">☁️ Trạng thái mạng &amp; Hàng đợi đồng bộ (${state.offlineQueue.length})</button>
             <button type="button" class="btn" onclick="closeModal();switchTab('baocao')">Mở Báo cáo ngày</button>
           </div>
           <div class="modal-foot">
@@ -6928,11 +7701,45 @@
       $('btnDemoMode').addEventListener('click', startDemoMode);
       $('btnOpenCfgLogin').addEventListener('click', openConfigModal);
 
-      if (initSupabaseClient()) {
-        const { data } = await state.sb.auth.getSession();
-        if (data?.session?.user) {
-          await enterAuthenticatedApp(data.session.user);
+      window.addEventListener('online', () => {
+        updateNetworkUI();
+        if (state.profile && !state.isDemo) {
+          showToast('🟢 Đã có mạng trở lại! Đang kiểm tra đồng bộ...', 'info');
+          if (state.offlineQueue.length > 0) syncOfflineQueue(false);
+          else loadAllData(true);
+          setupRealtime();
         }
+      });
+
+      window.addEventListener('offline', () => {
+        updateNetworkUI();
+        if (state.profile && !state.isDemo) {
+          showToast('📡 Đã chuyển sang chế độ Ngoại tuyến — bạn vẫn nhập liệu bình thường.', 'warn');
+        }
+      });
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && navigator.onLine && state.profile && !state.isDemo && state.offlineQueue.length > 0) {
+          syncOfflineQueue(true);
+        }
+      });
+
+      await loadOfflineQueue();
+      updateNetworkUI();
+
+      if (initSupabaseClient()) {
+        try {
+          const { data } = await state.sb.auth.getSession();
+          if (data?.session?.user) {
+            await enterAuthenticatedApp(data.session.user);
+            return;
+          }
+        } catch (_) {}
+      }
+
+      // Nếu đang mất mạng lúc mở app mà máy đã từng đăng nhập trước đó -> tự động vào luôn chế độ Ngoại tuyến
+      if (!navigator.onLine && getCachedProfile()) {
+        await enterOfflineSavedSession();
       }
     }
 
