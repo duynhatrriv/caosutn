@@ -177,6 +177,12 @@
       color: var(--muted);
     }
 
+    .auth-card .btn {
+      white-space: normal;
+      text-align: center;
+      line-height: 1.3;
+    }
+
     /* ===== APP SHELL (CLEAN TOP-NAV STYLE LIKE DIADIEM) ===== */
     .app-shell {
       display: flex;
@@ -2055,7 +2061,7 @@
 
       <div style="display:flex;flex-direction:column;gap:8px;margin-top:14px;padding-top:14px;border-top:1px solid var(--border);">
         <button id="btnDemoMode" type="button" class="btn btn-soft-green" style="width:100%;">
-          Xem thử giao diện (Chế độ Demo không cần mạng)
+          Xem thử Demo (không cần đăng nhập)
         </button>
         <button id="btnOpenCfgLogin" type="button" class="btn" style="width:100%;">
           Cài đặt kết nối Supabase
@@ -2063,7 +2069,7 @@
       </div>
 
       <div style="margin-top:14px;display:flex;justify-content:space-between;align-items:center;font-size:0.78rem;color:var(--muted);">
-        <span>Phiên bản <strong id="loginVersion">v1.6</strong> • /caosutn/</span>
+        <span>Phiên bản <strong id="loginVersion">v1.7</strong> • /caosutn/</span>
         <button type="button" class="btn btn-sm" onclick="forceAppRefresh()">Cập nhật</button>
       </div>
     </div>
@@ -2135,7 +2141,7 @@
       <footer class="app-footer">
         <span>Quản lý Vườn Cây Cao Su TN • <strong id="footerUserInfo">Nguyễn Văn Duy Nhất</strong></span>
         <div style="display:flex;align-items:center;gap:10px;">
-          <span>Phiên bản <strong id="sidebarVersion">v1.6</strong> • /caosutn/</span>
+          <span>Phiên bản <strong id="sidebarVersion">v1.7</strong> • /caosutn/</span>
           <button type="button" class="btn btn-sm" onclick="forceAppRefresh()">Cập nhật</button>
         </div>
       </footer>
@@ -2153,10 +2159,10 @@
     // =========================================================================
     // CẤU HÌNH CỐ ĐỊNH — ĐIỀN URL & ANON/PUBLISHABLE KEY SUPABASE TẠI ĐÂY
     // =========================================================================
-    const APP_VERSION = 'v1.6';
+    const APP_VERSION = 'v1.7';
     const APP_SCOPE_KEY = 'caosutn_v1';
-    const DEFAULT_SUPABASE_URL = ''; // Ví dụ: 'https://xxxxxx.supabase.co'
-    const DEFAULT_SUPABASE_KEY = ''; // Ví dụ: 'eyJhbGci...' hoặc 'sb_publishable_...'
+    const DEFAULT_SUPABASE_URL = 'https://cnhxtehzqqcdcidsaqwa.supabase.co';
+    const DEFAULT_SUPABASE_KEY = 'sb_publishable_op4N9eirASameh1nCFEULw_M7mVE0wf';
 
     // =========================================================================
     // TỰ HỦY SERVICE WORKER CŨ TRÊN REPO /caosutn/ (APP CHẠY ONLINE HOÀN TOÀN)
@@ -2569,8 +2575,11 @@
             </div>
           </div>
           <div class="modal-foot">
-            <button type="button" class="btn" onclick="closeModal()">Hủy</button>
-            <button type="button" class="btn btn-primary" onclick="saveSupabaseConfig()">Lưu kết nối</button>
+            <button type="button" class="btn btn-sm" onclick="resetSupabaseConfig()">Khôi phục mặc định</button>
+            <div style="display:flex;gap:8px;">
+              <button type="button" class="btn" onclick="closeModal()">Hủy</button>
+              <button type="button" class="btn btn-primary" onclick="saveSupabaseConfig()">Lưu kết nối</button>
+            </div>
           </div>
         </div>
       `);
@@ -2588,6 +2597,14 @@
       initSupabaseClient();
       closeModal();
       showToast('Đã lưu cấu hình Supabase. Bạn có thể đăng nhập ngay.', 'success');
+    }
+
+    function resetSupabaseConfig() {
+      localStorage.removeItem(APP_SCOPE_KEY + '_sb_url');
+      localStorage.removeItem(APP_SCOPE_KEY + '_sb_key');
+      initSupabaseClient();
+      closeModal();
+      showToast('Đã khôi phục kết nối Supabase mặc định của hệ thống.', 'success');
     }
 
     async function handleLogin(e) {
